@@ -16,6 +16,7 @@
   <script defer src="panorama.js"></script>
   <script defer src="tour.js"></script>
   <script defer src="cocoon.js"></script>
+  <link rel="stylesheet" href="house.css">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -76,17 +77,20 @@
       <div id="intro">
         <p class="place-label"><svg aria-hidden="true"><use href="#pin"/></svg>Ubud, Bali</p>
         <h1 aria-label="Elegant Cocoon"><span>Elegant</span> <span>Cocoon</span></h1>
-        <button id="enter"><span class="scroll-label">Scroll to explore</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+        <p class="opening-copy">Step inside a two-storey villa in Ubud. Follow the timber stairs to a balcony among the palms.</p>
       </div>
       <div id="arrival" hidden>
         <p class="place-label">Elegant Cocoon</p>
         <h2>The balcony</h2>
+        <p class="closing-copy">Prefer a single level? Explore Kokoon alongside Elegant Cocoon.</p>
         <button class="pill" data-open="pano"><svg aria-hidden="true"><use href="#orbit"/></svg>360° views</button>
-        <button class="project-link" data-go="project">Both villas <svg><use href="#down"/></svg></button>
+        <button class="project-link" data-go="project">Compare villas <svg><use href="#down"/></svg></button>
       </div>
       <div class="controls">
+        <button id="enter"><span class="scroll-label">Scroll to explore</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+        <button id="scenes" aria-expanded="false" aria-controls="chapters">Scenes <span aria-hidden="true">⌃</span></button>
         <button id="player" aria-label="Play tour"><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span><span class="film-stamp"><span id="play-label">Play tour</span><span class="clock"><time id="film-time">00:00</time> / 00:25</span></span></button>
-        <nav id="chapters" class="chapters" aria-label="Walkthrough scenes"></nav>
+        <nav id="chapters" hidden class="chapters" aria-label="Walkthrough scenes"></nav>
         <div class="film-tools">
         <button id="film-info" data-open="details">Villa details <svg aria-hidden="true"><use href="#up-right"/></svg></button>
         <button id="fullscreen" class="circle" aria-label="Enter fullscreen" title="Enter fullscreen"><svg aria-hidden="true"><use href="#expand"/></svg></button>

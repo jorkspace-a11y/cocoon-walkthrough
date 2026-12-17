@@ -84,7 +84,7 @@
   }
   function load(){
     for(const i of wanted) {
-      if(pending>=4) break;
+      if(pending>=(playing&&!slow?6:4)) break;
       if(images.has(i)) continue;
       const generation=version, image=new Image();
       const item={image,status:'loading'};
@@ -131,7 +131,7 @@
         dissolve.width=canvas.width; dissolve.height=canvas.height;
       }
       blend.drawImage(canvas,0,0);
-      dissolveAnimation=dissolve.animate([{opacity:1},{opacity:0}],{duration:265,easing:'ease-in-out'});
+      dissolveAnimation=dissolve.animate([{opacity:1},{opacity:0}],{duration:Math.abs(drawn-index)>12?220:380,easing:'ease-in-out'});
     }
     const img=images.get(index).image;
     const w=canvas.width,h=canvas.height;
@@ -158,6 +158,7 @@
     const room=frames[next].index;
     if(room!==chapter){
       chapter=room;setCurrent(chapters,chapter);
+      $('#scenes').ariaLabel='Scenes: '+rooms[room].name+' ('+(room+1)+' of '+rooms.length+')';
       $('#status').textContent='Scene '+(room+1)+' of '+rooms.length+'. '+rooms[room].name;
     }
     draw();
@@ -167,6 +168,8 @@
     });
     const hero=1-ease(clamp(pos/.068)), finish=ease(clamp((pos-.936)/.064));
     stage.style.setProperty('--hero',hero);
+    stage.style.setProperty('--position',pos);
+    $('#enter').inert=hero<.4;
     stage.style.setProperty('--finish',finish);
     $('#intro').inert=hero<.4;
     $('#arrival').hidden=finish===0;
@@ -254,6 +257,29 @@
   }
   $('#player').onclick=togglePlay;
   $('#home').onclick=$('#tour-tab').onclick=()=>seek(0);
+  const scenes=$('#scenes'), strip=$('#chapters');
+  function showScenes(open){
+    scenes.setAttribute('aria-expanded',String(open));
+    strip.hidden=!open;
+  }
+  scenes.addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!strip.contains(e.relatedTarget))showScenes(false);
+  });
+  strip.addEventListener('focusout',e=>{
+    if(e.relatedTarget!==scenes&&!strip.contains(e.relatedTarget))showScenes(false);
+  });
+  scenes.onclick=()=>showScenes(strip.hidden);
+  strip.addEventListener('click',e=>{
+    if(e.target.closest('button')){showScenes(false);scenes.focus({preventScroll:true})}
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!strip.hidden&&!e.target.closest('#scenes,#chapters'))showScenes(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!strip.hidden){
+      e.stopImmediatePropagation();showScenes(false);scenes.focus({preventScroll:true});
+    }
+  },true);
   $('#enter').onclick=()=>seek((rooms[1].first+1)/last,5100);
   window.addEventListener('projectnavigation',e=>{
     stop();closeLayer();
