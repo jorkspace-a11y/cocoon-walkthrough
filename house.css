@@ -62,3 +62,17 @@
 @media(prefers-reduced-motion:reduce){
  #stage #enter svg{animation:none}
 }
+
+/* Text follows the film clock, including when a visitor scrolls backwards. */
+#threshold,#room-reveal{position:absolute;pointer-events:none;opacity:0;line-height:1;color:white;text-transform:uppercase;font-family:DINOT-CondMedium,sans-serif;font-weight:500}
+#threshold{inset:0;background:#100e0b45;display:flex;align-items:center;justify-content:center;gap:.18em;font-size:min(17vw,32svh)}
+#threshold span{transform:translateX(var(--part,0px)) scale(var(--grow,1))}
+#threshold span:first-child{transform:translateX(calc(-1 * var(--part,0px))) scale(var(--grow,1))}
+#room-reveal{bottom:calc(var(--pad-bottom) + 90px);font-size:clamp(48px,min(8vw,14svh),155px);overflow:hidden;filter:drop-shadow(0 2px 12px #0d09069e)}
+#room-reveal[data-side=left]{left:var(--gutter)}
+#room-reveal[data-side=right]{right:var(--gutter)}
+#room-reveal span{display:block;transform:translateY(var(--lift,105%))}
+#stage:has(#scenes[aria-expanded=true]) :is(#threshold,#room-reveal){visibility:hidden}
+@media(max-width:600px){#room-reveal{font-size:14vw;bottom:calc(var(--pad-bottom) + 86px)}}
+@media(max-height:480px){#room-reveal{bottom:calc(var(--pad-bottom) + 54px)}}
+@media(prefers-reduced-motion:reduce){#threshold,#room-reveal{display:none}}

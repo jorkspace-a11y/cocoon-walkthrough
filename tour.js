@@ -145,10 +145,43 @@
     drawn=index;
     $('#cover').style.visibility='hidden';
   }
+  // Keep the chapter boundaries fixed. Ease through the central view of each room.
+  const threshold=$('#threshold'), reveal=$('#room-reveal');
+  const stops=[
+    {center:65, span:31, side:'right'},
+    {center:199, span:40, side:'left'},
+    {center:324, span:34, side:'right'},
+    {center:459, span:28, side:'left'}
+  ];
+  const ramp=(n,a,b)=>ease(clamp((n-a)/(b-a)));
+  function transitionAt(clock){
+    const still=reduced.matches;
+    const door=ramp(clock,112,130)*(1-ramp(clock,158,174));
+    threshold.style.opacity=still?0:door;
+    if(door&&!still){
+      const open=ramp(clock,133,171);
+      threshold.style.setProperty('--part',open*40+'vw');
+      threshold.style.setProperty('--grow',1+open*.45);
+    }
+    const i=stops.findIndex(s=>Math.abs(clock-s.center)<s.span);
+    if(i<0||still){reveal.style.opacity=0;return clock}
+    const {center,span,side}=stops[i];
+    const t=(clock-center)/span;
+    const enter=ramp(t,-1,-.43),leave=ramp(t,.38,1);
+    if(reveal.dataset.room!==rooms[i].name){
+      reveal.dataset.room=rooms[i].name;
+      reveal.dataset.side=side;
+      reveal.firstElementChild.textContent=rooms[i].name;
+    }
+    reveal.style.opacity=enter*(1-leave);
+    reveal.style.setProperty('--lift',(1-enter-leave)*105+'%');
+    // A smooth slowdown at the title, with normal speed at both boundaries.
+    return clock-.72*span*t*(1-t*t)**2;
+  }
   function setProgress(t){
     pos=clamp(t);
-    const next=clamp(Math.round(pos*last),0,last);
-    const current='00:'+pad(Math.round(next/24));
+    const next=clamp(Math.round(transitionAt(pos*last)),0,last);
+    const current='00:'+pad(Math.round(pos*last/24));
     if(timecode.textContent!==current) timecode.textContent=current;
     if(frame!==next){
       direction=next<frame?-1:1;
@@ -280,7 +313,7 @@
       e.stopImmediatePropagation();showScenes(false);scenes.focus({preventScroll:true});
     }
   },true);
-  $('#enter').onclick=()=>seek((rooms[1].first+1)/last,5100);
+  $('#enter').onclick=()=>seek(stops[1].center/last,7200);
   window.addEventListener('projectnavigation',e=>{
     stop();closeLayer();
     if(e.detail==='journey'||e.detail==='play'){
