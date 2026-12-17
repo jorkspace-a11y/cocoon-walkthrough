@@ -11,7 +11,6 @@ const navLinks = [
   Object.values(property.contact).some(Boolean) && { label: 'Contact', href: '#contact' },
 ].filter((link) => !!link)
 
-const SERIF = { fontFamily: 'var(--font-display)' }
 const ITEM = 'flex items-center min-h-9 text-[14px] text-white/80 hover:text-white transition-colors duration-200'
 
 function VillasMenu() {
@@ -62,15 +61,6 @@ function StackMenu() {
 
 const menus = [sale && { label: 'Villas', body: <VillasMenu /> }, stack && { label: stack.label, body: <StackMenu /> }].filter((m) => !!m)
 
-function Mark() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M3 20 12 4l9 16" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M8 20v-6.5l4-2.2 4 2.2V20" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 export default function Navbar() {
   const [open, setOpen] = useState<number | null>(null)
   const [box, setBox] = useState({ left: 0, width: 0, height: 0 })
@@ -107,10 +97,7 @@ export default function Navbar() {
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(null)}
       >
         <a href="#villa" className="flex items-center gap-2.5 shrink-0 min-h-11">
-          <Mark />
-          <span className="text-white text-[21px] leading-none" style={SERIF}>
-            {property.brand}
-          </span>
+          <img src="./assets/project/logo.png" alt={property.brand} width="360" height="475" className="h-12 md:h-16 w-auto" />
         </a>
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6">
           {menus.map((m, i) => (
