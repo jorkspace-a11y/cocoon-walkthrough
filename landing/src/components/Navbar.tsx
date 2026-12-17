@@ -24,7 +24,7 @@ function VillasMenu() {
             onFocus={() => setActive(i)} onPointerEnter={() => setActive(i)}
             className={`flex items-center justify-between rounded-md p-3 text-white ${active === i ? 'bg-white/10' : ''}`}>
             <span><strong className="block text-sm font-medium">{u.name}</strong>
-              <span className="text-xs text-white/75">{u.layout} · {u.size}</span>
+              <span className="block mt-1 text-xs text-white/75">{i ? 'Two levels' : 'One level'} · {u.size.replace('About ', '≈ ')}</span>
             </span><span aria-hidden="true">→</span>
           </a>
         ))}
