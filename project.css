@@ -1,0 +1,183 @@
+/* The tour and the project share the same type, colours and navigation. */
+#cover img{transform:none;object-position:51% 40%}
+#film,#cover,#dissolve{filter:none}
+#home img{display:block;object-fit:contain;width:clamp(40px,4.3vw,67px);height:auto}
+#journey{height:890vh;height:calc(790svh + 100dvh)}
+header nav{gap:clamp(20px,2.5vw,52px)}
+.shade::before{background:linear-gradient(90deg,rgba(5,13,7,.75),rgba(7,16,9,.46) 24%,rgba(7,15,9,.1) 50%,transparent 72%)}
+#arrival .project-link{color:var(--cream);margin-left:24px;text-shadow:0 1px 5px #17241499}
+.project-link{font-size:13px;gap:7px}
+.project-link svg{width:17px}
+.notes .project-link{display:flex;margin-top:20px;text-decoration:underline;text-underline-offset:4px}
+#views.six{width:clamp(580px,66vw,940px)}
+#menu{max-height:100%;overflow-y:auto}
+.menu-action{text-align:left}
+#project{--paper:#fbfaf7;--tone:#4a5344;--border:rgba(29,43,29,.22);background:var(--paper);color:var(--ink);color-scheme:light;position:relative;outline:none;font-size:clamp(14px,1.03vw,18px)}
+#project section:focus{outline:none}
+#project h2{font-size:clamp(65px,7.6vw,148px);line-height:.98;letter-spacing:.05em}
+#project h3{font:700 clamp(40px,3.6vw,75px)/1.05 var(--display);margin:0;text-transform:uppercase;letter-spacing:.05em}
+#project p:not(.eyebrow){line-height:1.7;text-wrap:pretty}
+#project .eyebrow{margin-bottom:25px;color:inherit}
+.page-pad{padding:clamp(72px,7.4vw,160px) max(6.1vw,calc((100vw - 1730px)/2))}
+.section-nav{display:flex;position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--border);align-items:center;gap:clamp(20px,3.6vw,70px);min-height:74px;padding:0 var(--gutter);font-size:14px}
+.section-nav a,.section-nav button{min-height:44px}
+.section-nav button{margin-right:auto}
+.section-nav button svg,footer button svg{transform:rotate(180deg);width:17px}
+.section-nav .advise{margin-left:auto}
+#project a svg,.summary svg{width:15px}
+.section-nav a[aria-current],#project a:not(.pill):hover,.villa-actions button:not(.pill):hover,.project-link:hover{text-decoration:underline;text-underline-offset:6px}
+.opening{display:grid;grid-template-columns:1.1fr .9fr;align-items:end;gap:6vw;margin-bottom:clamp(42px,5vw,95px)}
+.opening>p,.site-copy>p:not(.eyebrow),.level-grid>div>p:not(.eyebrow),.owner-notes>p{font-size:clamp(16px,1.22vw,22px);max-width:34em;color:var(--tone);margin-bottom:.25em}
+.villa-pair{display:grid;grid-template-columns:1fr 1fr;gap:3.65vw}
+.villa{display:flex;flex-direction:column;align-items:start}
+.villa-image{width:100%;aspect-ratio:1.5;position:relative;isolation:isolate;overflow:hidden;background:#172318;color:var(--cream);margin-bottom:32px}
+.villa-image img,.wellness-hero img,.map-box img,.place img,#level-view img{display:block;width:100%;height:100%;object-fit:cover}
+.villa-image img{position:absolute;inset:0;transition:transform .9s var(--ease)}
+.villa-image:hover img{transform:scale(1.04)}
+.villa-image>span{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:15px;padding:16% 5% 5%;background:linear-gradient(transparent,#0813069c);font-size:14px}
+.villa-image .circle{--circle:46px}
+.villa-image svg{width:16px}
+.villa .spec{margin:14px 0;font-weight:500;font-size:.97em}
+.villa p:not(.spec){max-width:37em;color:var(--tone)}
+.villa-actions{display:flex;flex-wrap:wrap;gap:30px;margin-top:auto;padding-top:26px;align-items:center}
+.villa-actions button{font-size:14px}
+#project .pill{background:var(--ink);color:var(--paper);font-size:14px}
+#project .pill:hover{background:#42503b}
+.villa-actions .pill{gap:9px}
+.villa-actions button:last-child svg{width:16px}
+.clarify{display:grid;grid-template-columns:1fr 1fr;gap:3.65vw;border-top:1px solid var(--border);padding-top:24px;margin-top:50px;color:#5c6455;font-size:clamp(12px,.92vw,16px)}
+#resort{background:#192320;color:var(--cream)}
+.site-copy{display:grid;grid-template-columns:1.13fr .87fr;align-items:end;column-gap:6vw;margin-bottom:4.3vw}
+.site-copy .eyebrow{grid-column:1/-1}
+#resort .site-copy p:not(.eyebrow){color:#ece9df}
+#resort h2{font-size:clamp(60px,6vw,105px)}
+.site-grid{display:grid;grid-template-columns:1.75fr 1fr;gap:6vw;align-items:center}
+.map-box{aspect-ratio:1371/1028;position:relative}
+#markers{position:absolute;inset:0}
+#markers button{position:absolute;transform:translate(-50%,-50%);width:clamp(29px,2.6vw,45px);aspect-ratio:1;border:1px solid #fff9edc2;background:#142018a3;color:var(--cream);border-radius:50%;font-size:13px;font-weight:500;box-shadow:0 1px 8px #1114;backdrop-filter:blur(6px);transition:color .3s,background .3s}
+#markers button[aria-pressed=true],#markers button:hover{background:#fff9ed;color:#192320;box-shadow:0 0 0 5px #fff5}
+.place{min-width:0}
+.place img{aspect-ratio:1.6}
+.travel{display:flex;align-items:center;gap:18px;margin:23px 0}
+.travel .circle{--circle:38px}
+.travel .left svg{transform:rotate(180deg)}
+.travel svg{width:17px}
+.travel strong{font-size:11px;font-weight:500;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.place p{color:#e5e8de;min-height:3.5em;margin-top:15px}
+#project .place h3{font-size:clamp(40px,3.6vw,78px)}
+.wellness-hero{position:relative;height:clamp(460px,70svh,880px);color:var(--cream);isolation:isolate}
+.wellness-hero img{position:absolute;inset:0;z-index:-1}
+.wellness-hero>div{position:absolute;inset:auto 0 0;padding:15% 6.1% 5.4%;background:linear-gradient(transparent,#0c110bbd)}
+.level-grid{display:grid;grid-template-columns:.85fr 1.35fr;align-items:center;gap:6vw}
+#project .level-grid h3{font-size:clamp(53px,5.35vw,100px);margin-bottom:20px}
+.level-grid figure{margin:0;min-width:0}
+#levels{border-top:1px solid var(--border);margin-top:34px}
+#levels button{display:flex;width:100%;align-items:center;justify-content:start;gap:18px;color:#565e50;border-bottom:1px solid var(--border);padding:18px 0;text-align:left}
+#levels button[aria-pressed=true],#levels button:hover{color:var(--ink);font-weight:500}
+#levels button span{font-size:11px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+#levels button svg{margin-left:auto;opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s;flex:none}
+#levels [aria-pressed=true] svg,#levels button:hover svg{opacity:1;transform:none}
+#level-view{width:100%;position:relative;aspect-ratio:16/10;display:block}
+#level-view .circle{position:absolute;bottom:20px;right:20px;background:#17251bad;color:var(--cream);--circle:44px}
+#level-view:hover .circle{background:var(--cream);color:var(--ink)}
+#floor-count{font-weight:500;text-transform:uppercase;letter-spacing:.11em;font-size:11px;display:block;margin:26px 0 10px}
+#floor-info{min-height:3.5em;max-width:39em;color:var(--tone)}
+#ownership{background:#efeee9}
+#ownership h2{font-size:clamp(62px,6.5vw,123px)}
+#ownership table{width:100%;border-collapse:collapse;font-size:clamp(14px,1.16vw,22px);font-variant-numeric:tabular-nums}
+#ownership th,#ownership td{width:33.333%;border-bottom:1px solid var(--border);text-align:right;padding:18px 0;font-weight:400}
+#ownership th:first-child{text-align:left;color:#485141}
+#ownership thead th{font-size:clamp(16px,1.38vw,24px);font-weight:500}
+#ownership caption{text-align:left;text-transform:uppercase;font-size:11px;letter-spacing:.14em;padding-bottom:23px;border-bottom:1px solid var(--border)}
+.summary,.owner-notes{display:flex;align-items:center;justify-content:space-between;gap:4vw}
+.summary{margin-top:26px;font-size:clamp(13px,.99vw,17px)}
+.summary p{max-width:50em;color:var(--tone)}
+.summary a{white-space:nowrap;gap:10px}
+.owner-notes{margin-top:60px;border-block:1px solid var(--border);padding:48px 0}
+#project .owner-notes h3{font-size:clamp(63px,6vw,100px);margin-bottom:8px}
+.owner-notes>p{max-width:50%}
+#project footer{display:flex;align-items:center;justify-content:space-between;padding:42px var(--gutter);background:#19251c;color:var(--cream);font-size:14px}
+#project-view{width:100%;height:100%;max-width:none;max-height:none;background:#141c16;color:var(--cream);text-align:center;gap:14px;overflow:hidden;inset:0;padding:max(20px,env(safe-area-inset-top)) var(--gutter) max(24px,env(safe-area-inset-bottom))}
+#project-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.feature-top{display:flex;align-items:center;justify-content:space-between}
+.feature-top h2{font-size:clamp(28px,3vw,52px)}
+.feature-top .dismiss{position:static;--circle:42px}
+#plan-scroll{overflow:auto;overscroll-behavior:contain;background:#fff}
+#plan-image{height:100%;width:100%;object-fit:contain;display:block;cursor:zoom-in}
+#plan-image.large{width:max(148%,1000px);height:auto;cursor:zoom-out}
+#feature-caption{font-size:13px;color:#ece8dd}
+#kokoon-film{width:100%;height:100%;background:#121812}
+@media(max-width:1060px){
+  .section-nav{font-size:13px;gap:24px;min-height:65px}
+  #chapters{width:56vw}
+  .chapters button{font-size:12px}
+  .site-grid{grid-template-columns:1.55fr 1fr;gap:4vw}
+  #views.six{width:73vw}
+  .level-grid{grid-template-columns:.92fr 1.08fr;gap:4vw}
+}
+@media(max-width:840px){
+  #home img{width:37px}
+  #chapters{width:61vw}
+  .section-nav{justify-content:space-between;gap:0}
+  .section-nav .advise,.section-nav button span{display:none}
+  .section-nav button{margin-right:0}
+  #views.six{width:87vw}
+  .opening,.site-copy,.site-grid,.level-grid{grid-template-columns:1fr;gap:28px}
+  .opening>p,.site-copy>p:not(.eyebrow){max-width:40em}
+  #project .site-copy .eyebrow{margin-bottom:0}
+  .site-copy{margin-bottom:34px}
+  .place{display:grid;grid-template-columns:.83fr 1fr;gap:18px 25px;align-items:center}
+  .place img{grid-row:span 2;aspect-ratio:1.25}
+  .travel{margin:0}
+  .place p{min-height:0;margin-top:8px}
+  .villa-actions{gap:15px}
+  .villa-actions button,#project .villa-actions .pill{font-size:12px}
+  .summary,.owner-notes{align-items:flex-start;flex-direction:column;gap:22px}
+  .owner-notes>p{max-width:none}
+  .wellness-hero{height:50svh}
+}
+@media(max-aspect-ratio:9/10){
+  .shade::before{background:linear-gradient(0deg,rgba(7,15,9,.77),rgba(6,12,7,.51) 30%,transparent 62%)}
+}
+@media(max-width:660px){
+  #chapters{width:calc(100vw - var(--gutter) * 2 - 112px)}
+  #chapters button{font-size:10px}
+  .villa-pair,.clarify{grid-template-columns:1fr}
+  .villa-pair{gap:51px}
+  .villa-image{margin-bottom:24px}
+  .villa-image .circle{--circle:37px}
+  .villa-image>span{font-size:13px}
+  .villa-actions{gap:22px}
+  .page-pad{padding:54px 6%}
+  #project h2,#resort h2,#ownership h2{font-size:min(13vw,70px)}
+  #project .eyebrow{margin-bottom:19px;font-size:9.5px}
+  .opening,.site-copy{gap:20px}
+  .opening>p,.site-copy>p:not(.eyebrow),.level-grid>div>p:not(.eyebrow),.owner-notes>p{font-size:15px}
+  .section-nav{font-size:12px;min-height:58px;padding:0 4%}
+  .place{grid-template-columns:1fr;gap:18px}
+  .place img{aspect-ratio:1.9;grid-row:auto}
+  .place p{min-height:3.4em}
+  .wellness-hero>div{padding:160px 6% 40px}
+  #views.six{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 12px}
+  #views.six button{height:38px;font-size:12px}
+  #arrival .project-link{margin-left:14px;font-size:12px}
+  #ownership th,#ownership td,#ownership thead th{font-size:13px;line-height:1.4}
+  #ownership caption{font-size:9px}
+  .owner-notes{margin-top:38px;padding:32px 0}
+  #project footer{font-size:11px;gap:17px}
+  #project footer img{width:32px;height:auto}
+  #project footer button{gap:6px}
+  #menu .menu-action{font-size:clamp(30px,4.9svh,43px)}
+  .summary a{white-space:normal}
+}
+@media(max-height:545px) and (min-aspect-ratio:9/10){
+  #home img{width:32px}
+  #menu{display:none}
+  #menu[open]{display:grid;grid-template-columns:repeat(2,1fr);padding:48px 8vw 20px}
+  #menu .menu-action{font-size:28px}
+  #arrival h2{font-size:11svh}
+  #project-view{padding:8px 22px;gap:7px}
+  #feature-caption{font-size:11px}
+  .feature-top .dismiss{--circle:32px}
+  .feature-top h2{font-size:24px}
+}

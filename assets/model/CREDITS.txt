@@ -1,0 +1,11 @@
+Elegant Cocoon
+Architectural concept, K-Club Ubud, Bali
+
+Model derived from the local Elegant Cocoon Blender study and the 10 December 2026 web export. Camera positions for both levels, the lounge, bedroom and bathroom derive from the project. The exterior orbit is framed to show the whole building. The project drawings, furniture references and gallery informed the 3D interpretation. Some geometry, finishes and furnishings are approximate. This concept model is not a construction drawing. The outdoor landscape is omitted.
+
+The mobile and desktop viewer uses simplified furniture meshes and smaller texture maps. Cutaways remove the outer walls to show the internal layout. Lighting, shadows, materials, transparency and reflections are simplified for interactive viewing.
+
+Credits
+Three.js and its glTF loader. See THREE-LICENSE.txt.
+Google Draco decoder. See DRACO-APACHE-2.0.txt and DRACO-README.md.
+Indoor Pachira Aquatica 01 by Rob Tuytel and Rico Cilliers, Poly Haven, CC0, https://polyhaven.com/a/pachira_aquatica_01
