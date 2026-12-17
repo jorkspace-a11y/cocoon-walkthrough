@@ -56,7 +56,7 @@ export default function Views() {
 
   return (
     <section id="views" ref={section} className="relative z-20 px-6 md:px-10 pt-28 pb-12">
-      <Focus line="Look around" italic="in 360°." className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
+      <Focus line="360°" italic="tour" className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
 
       {views.length > 1 && (
         <div className="mt-12 flex gap-8" role="group" aria-label="Villa">
@@ -69,7 +69,7 @@ export default function Views() {
                 setVilla(i)
                 setRoom(0)
               }}
-              className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
+              className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/75 hover:text-white/80'}`}
               style={SERIF}
             >
               {v.villa}

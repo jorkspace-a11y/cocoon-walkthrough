@@ -2,7 +2,7 @@ import { roomId } from '../film'
 import { property } from '../property'
 import { stops } from '../sample'
 
-const { brand, villa, contact, booking } = property
+const { brand, booking } = property
 const HEAD = 'text-[13px] text-white/60'
 const LINK = 'inline-flex items-center min-h-11 md:min-h-8 text-[15px] text-white/90 hover:text-white underline-offset-4 hover:underline transition-colors duration-200'
 
@@ -23,23 +23,24 @@ export default function Footer() {
             </ul>
           </nav>
         )}
-        <div>
+        <nav aria-label="Project">
+          <p className={HEAD}>K-Club Ubud</p>
+          <a href="#story">Our story</a>
+          <a href="#plot-map">Resort master plan</a>
+          <a href="#wellness">Biohacking club</a>
+          <a href="#units">Villas</a>
+          <a href="#prices">Future prices</a>
+          <a href="#ownership">Ownership</a>
+        </nav>
+        <address className="col-span-2 md:col-span-1">
           <p className={HEAD}>Contact</p>
-          <address className="mt-2 flex flex-col not-italic">
-            {booking.whatsapp && (
-              <a className={LINK} href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            )}
-            {contact.email && <a className={LINK} href={`mailto:${contact.email}`}>{contact.email}</a>}
-            {contact.instagram && <a className={LINK} href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
-          </address>
-        </div>
-        <div className="col-span-2 md:col-span-1">
-          <p className={HEAD}>The villa</p>
-          <p className="mt-2 text-[15px] leading-8 text-white/90">
-            {villa}
-            {contact.address && <><br />{contact.address}</>}
-          </p>
-        </div>
+          <a href="#reserve">Investment enquiry</a>
+          <a href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp · Meta Pacific</a>
+          <a href="mailto:reservations@kclububud.com">Resort reservations</a>
+          <a href="https://instagram.com/kclububud" target="_blank" rel="noreferrer">Instagram ↗</a>
+          <a href="https://facebook.com/Kclub.Hotel.Ubud" target="_blank" rel="noreferrer">Facebook ↗</a>
+          <a href="https://www.youtube.com/channel/UCrMS3ANBOBNea2yU9D-EDxA" target="_blank" rel="noreferrer">YouTube ↗</a>
+        </address>
       </div>
       {/* Ends quietly: the brand as in the top bar, and the year */}
       <div className="mt-16 flex items-center justify-between gap-6 border-t border-white/15 py-5">

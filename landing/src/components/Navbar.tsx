@@ -30,6 +30,7 @@ function VillasMenu() {
         <div className="px-3">
           <a href="#units" className={ITEM}>Compare villas and floor plans</a>
           <a href="./elegant.html#model" className={ITEM}>Elegant Cocoon 3D model</a>
+          <a href="#prices" className={ITEM}>Future prices</a>
           <a href="#inside" className={ITEM}>Inside the villas</a>
 
 

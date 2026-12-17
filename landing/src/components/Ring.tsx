@@ -7,6 +7,13 @@ const ring = property.ring
 
 // Pictures round a ring you stand inside. Scrolling past turns it a little; dragging or the arrows turn it to any picture.
 export default function Ring() {
+  const lightbox=useRef<HTMLDialogElement>(null)
+  const [selected,select]=useState(-1)
+  const swipe=useRef(0)
+  const tapped=useRef<number|null>(null)
+  function expand(i:number){select(i)}
+  useEffect(()=>{if(selected>=0&&!lightbox.current?.open)lightbox.current?.showModal()},[selected])
+  function shift(delta:number){select(i=>(i+delta+shots.length)%shots.length)}
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLElement | null)[]>([])
@@ -22,7 +29,7 @@ export default function Ring() {
     const el = stage.current
     if (!el) return
     const w = el.clientWidth
-    const radius = Math.max(360, w * 0.75)
+    const radius = Math.max(450, Math.min(1350,w*(w<640?1.22:1.02)))
     const angle = turn.current.now + scroll.current
     let best = 0, bestAbs = 999
     cards.current.forEach((c, i) => {
@@ -30,9 +37,9 @@ export default function Ring() {
       const rel = ((((i * step + angle) % 360) + 540) % 360) - 180
       const a = Math.abs(rel)
       if (a < bestAbs) [best, bestAbs] = [i, a]
-      c.style.transform = `translate(-50%, -50%) translateZ(${radius * 0.62}px) rotateY(${rel}deg) translateZ(${-radius}px)`
-      c.style.opacity = String(Math.max(0, Math.min(1, 1.6 - a / 55)))
-      c.style.filter = a > 20 ? `brightness(${Math.max(0.35, 1 - a / 110)})` : ''
+      c.style.transform = `translate(-50%, -50%) translateZ(${radius * 0.78}px) rotateY(${rel}deg) translateZ(${-radius}px)`
+      c.style.opacity = String(Math.max(0, Math.min(1, 1.7 - a / 50)))
+      c.style.filter = a > 20 ? `brightness(${Math.max(0.35, 1 - a / 87)})` : ''
       c.style.visibility = a > 95 ? 'hidden' : 'visible'
     })
     setFront(best)
@@ -50,7 +57,7 @@ export default function Ring() {
   const snap = () => go(Math.round((turn.current.to + scroll.current) / step) * step - scroll.current)
 
   useScrollRect(section, (r) => {
-    scroll.current = calm() ? 0 : -((innerHeight - r.top) / (innerHeight + r.height) - 0.5) * step * 1.5
+    scroll.current = calm() ? 0 : Math.max(-1,Math.min(1,r.top/innerHeight))*step*.22
     paint()
   })
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
@@ -68,13 +75,24 @@ export default function Ring() {
         aria-label={`${ring.heading} ${ring.italic}`}
         className="relative mt-6 h-[clamp(340px,62vh,640px)] [perspective:1000px] cursor-grab active:cursor-grabbing touch-pan-y select-none"
         onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
+          if(!e.isPrimary||e.button!==0)return
+          const hit=cards.current.findIndex(card=>{
+            if(!card||card.style.visibility==='hidden')return false
+            const box=card.getBoundingClientRect()
+            return e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom
+          })
+          tapped.current=hit<0?null:hit
+          ;((e.target as HTMLElement).closest('figure')||e.currentTarget).setPointerCapture(e.pointerId)
           drag.current = { x: e.clientX, at: turn.current.to }
         }}
         onPointerMove={(e) => {
           if (!drag.current) return
+          if(Math.abs(e.clientX-drag.current.x)>6)tapped.current=null
           go(drag.current.at + ((e.clientX - drag.current.x) / e.currentTarget.clientWidth) * 120)
         }}
+
+        onClick={()=>{if(tapped.current!==null)expand(tapped.current);tapped.current=null}}
+        onPointerCancel={()=>{tapped.current=null}}
         onLostPointerCapture={() => {
           drag.current = null
           snap()
@@ -83,23 +101,25 @@ export default function Ring() {
         <div className="absolute inset-0 [transform-style:preserve-3d]">
           {shots.map((s, i) => (
             <figure
-              key={s.photo}
+
+              data-index={i} key={s.photo}
               ref={(el) => {
                 cards.current[i] = el
               }}
               aria-hidden={i !== front}
-              className="absolute left-1/2 top-1/2 w-[min(80vw,760px)] aspect-[4/5] sm:aspect-[16/10] [backface-visibility:hidden]"
+              className="absolute left-1/2 top-1/2 w-[min(57vw,740px)] max-sm:w-[68vw] aspect-[4/5] sm:aspect-[16/10] [backface-visibility:hidden]"
             >
               <img src={s.photo} alt={s.alt} draggable={false} loading="lazy" className="size-full object-cover rounded-md" />
             </figure>
           ))}
         </div>
       </div>
-      <div className="mt-6 flex items-center justify-between gap-6 px-6 md:px-10">
+      <div className="gallery-caption mt-6 flex items-center justify-between gap-6 px-6 md:px-10">
         <p aria-live="polite" className="text-[clamp(1.75rem,3vw,2.75rem)] leading-none text-white" style={{ fontFamily: 'var(--font-display)' }}>
           {shots[front].name}
         </p>
         <div className="flex gap-2">
+          <button type="button" className="expand-picture" onClick={()=>expand(front)}>Full view</button>
           {[['Previous picture', -1, 'M10 3.5 5.5 8l4.5 4.5'], ['Next picture', 1, 'M6 3.5 10.5 8 6 12.5']].map(([label, n, d]) => (
             <button
               key={label}
@@ -115,6 +135,18 @@ export default function Ring() {
           ))}
         </div>
       </div>
+      <dialog onClose={()=>select(-1)} ref={lightbox} className="gallery-full" aria-label="Villa photographs"
+        onKeyDown={e=>{if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)}}>
+        {shots[selected]&&<>
+          <button className="gallery-close" aria-label="Close photograph" onClick={()=>lightbox.current?.close()}>×</button>
+          <img onTouchStart={e=>{swipe.current=e.touches.length===1?e.touches[0].clientX:NaN}}
+           onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-swipe.current;if(Math.abs(dx)>50)shift(dx<0?1:-1)}}
+           alt={shots[selected].alt} src={shots[selected].photo.replace('./photos/inside-elegant-', './photos/full/inside-elegant-')} />
+          <div><button aria-label="Previous photograph" onClick={()=>shift(-1)}>←</button>
+          <span aria-live="polite">{shots[selected].name}</span>
+          <button aria-label="Next photograph" onClick={()=>shift(1)}>→</button></div>
+        </>}
+      </dialog>
     </section>
   )
 }

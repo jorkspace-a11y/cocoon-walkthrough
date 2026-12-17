@@ -33,7 +33,7 @@ export default function Stack() {
   const groups = [...new Set(shots.map((s) => s.group))]
   const jump = (i: number) => {
     const el = section.current!
-    scrollTo({ top: el.offsetTop + (i / last) * (el.offsetHeight - innerHeight) + 1 })
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY + (i / last) * (el.offsetHeight - innerHeight) + 1 })
   }
 
   return (
@@ -75,10 +75,11 @@ export default function Stack() {
                 key={g}
                 type="button"
                 onClick={() => jump(idx[0])}
-                aria-current={here || undefined}
-                className={`group flex items-center gap-3 min-h-11 text-[13px] transition-colors duration-200 ${here ? 'text-white' : 'text-white/50 hover:text-white'}`}
+                aria-label={g} aria-current={here || undefined}
+                className={`group flex items-center gap-3 min-h-11 text-[13px] transition-colors duration-200 ${here ? 'text-white' : 'text-white/75 hover:text-white'}`}
               >
                 <span className="hidden sm:inline">{g}</span>
+                <span className="stack-short" aria-hidden="true">{g==='The estate'?'Map':g==='Gray Wellness'?'Club':g.replace('Level ','L')}</span>
                 <span className="flex flex-col gap-1">
                   {idx.map((i) => (
                     <span key={i} className={`block h-px transition-[width,background-color] duration-300 ${i === front ? 'w-8 bg-white' : 'w-4 bg-white/40'}`} />

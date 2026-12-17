@@ -1,0 +1,112 @@
+.after-film{position:relative;z-index:30;background:#0b0c0b;color:#fcfbf6;isolation:isolate}
+.after-film :is(#units,#views,#inside,#reserve,#contact){background:#0b0c0b}
+.after-film #units,.after-film #views{padding:clamp(54px,7vw,130px) 5vw}
+#units article{border:none;padding-top:0}
+#units article>div:first-child img{aspect-ratio:16/10;object-fit:cover}
+#units article dl{gap:0 20px}
+#units article dl>div{border-top:1px solid #ffffff38;padding:16px 0;justify-content:end;flex-direction:column}
+#units dt{margin:0 0 5px;color:#c4c7c0;font-size:14px}
+#units dd{font-size:clamp(21px,2.2vw,37px);font-variant-numeric:tabular-nums}
+#units article>div:last-child{gap:8px 18px}
+#units article>div:last-child a{display:inline-flex;align-items:center}
+#prices{margin:38px 0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-block:1px solid #ffffff40;padding:8px 0;scroll-margin:20px}
+#prices p{font-size:14px;color:#c4c7c0}
+#prices a{color:white}
+.periods{display:flex;gap:clamp(16px,2vw,40px);flex-wrap:wrap}
+.periods button{min-height:44px;color:#b7b8b3}
+.periods button[aria-pressed=true]{color:white;text-decoration:underline;text-underline-offset:8px}
+.villa-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-top:12px}
+.villa-price strong{font-weight:500;font-size:clamp(22px,2vw,34px);font-variant-numeric:tabular-nums}
+.villa-price span{font-size:15px;color:#dbddd5}
+.villa-price span:last-child{margin-left:auto}
+#units article{position:relative}
+#units article>div:first-child{margin-bottom:20px}
+#wellness :focus-visible,#plot-map :focus-visible{outline:2px solid #344d31}
+#inside [aria-roledescription]{height:clamp(310px,42vw,680px)}
+#inside figure{background:#111}
+#inside figure img{border-radius:0}
+.expand-picture{padding:0 14px;border:1px solid #ffffff60;border-radius:6px;white-space:nowrap}
+.gallery-full{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;background:#070807;color:white;margin:0;padding:0}
+.gallery-full[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:48px 12px max(10px,env(safe-area-inset-bottom))}
+.gallery-full img{width:100%;height:100%;object-fit:contain;touch-action:pinch-zoom}
+.gallery-full button{font-size:26px;width:48px;height:48px}
+.gallery-close{position:absolute;right:12px;top:0}
+.gallery-full>div{display:flex;align-items:center;justify-content:space-between;max-width:640px;width:100%;margin:0 auto}
+body:has(dialog[open]){overflow:hidden}
+#views [aria-label=Villa]{gap:28px;flex-wrap:wrap;margin-top:32px}
+#views [aria-label=Villa] button{border-bottom:1px solid transparent}
+#views [aria-label=Villa] button[aria-pressed=true]{border-color:white}
+#stack nav{color:white;text-shadow:0 1px 6px black}
+#reserve{padding:clamp(60px,9vw,155px) 5vw;background:#121913}
+#reserve>div{align-items:start}
+#reserve form{column-gap:24px}
+#reserve form label,.choice>button>span{color:#d4dacd;font-size:14px;font-family:var(--font-sans);display:block;line-height:1.4}
+#reserve form input,.choice>button{color:white;font-size:20px;width:100%;min-width:0}
+#reserve form input::placeholder{color:#bfc5bb}
+#reserve form label,.choice{min-width:0}
+.choice{position:relative}
+.choice>button{font-family:var(--font-display);text-align:left;border-bottom:1px solid #fff7;padding:0 18px 11px 0}
+.choice>button>span{margin-bottom:10px}
+.choice svg{position:absolute;right:0;bottom:20px}
+.choice button[aria-expanded=true] svg{transform:rotate(180deg)}
+.choice>div{position:absolute;z-index:10;top:100%;background:#ecece3;color:#182116;min-width:100%;width:max-content;box-shadow:0 12px 28px #0004;padding:5px}
+.choice+.choice>div{right:0}
+.choice>div button{display:block;width:100%;min-height:48px;text-align:left;padding:8px 20px;font:400 20px var(--font-display)}
+.choice>div button[aria-pressed=true]{background:#d7ddcf}
+.choice>div button:hover,.choice>div button:focus-visible{background:#253627;color:#fff;outline:none}
+#contact{padding:64px 5vw 0}
+#contact address{font-style:normal}
+#contact a:hover{color:#dbe5ca}
+@media(max-width:800px){
+ .gallery-caption{flex-wrap:wrap;gap:14px}
+ .gallery-caption p{width:100%}
+ #inside [aria-roledescription]{height:clamp(320px,82vw,540px)}
+ #inside{padding:56px 0}
+ #prices .periods{display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:100%}#prices{gap:10px;padding-bottom:16px}#prices p{font-size:12px}.villa-price span:last-child{margin-left:0}.villa-price{gap:8px}
+ .periods button,#prices p,.quotes span{font-size:14px}
+ #reserve form{gap:22px 14px}
+ #reserve .choice{grid-column:span 2}
+ .choice>div{width:100%}
+ #stack nav{right:0;padding:6px 12px;background:#07090799}
+ #views [aria-label=Villa] button{font-size:26px}
+ #views [aria-label=Villa]{gap:16px}
+}
+@media(min-width:768px) and (max-width:960px){nav[aria-label=Main]>div:first-of-type{gap:13px}}
+
+#model-tour{display:flex;position:relative;align-items:end;isolation:isolate;min-height:clamp(370px,70svh,860px);padding:5vw;background:#152014}
+#model-tour img,#model-tour:before{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2}
+#model-tour:before{content:"";background:linear-gradient(transparent 30%,#050703d9);z-index:-1}
+#model-tour span{font:400 clamp(40px,6vw,105px)/1 var(--font-display);max-width:16ch;text-wrap:balance}
+#contact nav a,#contact address a{display:block;padding:8px 0;color:#efefe7}
+#contact nav a:hover,#contact address a:hover{text-decoration:underline;text-underline-offset:5px}
+#stack nav button{background:linear-gradient(90deg,transparent,#07090499);padding:0 8px}
+#stack nav button[aria-current=true]{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:640px){#stack nav button{background:none}#stack nav button>span:first-child{display:inline;font-size:12px}#stack nav button{min-height:42px;padding:0}#stack nav{align-items:end}}
+
+#stack h2{font-size:clamp(34px,min(4.4vw,6svh),70px);top:4svh}
+#stack figure{max-height:65svh}
+#stack nav button{background:none}
+#stack nav{background:#0b0c0be6;padding-left:12px}
+@media(max-width:760px){
+ #stack nav{flex-direction:row;justify-content:space-between;align-items:center;top:auto;bottom:2svh;left:5vw;right:5vw;transform:none;background:none;padding:0;gap:8px}
+ #stack nav button{padding:0;min-height:44px;gap:0;justify-content:center;flex:1}
+ #stack nav button>span:first-child{display:none}
+ #stack nav button>span:last-child{width:100%}
+ #stack nav button>span:last-child span{width:100%}
+ #stack nav button[aria-current=true]>span:last-child span{background:#fff}
+ #stack .sticky>p{bottom:10svh}
+ #stack figure{width:88vw;max-height:59svh}
+ #inside figure{width:67vw}
+ .villa-price{justify-content:space-between}
+ .villa-price span{font-size:14px}
+ .choice>div{max-height:42svh;overflow:auto}
+ #reserve form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #reserve form button[type=submit]{padding:10px}
+}
+
+.stack-short{display:none}
+@media(max-width:760px){
+ #stack nav button{flex-direction:column;gap:6px}
+ .stack-short{display:block;font-size:13px}
+ #stack nav button[aria-current=true]{text-decoration:none}
+}

@@ -142,6 +142,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       current = smooth && !snap ? current + (target - current) * EASE : target
       snap = false
       if (Math.abs(target - current) < 0.05) current = target
+      stream(Math.round(current))
       draw(nearestLoaded(Math.round(current)))
       if (current !== target) schedule()
     }
@@ -169,8 +170,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
     for (let i = 0; i < FRAME_COUNT; i += READY_STRIDE) coarse.push(i)
     if (coarse[coarse.length - 1] !== FRAME_COUNT - 1) coarse.push(FRAME_COUNT - 1)
     const coarseSet = new Set(coarse)
-    const order = [...coarse]
-    for (let i = 0; i < FRAME_COUNT; i++) if (!coarseSet.has(i)) order.push(i)
+
 
     let coarseSettled = 0
     const settle = (i: number) => {
@@ -184,9 +184,24 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       }
     }
 
-    for (const i of order) {
+    // Keep a coarse film for rapid seeking. Fill only the frames around the playhead.
+    function stream(center:number){
+      for(let i=0;i<FRAME_COUNT;i++){
+        if(coarseSet.has(i))continue
+        if(Math.abs(i-center)<=12){
+          if(!images[i])request(i)
+        }else if(images[i]){
+          images[i].onload=images[i].onerror=null
+          images[i].removeAttribute('src')
+          delete images[i]
+          loaded[i]=0
+        }
+      }
+    }
+    function request(i:number){
       const img = new Image()
       img.decoding = 'async'
+      img.fetchPriority = coarseSet.has(i) ? 'auto' : 'low'
       img.onload = () => {
         loaded[i] = 1
         if (!ratio) {
@@ -202,6 +217,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       images[i] = img
     }
 
+    coarse.forEach(request)
     resize()
     window.addEventListener('resize', resize)
     window.addEventListener('scroll', schedule, { passive: true })
@@ -212,6 +228,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       window.removeEventListener('scroll', schedule)
       // Stop pending downloads (StrictMode remounts in dev would otherwise fetch every frame twice).
       for (const img of images) {
+        if(!img)continue
         img.onload = img.onerror = null
         img.src = ''
       }
@@ -333,7 +350,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       {stops.map((stop, i) => (
         <span key={stop.name} id={roomId(stop.name)} className="absolute left-0" style={{ top: `${(holds[i].start + holds[i].end) / 2}vh` }} />
       ))}
-      {children}
+      <div className="after-film">{children}</div>
     </div>
   )
 }

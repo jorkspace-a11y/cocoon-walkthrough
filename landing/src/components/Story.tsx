@@ -25,21 +25,21 @@ export function Story(){
   const [name,,,photo,description]=places[active]
   return <div className="estate">
     <nav aria-label="Explore K-Club" className="estate-links">
-      {Object.entries({story:'Our story','plot-map':'Resort map',units:'Villas',wellness:'Gray Wellness',ownership:'Ownership',reserve:'Enquire'}).map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}
+      {Object.entries({story:'Our story','plot-map':'Resort map',units:'Villas',prices:'Prices',wellness:'Biohacking',ownership:'Ownership',reserve:'Enquire'}).map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}
     </nav>
     <section id="story" className="estate-split">
       <div>
-        <small>Our story · Ubud, Bali</small>
-        <h2>How K‑Club <em>began.</em></h2>
-        <p>At K-Club Ubud, the walk from your villa to lunch takes you through the trees. K-Club’s founders wanted guests to feel at home walking barefoot through the resort. They designed the villas, restaurant and spa around the forest.</p>
-        <p>Ubud became K-Club’s flagship. Across Bali, the team has carried the same idea into each property, choosing the setting first and shaping the buildings around it.</p>
+
+        <h2>The K‑Club <em>story</em></h2>
+        <p>K-Club’s founders wanted guests to feel comfortable walking barefoot through the resort. In Ubud, they built the villas among the trees and connected them to Akar Restaurant and Mekar Spa by footpath.</p>
+        <p>The 3.4-hectare property became K-Club’s flagship in Bali. The next phase brings two new villa designs to the edge of the rice fields.</p>
         <a href="#plot-map">Walk the grounds ↓</a>
       </div>
       <img width="1440" height="1080" src="./assets/project/resort.webp" alt="The K-Club resort among rice fields and forest in Ubud"/>
     </section>
     <section id="plot-map">
-      <small>The estate · 3.4 hectares</small>
-      <h2>Find your way <em>around.</em></h2>
+
+      <h2>Resort <em>master plan</em></h2>
       <div className="estate-map">
         <div className="estate-pins">
           <img src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy"/>
@@ -53,9 +53,9 @@ export function Story(){
       </div>
     </section>
     <section id="expansion" className="estate-split">
-      <div><small>The expansion</small><h2>Room for a <em>longer stay.</em></h2></div>
+      <div><h2>The <em>expansion</em></h2></div>
       <div><p>K-Club is planning 19 one-bedroom villas alongside Gray Wellness. A guest staying for a week can fit a swim, a treatment and dinner into each day without arranging transport.</p>
-      <p>K-Club expects longer stays and repeat visits to support demand throughout the year. Guests may also spend more on meals and treatments during their stay. These are assumptions behind the expansion.</p>
+
       <a href="#units">Compare the two villas ↓</a></div>
     </section>
   </div>
@@ -63,8 +63,8 @@ export function Story(){
 
 export function Wellness(){
   return <section id="wellness" className="estate estate-split">
-    <div><small>Planned wellness club</small><h2>A day at <em>Gray Wellness.</em></h2>
-    <p>Start at the pool and follow the plans upstairs. Each level serves a different part of a guest’s day.</p></div>
+    <div><h2>Gray Wellness <em>Biohacking Club</em></h2>
+    <p>K-Club plans four floors for the new club, with the pool deck at ground level and private treatment rooms upstairs.</p></div>
     <div>{floors.map(([label,copy],i)=><details key={label} name="floors" open={i===0}>
       <summary>0{i+1}　{label}</summary><p>{copy}</p>
       <a href={'#'+groupId('Level '+(i+1))}>See level {i+1} ↓</a>
@@ -74,12 +74,12 @@ export function Wellness(){
 
 export function Ownership(){
   return <section id="ownership" className="estate estate-split">
-    <div><small>Villa ownership</small><h2>Staying here <em>as an owner.</em></h2>
+    <div><h2>Villa <em>ownership</em></h2>
     <p>Under the proposed programme, owners reserve an agreed period each year for their own stays. K-Club would handle bookings, guest services and upkeep while the villa is in the rental programme.</p>
     <a href="#reserve">Request the ownership documents ↓</a></div>
     <div>
       <h3>How the projection works</h3>
-      <p>K-Club projects a 15–16% annual return, assuming wellness guests pay premium nightly rates. Returns are not guaranteed. Ask for the occupancy model, fees, maintenance costs and the effect of owner stays on rental income.</p>
+      <p>K-Club projects a 15% to 16% annual return, assuming wellness guests pay premium nightly rates. Returns are not guaranteed. Ask for the occupancy model, fees, maintenance costs and the effect of owner stays on rental income.</p>
       <h3>Private financing</h3>
       <p>K-Club lists financing for both villas. Confirm the payment schedule, currency, eligibility and owner-use terms in writing.</p>
       <a href="https://cocoon.kclububud.com/#investment-schema" target="_blank" rel="noopener noreferrer">Review K-Club’s investment information ↗</a>

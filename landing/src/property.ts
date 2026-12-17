@@ -62,15 +62,15 @@ export const property: Property = {
     { label: 'Management', value: 'Full' },
   ],
 
-  closing: { line: 'Request the', italic: 'investment details.', glass: './aerial/frame-0312.jpg' },
+  closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/frame-0312.jpg' },
 
   booking: {
     whatsapp: '6282318639834', // Meta Pacific's number until K-Club gives its sales line
   },
 
   sale: {
-    heading: 'Two villas,',
-    italic: 'one estate.',
+    heading: 'Compare',
+    italic: 'villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
       { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/kokoon.jpg', alt: 'Two Kokoon villas with plunge pools in the jungle', plan: './photos/kokoon-plan.webp' },
@@ -82,11 +82,11 @@ export const property: Property = {
   views: [
     {
       villa: 'Kokoon',
-      rooms: ['Garden', 'Terrace', 'Lounge', 'Study', 'Bedroom', 'Bathroom'].map((name) => ({ name, src: `./views/kokoon-${name.toLowerCase()}.webp` })),
+      rooms: ['Garden', 'Terrace', 'Lounge', 'Study', 'Bedroom', 'Bathroom'].map((name) => ({ name, src: `./photos/full/kokoon-${name.toLowerCase()}.webp` })),
     },
     {
       villa: 'Elegant Cocoon',
-      rooms: ['Garden', 'Bedroom', 'Lounge', 'Bathroom'].map((name) => ({ name, src: `./views/elegant-${name.toLowerCase()}.webp` })),
+      rooms: ['Garden', 'Bedroom', 'Lounge', 'Bathroom'].map((name) => ({ name, src: `./photos/full/elegant-${name.toLowerCase()}.webp` })),
     },
   ],
 
