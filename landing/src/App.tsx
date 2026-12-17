@@ -23,7 +23,7 @@ function App() {
         <Wellness />
         <Stack />
         <Rooms />
-        <a id="model-tour" href="./elegant.html#model">
+        <a id="model-tour" href="./model/">
           <img loading="lazy" src="./photos/full/inside-elegant-exterior.webp" alt="" />
           <span>Explore Elegant Cocoon in 3D ↗</span>
         </a>

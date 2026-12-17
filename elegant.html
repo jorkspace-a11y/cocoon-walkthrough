@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#162017">
   <meta name="description" content="Explore the two Cocoon villas at K-Club Ubud through a scroll-controlled walkthrough, a villa film, ten 360° views and the Gray Wellness plans.">
+  <script>if (location.hash === "#model") location.replace("./model/")</script>
   <title>Elegant Cocoon &amp; Kokoon | K-Club Ubud</title>
   <link rel="icon" type="image/png" href="./assets/project/logo.png">
   <link rel="stylesheet" href="style.css">
@@ -277,8 +278,5 @@
       <nav class="chapters" id="views" aria-label="360 degree scenes"></nav>
     </div>
   </dialog>
-  <script>
-    if(location.hash==='#model')window.addEventListener('load',()=>document.querySelector('[data-model="exterior"]').click());
-  </script>
 </body>
 </html>

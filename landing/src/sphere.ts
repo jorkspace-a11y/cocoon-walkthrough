@@ -32,6 +32,7 @@ export function sphere(canvas: HTMLCanvasElement) {
   const view = gl.getUniformLocation(program, 'view')
   const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
 
+  let request = 0
   let yaw = 0, pitch = 0, zoom = 1, loaded = false
   function paint() {
     const r = Math.min(devicePixelRatio, 2)
@@ -51,9 +52,11 @@ export function sphere(canvas: HTMLCanvasElement) {
       paint()
     },
     async load(src: string) {
+      const token = ++request
       let image: TexImageSource = new Image()
       image.src = src
       await image.decode()
+      if (token !== request) return
       // Phones can hold smaller textures than the photo, so shrink it first.
       if (image.width > max) {
         const fit = document.createElement('canvas')

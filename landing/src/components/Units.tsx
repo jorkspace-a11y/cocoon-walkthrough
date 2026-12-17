@@ -56,7 +56,7 @@ export default function Units({ stay, setStay }: StayProps) {
                     {q ? 'Ask about ' : 'Check availability for '}{u.name}
                   </a>
                 )}
-                {u.film && <><a className={MORE} href="./elegant.html">Walkthrough</a><a className={MORE} href="./elegant.html#model">3D model</a></>}
+                {u.film && <><a className={MORE} href="./elegant.html">Walkthrough</a><a className={MORE} href="./model/">3D model</a></>}
                 {u.plan && <button type="button" className={MORE} onClick={() => setOpen({ unit: u, kind: 'plan' })}>Floor plan</button>}
                 {u.film && <button type="button" className={MORE} onClick={() => setOpen({ unit: u, kind: 'film' })}>Watch the film</button>}
               </div>

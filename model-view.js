@@ -110,7 +110,7 @@
     if(dialog.open&&controller){controller.select(requested);return}
     stop();
     const version=generation;
-    status('Preparing the model…',5);
+    status('Loading model…',5);
     if(!dialog.open)dialog.showModal();
     timeout=setTimeout(()=>{if(generation===version)failed('The model took too long to load.')},45000);
     try {
@@ -134,6 +134,44 @@
     }
   }
   window.CocoonModel={open,close};
+
+  // Keep the landing page alive during a visit. The same URL also works as a
+  // standalone page for shared links, reloads and opening in a separate tab.
+  if (document.currentScript?.hasAttribute('data-model-route')) {
+    const title = document.title;
+    const route = new URL('./model/', document.baseURI);
+    const assets = document.createElement('base');
+    assets.href = new URL('./', document.baseURI).href;
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.href = new URL(icon.href, document.baseURI).href;
+    function syncRoute() {
+      if (location.href === route.href && history.state?.cocoonModel) {
+        // Preserve relative media URLs while the address bar points into /model/.
+        if (!assets.isConnected) document.head.prepend(assets);
+        document.title = 'Elegant Cocoon in 3D | K-Club Ubud';
+        open();
+        dialog.onclose = () => {
+          if (history.state?.cocoonModel) history.back();
+        };
+      } else if (assets.isConnected) {
+        assets.remove();
+        document.title = title;
+        dialog.onclose = null;
+        close();
+      }
+    }
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a');
+      if (link?.href !== route.href || link.target) return;
+      event.preventDefault();
+      document.head.prepend(assets);
+      history.pushState({cocoonModel:true}, '', route);
+      syncRoute();
+    });
+    window.addEventListener('popstate', syncRoute);
+  }
   async function viewer(T, data, webgl, version){
     const scene=new T.Scene(), building=new T.Group();
     scene.add(building);
@@ -178,7 +216,7 @@
         });
         building.add(part);
         if(version!==generation){dispose();return}
-        status('Loading villa geometry…',10+75*++i/data.geometry.length);
+        status('Loading model…',10+75*++i/data.geometry.length);
       }
     }catch(error){dispose();throw error}
     finally{draco.dispose()}

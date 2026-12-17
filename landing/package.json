@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node booking.test.mjs",
+    "test": "node booking.test.mjs && node prices.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
