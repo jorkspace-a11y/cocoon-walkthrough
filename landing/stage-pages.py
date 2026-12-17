@@ -1,22 +1,30 @@
-"""Stage only the public Cocoon files. Run after rebuilding and staging the new bundles in Git."""
+"""Package the tracked site, optionally using a fresh Vite build for the home page."""
+import argparse
 from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
 
 root = Path(__file__).resolve().parents[1]
-out = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("output", type=Path)
+parser.add_argument("movie", nargs="?", type=Path, help="Pre-compressed Kokoon MP4")
+parser.add_argument("--dist", action="store_true", help="Use landing/dist instead of tracked home page assets")
+args = parser.parse_args()
+out = args.output.resolve()
 out.mkdir(parents=True, exist_ok=False)
 limit = 25 * 1024 * 1024
-bundles = set(re.findall(r'opening/[A-Za-z0-9_-]+[.](?:js|css)', (root/'index.html').read_text('utf-8')))
+home = root / 'landing/dist' if args.dist else root
+bundles = set(re.findall(r'opening/[A-Za-z0-9_-]+[.](?:js|css)', (home/'index.html').read_text('utf-8')))
 files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split(chr(0))
-if len(bundles) != 2 or not bundles.issubset(files) or 'model/index.html' not in files:
-    raise SystemExit('Stage model/index.html and both current opening bundles in Git first.')
-for name in files:
+if len(bundles) != 2 or 'model/index.html' not in files:
+    raise SystemExit('Missing home page bundles or model/index.html.')
+if not args.dist and not bundles.issubset(files):
+    raise SystemExit('Stage both current opening bundles in Git first.')
+for name in set(files) | bundles:
     if not name or name.startswith('landing/') or name.startswith('opening/') and name not in bundles:
         continue
-    src = root / name
+    src = (home if name == 'index.html' or name in bundles else root) / name
     if '/' not in name and src.suffix not in {'.html', '.css', '.js', '.svg', '.webp'}:
         continue
     if '/' in name and name.split('/')[0] not in {'aerial','assets','films','model','opening','photos','views'}:
@@ -24,8 +32,8 @@ for name in files:
     dest = out / name
     dest.parent.mkdir(parents=True, exist_ok=True)
     if name == 'assets/project/kokoon.mp4' and src.stat().st_size > limit:
-        if len(sys.argv) > 2:
-            shutil.copyfile(sys.argv[2], dest)
+        if args.movie:
+            shutil.copyfile(args.movie, dest)
         else:
             from imageio_ffmpeg import get_ffmpeg_exe
             subprocess.run([get_ffmpeg_exe(), '-nostdin', '-loglevel', 'error', '-i', src, '-an',
