@@ -37,6 +37,12 @@
   }
 }
 
+/* On phones keep a single title during the reveal and scroll. Only paint the slices during a drag. */
+@media (hover: none), (pointer: coarse) {
+  .title-warp:not([data-moving]) > :first-child { visibility: inherit; }
+  .title-warp:not([data-moving]) > [data-cell] { display: none; }
+}
+
 /* Anchor links glide */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
