@@ -19,6 +19,7 @@ export default function Units({ stay, setStay }: StayProps) {
   return (
     <section id="units" className="relative z-20 px-6 md:px-10 pt-28 pb-12">
       <Focus line={sale.heading} italic={sale.italic} className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
+      <p className="mt-8 max-w-[62ch] leading-7 text-white/80">Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge.</p>
       <div className="mt-14 grid gap-x-10 gap-y-16 md:grid-cols-2">
         {sale.units.map((u) => {
           const left = u.total - u.sold
@@ -31,6 +32,7 @@ export default function Units({ stay, setStay }: StayProps) {
                 <Item label="Layout" value={u.layout} />
                 <Item label="Available" value={left > 0 ? `${left} of ${u.total}` : 'Sold out'} />
                 {u.launch && <Item label="Launch price" value={u.launch} />}
+                <Item label="Listed daily price step" value={u.film ? '+€117' : '+€94'} />
                 {u.delivery && <Item label="Price at delivery" value={u.delivery} />}
               </dl>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -51,6 +53,9 @@ export default function Units({ stay, setStay }: StayProps) {
           )
         })}
       </div>
+      {sale.note && <p className="mt-12 max-w-[60ch] text-[14px] leading-6 text-white/75">{sale.note}</p>}
+      <p className="mt-3 max-w-[72ch] text-sm leading-6 text-white/75">The steps apply to K-Club’s asking prices. Resale prices can differ. The Elegant Cocoon plan totals 161 m², while the listing gives approximately 165 m². Confirm the final area with K-Club.</p>
+      <a className="inline-block mt-5 underline underline-offset-4" href="https://cocoon.kclububud.com/#collection" target="_blank" rel="noopener noreferrer">Check current prices and availability ↗</a>
       <dialog
         ref={dialog}
         onClose={() => setOpen(null)}
@@ -74,7 +79,6 @@ export default function Units({ stay, setStay }: StayProps) {
           </div>
         )}
       </dialog>
-      {sale.note && <p className="mt-12 max-w-[60ch] text-[14px] leading-6 text-white/75">{sale.note}</p>}
     </section>
   )
 }

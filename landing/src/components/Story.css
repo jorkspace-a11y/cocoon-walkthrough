@@ -1,0 +1,38 @@
+.estate{position:relative;z-index:20;background:#101610;color:#f7f4ea;--edge:clamp(22px,5vw,100px)}
+.estate-links{display:flex;gap:14px 34px;justify-content:center;flex-wrap:wrap;border-bottom:1px solid #fff3;padding:26px var(--edge);font-size:14px}
+.estate-split,#plot-map{padding:clamp(60px,8vw,150px) var(--edge)}
+.estate-split,.estate-map{display:grid;grid-template-columns:1fr 1.18fr;gap:6vw;align-items:center}
+.estate h2,.estate h3{font:400 clamp(52px,6.8vw,126px)/.98 var(--font-display);letter-spacing:-.025em;text-wrap:balance;margin:20px 0 32px}
+.estate h2 em{color:#c5d2a7}
+.estate small{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.estate p{font-size:clamp(16px,1.1vw,20px);line-height:1.65;max-width:56ch;color:#f7f4eacc;margin-bottom:1em}
+.estate a:hover{text-decoration:underline}
+.estate-split a{display:inline-block;padding:9px 0;border-bottom:1px solid currentColor;font-size:15px}
+.estate h3{font-size:clamp(32px,3vw,60px);margin:16px 0}
+.estate img{width:100%;border-radius:6px}
+#story img{aspect-ratio:1.12;height:auto;object-fit:cover;background:#233024}
+#plot-map,#wellness{background:#edece3;color:#162017}
+#plot-map em,#wellness em{color:#50613e}
+#plot-map p,#wellness p{color:#34432f}
+.estate-map{grid-template-columns:1.9fr 1fr;gap:4vw}
+.estate-pins{position:relative}.estate-pins img{aspect-ratio:4/3}
+.estate-pins button,.estate-arrows button{background:#fff;color:#152115;border-radius:50%;height:36px;width:36px;font-size:14px}
+.estate-pins button{position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 6px #10161050}
+.estate-pins button[aria-pressed=true],.estate-pins button:hover,.estate-arrows button:hover{background:#132315;color:white}
+.estate-detail img{aspect-ratio:16/10;object-fit:cover;margin-bottom:20px}
+.estate-arrows{display:flex;gap:10px}
+.estate-arrows button{font-size:20px;width:44px;height:44px}
+.estate details{border-top:1px solid #26351d50;padding:18px 0}
+.estate summary{cursor:pointer;font:400 clamp(23px,2.2vw,42px)/1.2 var(--font-display)}
+.estate details p{margin:18px 0 4px}
+#ownership{background:#131711}
+#ownership h3:not(:first-child){margin-top:32px}
+@media(max-width:850px){
+ .estate-split,.estate-map{grid-template-columns:1fr;gap:28px}
+ .estate-links{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:13px;column-gap:8px}
+ .estate-links a{padding:7px 0}
+ .estate-pins button{width:clamp(26px,8vw,36px);height:clamp(26px,8vw,36px);font-size:12px}
+ .estate h2{font-size:clamp(42px,11vw,76px)}
+ .estate-detail img{aspect-ratio:2}
+ .estate summary{font-size:22px}
+}

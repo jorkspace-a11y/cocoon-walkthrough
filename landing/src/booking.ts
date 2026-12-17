@@ -37,7 +37,7 @@ export function whatsappUrl(phone: string, villa: string, r: StayRequest) {
 }
 
 // Sale pages ask for the investment details instead of dates.
-export type EnquiryRequest = { unit: string; timeline: string; name: string; email: string; phone: string; message: string }
+export type EnquiryRequest = { currency?: string; unit: string; timeline: string; name: string; email: string; phone: string; message: string }
 
 export function enquiryUrl(phone: string, villa: string, r: EnquiryRequest, offer?: string) {
   const lines = [
@@ -46,6 +46,7 @@ export function enquiryUrl(phone: string, villa: string, r: EnquiryRequest, offe
     '',
     `Villa: ${r.unit}`,
     `Timeline: ${r.timeline}`,
+    ...(r.currency?.trim() ? [`Document currency: ${r.currency.trim()}`] : []),
     `Name: ${r.name}`,
     `Email: ${r.email}`,
     `WhatsApp: ${r.phone}`,

@@ -92,10 +92,14 @@ export default function Reserve({ stay, setStay, heading = closing, offer }: Sta
                 </select>
               </label>
               <label className={FIELD}>
-                When
+                Investment timeline
                 <select className={`${INPUT} ${OPTIONS}`} style={SERIF} name="timeline">
                   {TIMELINES.map((t) => <option key={t}>{t}</option>)}
                 </select>
+              </label>
+              <label className={FIELD + ' col-span-2'}>
+                Document currency
+                <input className={INPUT} style={SERIF} name="currency" placeholder="e.g. EUR, USD or IDR" maxLength={24} />
               </label>
             </>
           ) : (

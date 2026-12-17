@@ -47,5 +47,5 @@ const propertyHead: Plugin = {
 export default defineConfig({
   plugins: [react(), tailwindcss(), propertyHead],
   base: './',
-  build: { assetsDir: 'opening', rollupOptions: { output: { entryFileNames:'opening/app.js', assetFileNames:'opening/[name][extname]' } } },
+  build: { assetsDir: 'opening', rollupOptions: { output: { entryFileNames:'opening/app-[hash].js', assetFileNames:'opening/[name]-[hash][extname]' } } },
 })
