@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from 'react'
+import { property } from '../property'
+import { sphere } from '../sphere'
+import Focus from './Focus'
+
+const SERIF = { fontFamily: 'var(--font-display)' }
+const views = property.views ?? []
+const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors duration-200'
+
+// 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
+export default function Views() {
+  const [villa, setVilla] = useState(0)
+  const [room, setRoom] = useState(0)
+  const [near, setNear] = useState(false)
+  const [status, setStatus] = useState('')
+  const [moved, setMoved] = useState(false)
+  const section = useRef<HTMLElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const viewer = useRef<ReturnType<typeof sphere>>(null)
+  const drag = useRef<[number, number] | null>(null)
+
+  useEffect(() => {
+    if (!section.current) return
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '800px 0px' })
+    watch.observe(section.current)
+    return () => watch.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!near || !canvas.current) return
+    viewer.current ??= sphere(canvas.current)
+    if (!viewer.current) return setStatus('This browser cannot show 360 degree photos.')
+    let current = true
+    setStatus('Loading')
+    viewer.current.load(views[villa].rooms[room].src).then(
+      () => current && setStatus(''),
+      () => current && setStatus('This view did not load. Pick another room.'),
+    )
+    return () => {
+      current = false
+    }
+  }, [near, villa, room])
+
+  useEffect(() => {
+    const repaint = () => viewer.current?.paint()
+    addEventListener('resize', repaint)
+    return () => removeEventListener('resize', repaint)
+  }, [])
+
+  if (!views.length) return null
+  const turn = (x: number, y: number, z = 0) => {
+    viewer.current?.turn(x, y, z)
+    setMoved(true)
+  }
+  const rooms = views[villa].rooms
+
+  return (
+    <section id="views" ref={section} className="relative z-20 px-6 md:px-10 pt-28 pb-12">
+      <Focus line="Look around" italic="in 360°." className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
+
+      {views.length > 1 && (
+        <div className="mt-12 flex gap-8" role="group" aria-label="Villa">
+          {views.map((v, i) => (
+            <button
+              key={v.villa}
+              type="button"
+              aria-pressed={i === villa}
+              onClick={() => {
+                setVilla(i)
+                setRoom(0)
+              }}
+              className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/45 hover:text-white/80'}`}
+              style={SERIF}
+            >
+              {v.villa}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="relative mt-6 overflow-hidden rounded-md bg-white/5">
+        <canvas
+          ref={canvas}
+          tabIndex={0}
+          aria-label={`360 degree view of the ${rooms[room].name.toLowerCase()}, ${views[villa].villa}. Drag or use the arrow keys to look around.`}
+          className="block w-full aspect-[4/5] md:aspect-[2/1] cursor-grab active:cursor-grabbing touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-white"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            drag.current = [e.clientX, e.clientY]
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return
+            const k = 2.2 / e.currentTarget.clientHeight
+            turn((drag.current[0] - e.clientX) * k, (e.clientY - drag.current[1]) * k)
+            drag.current = [e.clientX, e.clientY]
+          }}
+          onLostPointerCapture={() => (drag.current = null)}
+          onKeyDown={(e) => {
+            const x = { ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0
+            const y = { ArrowUp: 1, ArrowDown: -1 }[e.key] ?? 0
+            if (!x && !y) return
+            e.preventDefault()
+            turn(x * 0.12, y * 0.12)
+          }}
+        />
+        <p role="status" className="pointer-events-none absolute left-4 bottom-4 text-[13px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">
+          {status || (!moved && 'Drag to look around')}
+        </p>
+        <div className="absolute right-3 bottom-3 flex gap-2">
+          {[['Zoom out', 0.28, 'M4 8h8'], ['Zoom in', -0.28, 'M4 8h8M8 4v8']].map(([label, z, d]) => (
+            <button
+              key={label as string}
+              type="button"
+              aria-label={label as string}
+              onClick={() => turn(0, 0, z as number)}
+              className="grid place-items-center size-11 rounded-md bg-[#0a0a0a]/70 text-white hover:bg-white hover:text-[#0a0a0a] transition-colors duration-200"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d={d as string} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-3 md:grid-cols-6 gap-x-3 gap-y-2" role="group" aria-label="Room">
+        {rooms.map((r, i) => (
+          <button
+            key={r.name}
+            type="button"
+            aria-pressed={i === room}
+            onClick={() => setRoom(i)}
+            className={`${TAB} ${i === room ? 'border-white text-white' : 'border-white/25 text-white/60 hover:text-white'}`}
+          >
+            {r.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}

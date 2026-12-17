@@ -289,7 +289,8 @@
     $('#player use').setAttribute('href',playing?'#pause':pos>=.999?'#restart':'#play');
   }
   $('#player').onclick=togglePlay;
-  $('#home').onclick=$('#tour-tab').onclick=()=>seek(0);
+  $('#home').onclick=()=>location.assign('./');
+  $('#tour-tab').onclick=()=>seek(0);
   const scenes=$('#scenes'), strip=$('#chapters');
   function showScenes(open){
     scenes.setAttribute('aria-expanded',String(open));

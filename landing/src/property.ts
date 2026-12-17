@@ -1,0 +1,133 @@
+// Everything that changes from one villa to the next lives in this file.
+// Swap the values here and the frames in public/frames. No component needs editing.
+
+import type { Stop } from './film'
+
+export type Fact = { label: string; value: string }
+export type Room = { name: string; photo: string; alt: string; portrait?: boolean }
+// One type of villa for sale. Counts and prices are copied from the seller, so check them before each release.
+export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; alt?: string; plan?: string; film?: string }
+// A 360 degree photo: one equirectangular image, twice as wide as it is tall.
+export type View = { name: string; src: string }
+export type Shot = { name: string; photo: string; alt: string }
+
+type Property = {
+  brand: string
+  villa: string
+  url?: string
+  description: string
+  film: { dir: string; count: number }
+  hero: { line: string; cutout?: string }
+  inside?: { frame: number; title: string }
+  stops: Stop[]
+  facts?: Fact[]
+  rooms?: Room[]
+  closing: { line: string; italic: string; glass?: string } // glass: picture shown behind reeded glass under the form
+  booking: { whatsapp: string; endpoint?: string }
+  sale?: { heading: string; italic: string; note?: string; units: Unit[] }
+  views?: { villa: string; rooms: View[] }[]
+  // Pictures round a ring the visitor stands inside, turned by scrolling and dragging.
+  ring?: { heading: string; italic: string; shots: Shot[] }
+  // Pictures stacked into fog, one scroll step each, with a rail that jumps between groups. Label names it in the menu.
+  stack?: { label: string; heading: string; italic: string; shots: (Shot & { group: string })[] }
+  // The financing offer page (financing.html). Euros. price is the list price range before the discount.
+  financing?: { upfront: number; discount: number; price: [number, number]; years: number }
+  contact: { address?: string; email?: string; instagram?: string }
+}
+
+// Facts from cocoon.kclububud.com, read 17 Dec 2026. Unit counts and prices change: check them there before each release.
+export const property: Property = {
+  brand: 'K-Club Ubud',
+  villa: 'Cocoon',
+  description: 'Cocoon at K-Club Ubud: 19 one-bedroom villas inside a running jungle resort. Walk through a Kokoon and request the investment details.',
+
+  // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
+  film: { dir: './aerial', count: 312 },
+
+  hero: { line: 'at K-Club Ubud.' },
+  inside: { frame: 97, title: 'Step inside' },
+
+  stops: [
+    { frame: 73, name: 'Terrace', focus: 0.65, fact: 'Elevated jungle setting' },
+    { frame: 124, name: 'Lounge', focus: 0.5, fact: 'Dining and kitchen' },
+    { frame: 151, name: 'Study', side: 'right', focus: 0.45 },
+    { frame: 187, name: 'Bedroom', side: 'right', focus: 0.35, fact: 'One bedroom' },
+    { frame: 235, name: 'Bathroom', focus: 0.6 },
+    { frame: 300, name: 'Plunge pool', side: 'right', focus: 0.4 },
+  ],
+
+  facts: [
+    { label: 'Villas in the estate', value: 'Nineteen' },
+    { label: 'Resort grounds', value: '3.4 hectares' },
+    { label: 'Management', value: 'Full' },
+  ],
+
+  closing: { line: 'Request the', italic: 'investment details.', glass: './aerial/frame-0312.jpg' },
+
+  booking: {
+    whatsapp: '6282318639834', // Meta Pacific's number until K-Club gives its sales line
+  },
+
+  sale: {
+    heading: 'Two villas,',
+    italic: 'one estate.',
+    note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
+    units: [
+      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/kokoon.jpg', alt: 'Two Kokoon villas with plunge pools in the jungle', plan: './photos/kokoon-plan.webp' },
+      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/elegant-cocoon.jpg', alt: 'An Elegant Cocoon among the palms at dusk', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4' },
+    ],
+  },
+
+  // 360 degree renders and the estate photos below come from K-Club's shared folder, same as the film.
+  views: [
+    {
+      villa: 'Kokoon',
+      rooms: ['Garden', 'Terrace', 'Lounge', 'Study', 'Bedroom', 'Bathroom'].map((name) => ({ name, src: `./views/kokoon-${name.toLowerCase()}.webp` })),
+    },
+    {
+      villa: 'Elegant Cocoon',
+      rooms: ['Garden', 'Bedroom', 'Lounge', 'Bathroom'].map((name) => ({ name, src: `./views/elegant-${name.toLowerCase()}.webp` })),
+    },
+  ],
+
+  ring: {
+    heading: 'Inside',
+    italic: 'both villas.',
+    shots: [
+      ...['Terrace', 'Lounge', 'Study', 'Bedroom', 'Bathroom', 'Pool'].map((room) => ({
+        name: `Kokoon, ${room.toLowerCase()}`,
+        photo: `./photos/inside-kokoon-${room.toLowerCase()}.webp`,
+        alt: `The ${room.toLowerCase()} of a Kokoon`,
+      })),
+      ...['Exterior', 'Bedroom', 'Lounge', 'Bathroom'].map((room) => ({
+        name: `Elegant Cocoon, ${room.toLowerCase()}`,
+        photo: `./photos/inside-elegant-${room.toLowerCase()}.webp`,
+        alt: `The ${room.toLowerCase()} of an Elegant Cocoon`,
+      })),
+    ],
+  },
+
+  stack: {
+    label: 'Estate',
+    heading: 'Gray Wellness,',
+    italic: 'four floors.',
+    shots: [
+      { group: 'The estate', name: 'The estate', photo: './photos/estate-map.webp', alt: 'Aerial view of K-Club Ubud between rice fields and jungle' },
+      { group: 'Gray Wellness', name: 'Gray Wellness', photo: './photos/wellness.webp', alt: 'Gray Wellness, four storeys of terraces and pools in the jungle' },
+      { group: 'Level 1', name: 'Level 1, changing room', photo: './photos/wellness-1a.webp', alt: 'Stone basins between lockers on the first level of Gray Wellness' },
+      { group: 'Level 1', name: 'Level 1, pool deck', photo: './photos/wellness-1b.webp', alt: 'Sun loungers and umbrellas beside the pools on level 1' },
+      { group: 'Level 2', name: 'Level 2, bar', photo: './photos/wellness-2a.webp', alt: 'Bar and dining tables open to the jungle on level 2' },
+      { group: 'Level 2', name: 'Level 2, dining', photo: './photos/wellness-2b.webp', alt: 'Dining tables under a woven ceiling on level 2' },
+      { group: 'Level 3', name: 'Level 3, day beds', photo: './photos/wellness-3a.webp', alt: 'Day beds behind a curtain on an open terrace on level 3' },
+      { group: 'Level 3', name: 'Level 3, treatment room', photo: './photos/wellness-3b.webp', alt: 'A massage bed in a curved treatment room on level 3' },
+      { group: 'Level 4', name: 'Level 4, pool lounge', photo: './photos/wellness-4a.webp', alt: 'Lounge seating beside a rooftop pool on level 4' },
+      { group: 'Level 4', name: 'Level 4, pool terrace', photo: './photos/wellness-4b.webp', alt: 'Covered terrace with a pool and jungle view on level 4' },
+    ],
+  },
+
+
+  // From the sales team's financing brochure, 17 Dec 2026. Brochure says dollars, K-Club sells in euros: confirm the currency before publishing.
+  financing: { upfront: 250000, discount: 40000, price: [369000, 399000], years: 5 },
+
+  contact: {},
+}
