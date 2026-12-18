@@ -112,7 +112,9 @@ function Digit({ char }: { char: string }) {
 export function AnimateDigits({ value, className }: { value: string; className?: string }) {
   // Align from the right so a new leading digit does not shift the others.
   const chars = value.split('')
-  return <span className={cx('rd-digits', className)} aria-label={value}>
+  // The rolling digits are hidden from screen readers, which read the plain value instead.
+  return <span className={cx('rd-digits', className)}>
+    <span className="sr-only">{value}</span>
     <span aria-hidden="true">{chars.map((char, i) => <Digit key={chars.length - i} char={char} />)}</span>
   </span>
 }

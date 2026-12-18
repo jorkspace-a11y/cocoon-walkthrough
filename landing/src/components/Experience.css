@@ -11,7 +11,7 @@
 #units article>div:last-child a{display:inline-flex;align-items:center}
 #prices{margin:38px 0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-block:1px solid #ffffff40;padding:8px 0;scroll-margin:20px}
 #prices p{font-size:14px;color:#c4c7c0}
-#prices a{color:white}
+#prices a{color:white;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff80}
 .periods{display:flex;gap:clamp(16px,2vw,40px);flex-wrap:wrap}
 .periods button{min-height:44px;color:#b7b8b3}
 .periods button[aria-pressed=true]{color:white;text-decoration:underline;text-underline-offset:8px}
