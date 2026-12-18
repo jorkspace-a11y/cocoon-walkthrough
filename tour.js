@@ -1,11 +1,11 @@
 (() => {
   'use strict';
+  const reduced = document.documentElement.hasAttribute('data-reduced-motion');
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
   const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi, x));
   const ease = t => t*t*(3-2*t);
   const pad = n => String(n).padStart(2, '0');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = matchMedia('(max-aspect-ratio: 9/10)');
   // Each row is one chapter. Shots keep their native framing and use the indicated focus point.
   const rooms = [
@@ -125,7 +125,7 @@
       if(min===Infinity || (!force && drawn>=0 && frames[drawn].index===chapter && Math.abs(drawn-frame)<=min)) return;
     }
     if(index===drawn && !force) return;
-    if(drawn!==-1 && frames[drawn].shot!==frames[index].shot && !reduced.matches){
+    if(drawn!==-1 && frames[drawn].shot!==frames[index].shot && !reduced){
       dissolveAnimation?.cancel();
       if(dissolve.width!==canvas.width||dissolve.height!==canvas.height) {
         dissolve.width=canvas.width; dissolve.height=canvas.height;
@@ -155,7 +155,7 @@
   ];
   const ramp=(n,a,b)=>ease(clamp((n-a)/(b-a)));
   function transitionAt(clock){
-    const still=reduced.matches;
+    const still=reduced;
     const door=ramp(clock,112,130)*(1-ramp(clock,158,174));
     threshold.style.opacity=still?0:door;
     if(door&&!still){
@@ -253,7 +253,7 @@
       if(t>=1) stop();
     }else{
       const delta=target-pos;
-      setProgress(reduced.matches||Math.abs(delta)<.0006?target:pos+delta*(1-Math.exp(-dt/72)));
+      setProgress(reduced||Math.abs(delta)<.0006?target:pos+delta*(1-Math.exp(-dt/72)));
     }
     if(animator||Math.abs(target-pos)>.00001) schedule();
     else previousTime=0;
@@ -263,7 +263,7 @@
   }
   function seek(to,duration=0,linear=false){
     stop();to=clamp(to);
-    if(duration>0 && (linear||!reduced.matches)){
+    if(duration>0 && (linear||!reduced)){
       playing=linear;
       animator={from:pos,to,duration,linear,elapsed:0};
       updatePlayer();schedule();

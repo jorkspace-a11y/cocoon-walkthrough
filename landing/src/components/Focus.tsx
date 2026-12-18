@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { calm } from '../useScrollRect'
+import { useReducedMotion } from '../useScrollRect'
 
 const CORNER = 'absolute size-2.5 border-white'
 
@@ -8,11 +8,12 @@ export default function Focus({ line, italic, className = '' }: { line: string; 
   const words = [...line.split(' ').map((w) => ({ w, em: false })), ...italic.split(' ').map((w) => ({ w, em: true }))]
   const heading = useRef<HTMLHeadingElement>(null)
   const frame = useRef<HTMLSpanElement>(null)
-  const [sharp, setSharp] = useState(() => (calm() ? Infinity : -1))
+  const reduced = useReducedMotion()
+  const [sharp, setSharp] = useState(-1)
 
   useEffect(() => {
     const h = heading.current
-    if (!h || calm()) return
+    if (!h || reduced) return
     const timers: number[] = []
     const watch = new IntersectionObserver(
       ([e]) => {
@@ -35,16 +36,17 @@ export default function Focus({ line, italic, className = '' }: { line: string; 
     watch.observe(h)
     return () => {
       watch.disconnect()
+      if (frame.current) frame.current.style.opacity = '0'
       timers.forEach(clearTimeout)
     }
-  }, [words.length])
+  }, [words.length, reduced])
 
   const word = (i: number) => (
     <span
       key={i}
       data-word
       className="inline-block transition-[filter,opacity] duration-500 ease-out"
-      style={i <= sharp ? undefined : { filter: 'blur(9px)', opacity: 0.35 }}
+      style={reduced || i <= sharp ? undefined : { filter: 'blur(9px)', opacity: 0.35 }}
     >
       {words[i].w}
     </span>

@@ -19,7 +19,7 @@ export default function Ring() {
   const cards = useRef<(HTMLElement | null)[]>([])
   const scroll = useRef(0)
   const turn = useRef({ now: 0, to: 0 })
-  const drag = useRef<{ x: number; at: number } | null>(null)
+  const drag = useRef<{ id: number; x: number; at: number } | null>(null)
   const raf = useRef(0)
   const [front, setFront] = useState(0)
   const shots = ring?.shots ?? []
@@ -44,15 +44,21 @@ export default function Ring() {
     })
     setFront(best)
   }
-  const animate = () => {
+  const lastFrame = useRef(0)
+  const animate = (time: number) => {
     const t = turn.current
-    t.now += (t.to - t.now) * (calm() ? 1 : 0.12)
+    const frames = lastFrame.current ? (time - lastFrame.current) * 60 / 1000 : 1
+    lastFrame.current = time
+    t.now += (t.to - t.now) * (calm() ? 1 : 1 - Math.pow(0.88, frames))
     paint()
     raf.current = Math.abs(t.to - t.now) > 0.05 ? requestAnimationFrame(animate) : 0
   }
   const go = (to: number) => {
     turn.current.to = to
-    if (!raf.current) raf.current = requestAnimationFrame(animate)
+    if (!raf.current) {
+      lastFrame.current = 0
+      raf.current = requestAnimationFrame(animate)
+    }
   }
   const snap = () => go(Math.round((turn.current.to + scroll.current) / step) * step - scroll.current)
 
@@ -83,17 +89,18 @@ export default function Ring() {
           })
           tapped.current=hit<0?null:hit
           ;((e.target as HTMLElement).closest('figure')||e.currentTarget).setPointerCapture(e.pointerId)
-          drag.current = { x: e.clientX, at: turn.current.to }
+          drag.current = { id: e.pointerId, x: e.clientX, at: turn.current.to }
         }}
         onPointerMove={(e) => {
-          if (!drag.current) return
+          if (drag.current?.id !== e.pointerId) return
           if(Math.abs(e.clientX-drag.current.x)>6)tapped.current=null
           go(drag.current.at + ((e.clientX - drag.current.x) / e.currentTarget.clientWidth) * 120)
         }}
 
         onClick={()=>{if(tapped.current!==null)expand(tapped.current);tapped.current=null}}
-        onPointerCancel={()=>{tapped.current=null}}
-        onLostPointerCapture={() => {
+        onPointerCancel={e => { if (drag.current?.id === e.pointerId) tapped.current = null }}
+        onLostPointerCapture={e => {
+          if (drag.current?.id !== e.pointerId) return
           drag.current = null
           snap()
         }}

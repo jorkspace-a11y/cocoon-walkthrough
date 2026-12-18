@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useReducedMotion } from '../useScrollRect'
 
 // The title read through a coarse grid that the pointer drags. Each cell moves as a solid block, so letters shear into
 // stepped slices along the pointer's path and knit back together behind it. Touch drags use the same motion as a mouse.
 export default function GridWarp({ children, rows = 5, cols = 12 }: { children: ReactNode; rows?: number; cols?: number }) {
   const box = useRef<HTMLSpanElement>(null)
-  const [on] = useState(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+  const on = !useReducedMotion()
 
   useEffect(() => {
     const el = box.current
@@ -27,12 +28,16 @@ export default function GridWarp({ children, rows = 5, cols = 12 }: { children: 
       touchId = null
       last = null
     }
-    const tick = () => {
+    // Preserve the original 60 Hz spring even on slower frames or 120 Hz screens.
+    let lastFrame = 0
+    const tick = (time: number) => {
+      const decay = lastFrame ? Math.pow(0.9, (time - lastFrame) * 60 / 1000) : 0.9
+      lastFrame = time
       let moving = false
       cells.forEach((c, i) => {
         const o = off[i]
-        o.x *= 0.9
-        o.y *= 0.9
+        o.x *= decay
+        o.y *= decay
         if (Math.abs(o.x) + Math.abs(o.y) > 0.3) moving = true
         else o.x = o.y = 0
         c.style.transform = `translate(${Math.round(o.x)}px,${Math.round(o.y)}px)`
@@ -49,9 +54,9 @@ export default function GridWarp({ children, rows = 5, cols = 12 }: { children: 
       }
       const vx = e.clientX - prev.x, vy = e.clientY - prev.y
       if (touchId !== null && !dragging) {
-        // Leave vertical swipes to the film, even when they start on a letter.
-        if (Math.max(Math.abs(vx), Math.abs(vy)) < 5) return
-        if (Math.abs(vy) >= Math.abs(vx)) return end(e)
+        // A small vertical wobble can precede a sideways drag. The browser
+        // sends pointercancel once it actually takes over vertical scrolling.
+        if (Math.abs(vx) < 5 || Math.abs(vy) >= Math.abs(vx)) return
         dragging = true
       }
       last = { x: e.clientX, y: e.clientY }
@@ -65,6 +70,7 @@ export default function GridWarp({ children, rows = 5, cols = 12 }: { children: 
         off[i].y = Math.max(-ch, Math.min(ch, off[i].y + vy * w * 0.5))
       })
       if (!raf) {
+        lastFrame = 0
         el.setAttribute('data-moving', '')
         raf = requestAnimationFrame(tick)
       }

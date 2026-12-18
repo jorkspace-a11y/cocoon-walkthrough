@@ -1,7 +1,7 @@
 // Navigation, fluted imagery and a short introduction gated on the first frame.
 (()=>{
+  const reduced = document.documentElement.hasAttribute('data-reduced-motion');
   const $=s=>document.querySelector(s);
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const nav=$('#tour-nav'), rule=$('.moving-rule'), toggle=$('#projects-toggle'), panel=$('#projects-list');
   const marker=button=>{
     rule.style.setProperty('--x',button.offsetLeft+'px');
@@ -21,7 +21,7 @@
       const src='assets/project/'+link.dataset.preview+'.webp';
       if(preview.getAttribute('src')===src)return;
       preview.src=src;
-      if(!reduce.matches)preview.animate([{opacity:.25,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
+      if(!reduced)preview.animate([{opacity:.25,transform:'scale(1.08)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
     }
     link.addEventListener('focus',swap);
     link.addEventListener('pointerenter',swap);
@@ -81,7 +81,7 @@
   let frame;
   function paint(e){
     const r=footer.getBoundingClientRect();
-    const x=e&&!reduce.matches?(e.clientX-r.x)/r.width:null;
+    const x=e&&!reduced?(e.clientX-r.x)/r.width:null;
     cancelAnimationFrame(frame);
     frame=requestAnimationFrame(()=>glass(footer,source,x));
   }
@@ -95,7 +95,7 @@
     for(const action of ['wheel','touchstart','pointerdown','keydown'])window.removeEventListener(action,skip);
   }
   async function intro(){
-    if(reduce.matches||scrollY>0||location.hash||document.hidden)return skip();
+    if(reduced||scrollY>0||location.hash||document.hidden)return skip();
     curtain.hidden=false;
     for(const action of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(action,skip,{passive:true});
     const imageReady=cover.decode().then(()=>{
@@ -109,7 +109,7 @@
     if(closing)return;
     curtain.classList.add('open');
     const title=$('#intro h1');
-    if(!reduce.matches)title.querySelectorAll('span').forEach((word,i)=>{
+    if(!reduced)title.querySelectorAll('span').forEach((word,i)=>{
       word.animate([{opacity:0,transform:'translateY(.35em)',clipPath:'inset(0 0 93%)'},{opacity:1,transform:'none',clipPath:'inset(-10%)'}],{duration:620,delay:185+65*i,easing:'cubic-bezier(.18,.76,.19,1)',fill:'backwards'});
     });
     await delay(670);

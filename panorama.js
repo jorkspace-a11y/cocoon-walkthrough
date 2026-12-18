@@ -105,7 +105,6 @@
 
   function camera(canvas, view, draw, signal) {
     const on = (name, fn, options) => canvas.addEventListener(name, fn, {...options, signal});
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const initial = {cursor:canvas.style.cursor, touchAction:canvas.style.touchAction};
     Object.assign(canvas.style, {cursor:'grab', touchAction:'none'});
     let x = 0, y = view[2], scale = 1;
@@ -195,7 +194,7 @@
     });
     function release(event) {
       if (!pointers.delete(event.pointerId)) return;
-      if (pointers.size || event.timeStamp - lastMove > 85 || reducedMotion.matches || event.type !== 'pointerup') stop();
+      if (pointers.size || event.timeStamp - lastMove > 85 || document.documentElement.hasAttribute('data-reduced-motion') || event.type !== 'pointerup') stop();
       if (!pointers.size) canvas.style.cursor = 'grab';
       schedule();
     }

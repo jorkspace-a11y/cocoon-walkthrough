@@ -2,6 +2,7 @@ import type { CSSProperties, FormEvent, Ref } from 'react'
 import { nextDay, today, type StayProps } from '../booking'
 import { property } from '../property'
 import { useTitleWidth } from '../useTitleWidth'
+import MotionToggle from './MotionToggle'
 import GridWarp from './GridWarp'
 
 // Same as the booking form: lines on the picture, the guest's choices in the serif.
@@ -46,12 +47,12 @@ export default function Hero({ ref, ready, stay, setStay }: { ref: Ref<HTMLDivEl
             style={{ fontFamily: 'var(--font-condensed)' }}
           >
             <span className="sr-only">{villa}</span>
-            <span aria-hidden="true" className="block translate-y-[calc(var(--sink,0)*70%)] motion-reduce:transform-none">
+            <span aria-hidden="true" className="block translate-y-[calc(var(--sink,0)*70%)]">
               <GridWarp>
               {[...villa].map((letter, i) => (
                 <span
                   key={i}
-                  className="inline-block whitespace-pre translate-y-[105%] group-data-[ready=true]:translate-y-0 transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  className="inline-block whitespace-pre translate-y-[105%] group-data-[ready=true]:translate-y-0 transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                   style={{ transitionDelay: `${250 + i * 45}ms` }}
                 >
                   {letter}
@@ -62,12 +63,13 @@ export default function Hero({ ref, ready, stay, setStay }: { ref: Ref<HTMLDivEl
           </span>
         </span>{' '}
         <span
-          className="absolute inset-x-0 top-[calc(var(--middle)+var(--size)*0.4)] leading-none text-[clamp(2rem,5vw,4.5rem)] italic opacity-0 group-data-[ready=true]:opacity-100 transition-opacity duration-700 delay-[900ms] [text-shadow:0_1px_24px_rgba(0,0,0,0.5)] motion-reduce:transition-none"
+          className="absolute inset-x-0 top-[calc(var(--middle)+var(--size)*0.4)] leading-none text-[clamp(2rem,5vw,4.5rem)] italic opacity-0 group-data-[ready=true]:opacity-100 transition-opacity duration-700 delay-[900ms] [text-shadow:0_1px_24px_rgba(0,0,0,0.5)]"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {hero.line}
         </span>
       </h1>
+      <MotionToggle className="motion-option absolute left-4 bottom-6 min-h-11 text-[13px] text-white" />
 
       {/* Phones and very short windows skip the bar: the Reserve button in the nav goes to the same form */}
       {!property.sale && (

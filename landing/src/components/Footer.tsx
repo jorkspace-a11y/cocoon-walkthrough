@@ -1,5 +1,6 @@
 import { roomId } from '../film'
 import { property } from '../property'
+import MotionToggle from './MotionToggle'
 import { stops } from '../sample'
 
 const { brand, booking } = property
@@ -31,6 +32,7 @@ export default function Footer() {
           <a href="#units">Villas</a>
           <a href="#prices">Future prices</a>
           <a href="#ownership">Ownership</a>
+          <MotionToggle className={LINK} />
         </nav>
         <address className="col-span-2 md:col-span-1">
           <p className={HEAD}>Contact</p>

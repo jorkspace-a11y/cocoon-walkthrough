@@ -1,6 +1,5 @@
 (() => {
   const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const root='assets/project/';
   function navigate(id) {
     window.dispatchEvent(new CustomEvent('projectnavigation',{detail:id}));
@@ -10,7 +9,7 @@
     const dest= Math.max(0,to.getBoundingClientRect().top+scrollY-(id==='project'?0:$('.section-nav').offsetHeight));
     // A direct jump out of the film avoids forcing the whole route to play at high speed.
     const nearby=Math.abs(dest-scrollY)<innerHeight*1.8;
-    window.scrollTo({top:dest,behavior:nearby&&!reduced.matches?'smooth':'instant'});
+    window.scrollTo({top:dest,behavior:nearby&&!document.documentElement.hasAttribute('data-reduced-motion')?'smooth':'instant'});
     to.tabIndex=-1;
     to.focus({preventScroll:true});
   }

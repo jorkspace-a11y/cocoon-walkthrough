@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { calm } from '../useScrollRect'
 import Navbar from './Navbar'
 import Hero from './Hero'
 import type { StayProps } from '../booking'
@@ -40,7 +41,6 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
     const spacer = spacerRef.current
     if (!section || !canvas || !spacer) return
     const ctx = canvas.getContext('2d')!
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const images: HTMLImageElement[] = new Array(FRAME_COUNT)
     const loaded = new Uint8Array(FRAME_COUNT)
@@ -97,6 +97,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
 
     // pos: vh into the film. over: how far the page below has come up over it, 0 to 1.
     const syncText = (pos: number, over: number) => {
+      const smooth = !calm()
       const intro = ramp(pos, 4, OPENING)
       show(introRef.current, 1 - intro)
       introRef.current?.style.setProperty('--sink', String(intro))
@@ -139,7 +140,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       if (!isReady) return
 
       const target = frameAt(keys, pos)
-      current = smooth && !snap ? current + (target - current) * EASE : target
+      current = !calm() && !snap ? current + (target - current) * EASE : target
       snap = false
       if (Math.abs(target - current) < 0.05) current = target
       stream(Math.round(current))
@@ -219,11 +220,13 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
 
     coarse.forEach(request)
     resize()
+    window.addEventListener('cocoon-motion', schedule)
     window.addEventListener('resize', resize)
     window.addEventListener('scroll', schedule, { passive: true })
 
     return () => {
       cancelAnimationFrame(raf)
+      window.removeEventListener('cocoon-motion', schedule)
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', schedule)
       // Stop pending downloads (StrictMode remounts in dev would otherwise fetch every frame twice).

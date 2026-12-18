@@ -206,7 +206,7 @@ header{z-index:6}
   #menu[open]{display:grid;grid-template-columns:1fr 1fr}
   #menu .menu-action{font-size:min(26px,7svh)}
 }
-@media(prefers-reduced-motion:reduce){.ink i,#curtain .leaf,.moving-rule{transition:none}#intro h1 span{animation:none!important}}
+
 #tour-nav>button,#projects-list button,.section-nav,.ink{font-weight:400;text-transform:uppercase;letter-spacing:.4px;line-height:1.43}
 #projects-list button{font-size:12px}
 @media(min-width:1051px){#tour-nav>button,.ink{font-size:14px}}

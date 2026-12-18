@@ -17,7 +17,6 @@
   let dialog, canvas, renderer, area, requested, generation=0, timeout, controller;
   const $=selector=>dialog.querySelector(selector);
   const all=selector=>Array.from(dialog.querySelectorAll(selector));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   function create() {
     dialog=document.createElement('dialog');
@@ -370,7 +369,7 @@
       for(const btn of all('.model-presets button'))btn.setAttribute('aria-pressed',String(btn.dataset.view===requested));
       $('.model-hint').textContent=(indoors?'Drag to look around':'Drag to rotate')+(mobile?' · Pinch to zoom':' · Scroll to zoom');
       resize();
-      if(!reduced.matches&&canvas.animate){
+      if(!document.documentElement.hasAttribute('data-reduced-motion')&&canvas.animate){
         animation?.cancel();
         animation=canvas.animate([{opacity:.45},{opacity:1}],{duration:360,easing:'ease-out'});
       }

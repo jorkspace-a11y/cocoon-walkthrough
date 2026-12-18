@@ -43,7 +43,7 @@ export default function Rooms() {
           onScroll={readEdge}
           tabIndex={0}
           aria-label="More rooms, scroll sideways"
-          className="mt-20 md:mt-28 flex items-end gap-3 overflow-x-auto list-none snap-x snap-proximity motion-safe:scroll-smooth px-6 md:px-12 lg:px-16 scroll-px-6 md:scroll-px-12 lg:scroll-px-16 [scrollbar-width:none]"
+          className="mt-20 md:mt-28 flex items-end gap-3 overflow-x-auto list-none snap-x snap-proximity px-6 md:px-12 lg:px-16 scroll-px-6 md:scroll-px-12 lg:scroll-px-16 [scrollbar-width:none]"
         >
           {rest.map((r, i) => (
             <li key={r.name} className="flex-none snap-start">

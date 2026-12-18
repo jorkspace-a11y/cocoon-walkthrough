@@ -190,4 +190,4 @@ dialog::backdrop{background:rgba(12,18,13,.59);backdrop-filter:blur(7px)}
   #pano-tools{--circle:36px;gap:6px}
   #tip{margin-bottom:0;padding:6px 12px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+html[data-reduced-motion] *,html[data-reduced-motion] *:before,html[data-reduced-motion] *:after{animation:none!important;transition:none!important}

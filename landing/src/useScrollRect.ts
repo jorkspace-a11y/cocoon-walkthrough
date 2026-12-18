@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useSyncExternalStore, useEffect, useRef, type RefObject } from 'react'
 
 // Calls draw with the element's box once per frame while the page scrolls or resizes. Same passive listener as the film.
 export function useScrollRect(ref: RefObject<HTMLElement | null>, draw: (r: DOMRect) => void) {
@@ -26,7 +26,12 @@ export function useScrollRect(ref: RefObject<HTMLElement | null>, draw: (r: DOMR
   }, [ref])
 }
 
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+export const calm = () => document.documentElement.hasAttribute('data-reduced-motion')
+const subscribe = (notify: () => void) => {
+  window.addEventListener('cocoon-motion', notify)
+  return () => window.removeEventListener('cocoon-motion', notify)
+}
+export const useReducedMotion = () => useSyncExternalStore(subscribe, calm)
 
 // Anchor id for a group in the picture stack, shared by the stack and the menu.
 export const groupId = (group: string) => `stack-${group.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`

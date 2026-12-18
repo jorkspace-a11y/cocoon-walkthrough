@@ -17,7 +17,7 @@ export default function Views() {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<ReturnType<typeof sphere>>(null)
-  const drag = useRef<[number, number] | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (!section.current) return
@@ -85,16 +85,17 @@ export default function Views() {
           aria-label={`360 degree view of the ${rooms[room].name.toLowerCase()}, ${views[villa].villa}. Drag or use the arrow keys to look around.`}
           className="block w-full aspect-[4/5] md:aspect-[2/1] cursor-grab active:cursor-grabbing touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-white"
           onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
-            drag.current = [e.clientX, e.clientY]
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
           }}
           onPointerMove={(e) => {
-            if (!drag.current) return
+            if (drag.current?.id !== e.pointerId) return
             const k = 2.2 / e.currentTarget.clientHeight
-            turn((drag.current[0] - e.clientX) * k, (e.clientY - drag.current[1]) * k)
-            drag.current = [e.clientX, e.clientY]
+            turn((drag.current.x - e.clientX) * k, (e.clientY - drag.current.y) * k)
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
           }}
-          onLostPointerCapture={() => (drag.current = null)}
+          onLostPointerCapture={e => { if (drag.current?.id === e.pointerId) drag.current = null }}
           onKeyDown={(e) => {
             const x = { ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0
             const y = { ArrowUp: 1, ArrowDown: -1 }[e.key] ?? 0
