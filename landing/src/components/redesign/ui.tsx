@@ -4,6 +4,7 @@
 // - AnimateDigits: https://21st.dev/@unlumen/components/animate-digits
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { Lens } from './interactive'
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
@@ -33,7 +34,7 @@ export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%'
   </motion.div>
 }
 
-export type ExpandItem = { id: string; title: string; image: string; alt: string }
+export type ExpandItem = { id: string; title: string; image: string; alt: string; lens?: { src: string; alt: string } }
 
 // Panels share the row. The chosen one opens wide, the others keep a narrow strip with their name.
 export function HoverExpand({ items, active, select, vertical = false }: {
@@ -69,7 +70,9 @@ export function HoverExpand({ items, active, select, vertical = false }: {
         onClick={() => select(i)}
         onFocus={() => select(i)}
         onKeyDown={event => key(event, i)}>
-        <img src={item.image} alt={item.alt} draggable={false} loading="lazy" />
+        {item.lens ? <Lens src={item.lens.src} alt={item.lens.alt} active={open}
+          under={<img src={item.image} alt={item.alt} draggable={false} loading="lazy" />} />
+          : <img src={item.image} alt={item.alt} draggable={false} loading="lazy" />}
         <span className="rd-expand-label">{item.title}</span>
       </motion.button>
     })}

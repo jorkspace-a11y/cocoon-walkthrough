@@ -42,7 +42,7 @@ const FAQ = [
 
 const RESORT = [
   { photo: '/photos/estate-map.webp', alt: 'Aerial view of K-Club Ubud between rice fields and jungle' },
-  { photo: '/photos/wellness.webp', alt: 'Gray Wellness, four storeys of terraces and pools in the jungle' },
+  { photo: '/photos/wellness.webp', alt: 'The wellness, four floors of terraces and pools in the jungle' },
   { photo: '/photos/wellness-2a.webp', alt: 'Bar and dining tables open to the jungle' },
   { photo: '/photos/wellness-4b.webp', alt: 'Covered terrace with a pool and jungle view' },
 ]

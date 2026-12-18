@@ -56,7 +56,7 @@ export default function Views() {
 
   return (
     <section id="views" ref={section} className="relative z-20 px-6 md:px-10 pt-28 pb-12">
-      <Focus line="360°" italic="tour" className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
+      <Focus line="360°" italic="tour" />
 
       {views.length > 1 && (
         <div className="mt-12 flex gap-8" role="group" aria-label="Villa">
@@ -78,7 +78,7 @@ export default function Views() {
         </div>
       )}
 
-      <div className="relative mt-6 overflow-hidden rounded-md bg-white/5">
+      <div data-cursor="Drag" className="relative mt-6 overflow-hidden rounded-md bg-white/5">
         <canvas
           ref={canvas}
           tabIndex={0}

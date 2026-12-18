@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#162017">
-  <meta name="description" content="Explore the two Cocoon villas at K-Club Ubud through a scroll-controlled walkthrough, a villa film, ten 360° views and the Gray Wellness plans.">
+  <meta name="description" content="Walk through the two Cocoon villas at K-Club Ubud: a scroll walkthrough, a villa film, ten 360° views and the wellness plans.">
   <script>if (location.hash === "#model") location.replace("./model/")</script>
   <script src="./motion.js"></script>
   <title>Elegant Cocoon &amp; Kokoon | K-Club Ubud</title>
+  <link rel="canonical" href="https://k-club-cocoon.pages.dev/elegant.html">
   <link rel="icon" type="image/png" href="./assets/project/logo.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="project.css">
@@ -58,7 +59,7 @@
         <button id="home" aria-label="Return to Cocoon aerial tour">
           <img src="assets/project/logo.png" alt="K-Club Ubud" width="54" height="71">
         </button>
-        <nav aria-label="Explore the villa" id="tour-nav">
+        <nav aria-label="Parts of the villa" id="tour-nav">
           <button id="tour-tab" class="current" aria-current="page">Walkthrough</button>
           <button data-open="pano"><svg aria-hidden="true"><use href="#orbit"/></svg>360° views</button>
           <button data-model="exterior"><svg aria-hidden="true"><use href="#cube"/></svg>3D model</button>
@@ -68,7 +69,7 @@
             <div>
               <button data-go="project" data-preview="elegant">Compare the villas</button>
               <button data-go="resort" data-preview="map">Resort map</button>
-              <button data-go="wellness" data-preview="wellness">Gray Wellness</button>
+              <button data-go="wellness" data-preview="wellness">The wellness</button>
               <button data-go="ownership" data-preview="kokoon">Ownership</button>
             </div>
             <div class="preview-panel"><img id="preview-img" src="assets/project/elegant.webp" alt="" loading="lazy"></div>
@@ -87,22 +88,22 @@
       <div id="arrival" hidden>
         <p class="place-label">Elegant Cocoon</p>
         <h2>The balcony</h2>
-        <p class="closing-copy">Prefer a single level? Explore Kokoon alongside Elegant Cocoon.</p>
+        <p class="closing-copy">Prefer a single level? See Kokoon next to Elegant Cocoon.</p>
         <button class="pill" data-open="pano"><svg aria-hidden="true"><use href="#orbit"/></svg>360° views</button>
         <button class="project-link" data-go="project">Compare villas <svg><use href="#down"/></svg></button>
       </div>
       <div class="controls">
-        <button id="enter"><span class="scroll-label">Scroll to explore</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+        <button id="enter"><span class="scroll-label">Scroll to walk through</span><svg aria-hidden="true"><use href="#down"/></svg></button>
         <button id="scenes" aria-expanded="false" aria-controls="chapters">Scenes <span aria-hidden="true">⌃</span></button>
         <button id="player" aria-label="Play tour"><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span><span class="film-stamp"><span id="play-label">Play tour</span><span class="clock"><time id="film-time">00:00</time> / 00:25</span></span></button>
         <nav id="chapters" hidden class="chapters" aria-label="Walkthrough scenes"></nav>
         <div class="film-tools">
         <button id="film-info" data-open="details">Villa details <svg aria-hidden="true"><use href="#up-right"/></svg></button>
         <button id="fullscreen" class="circle" aria-label="Enter fullscreen" title="Enter fullscreen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
-        <button id="phone-pano" class="circle" data-open="pano" aria-label="Explore in 360 degrees">360°</button></div>
+        <button id="phone-pano" class="circle" data-open="pano" aria-label="Open the 360 degree view">360°</button></div>
       </div>
       <div class="sr" id="status" aria-live="polite" aria-atomic="true"></div>
-      <noscript>Enable JavaScript to play the walkthrough and explore the 360° views.</noscript>
+      <noscript>Enable JavaScript to play the walkthrough and see the 360° views.</noscript>
     </div>
   </main>
   <article id="project" aria-label="K-Club Ubud project">
@@ -146,7 +147,7 @@
       <div class="site-copy">
         <p class="eyebrow">K-Club Ubud</p>
         <h2>Resort map</h2>
-        <p>K-Club Ubud spans 3.4 hectares. Select a number to see where the villas and Gray Wellness will sit among the existing buildings.</p>
+        <p>K-Club Ubud spans 3.4 hectares. Select a number to see where the villas and the wellness will sit among the existing buildings.</p>
       </div>
       <div class="site-grid">
         <div class="map-box">
@@ -167,14 +168,14 @@
     <section id="wellness">
       <div class="wellness-hero">
         <img width="1800" height="1013" loading="lazy" src="assets/project/wellness.webp" alt="Architectural rendering of the planned pool deck and curved wellness centre">
-        <div><p class="eyebrow">Planned wellness club</p><h2>Gray Wellness</h2></div>
+        <div><p class="eyebrow">Planned wellness club</p><h2>The wellness</h2></div>
       </div>
       <div class="level-grid page-pad">
         <div>
-          <p class="eyebrow">Gray Wellness</p>
+          <p class="eyebrow">The wellness</p>
           <h3>Floor guide</h3>
-          <p>K-Club’s proposed biohacking club brings the pool deck, dining, recovery facilities and private treatment rooms into one building.</p>
-          <div id="levels" role="group" aria-label="Explore wellness levels"></div>
+          <p>K-Club’s planned wellness building brings the pool deck, dining, recovery facilities and private treatment rooms into one building.</p>
+          <div id="levels" role="group" aria-label="Wellness levels"></div>
         </div>
         <figure>
           <button id="level-view" aria-label="Show another view of this floor"><img id="level-img" src="assets/project/w1b.webp" loading="lazy" alt="Pool deck concept"><span class="circle"><svg><use href="#arrow"/></svg></span></button>
@@ -202,7 +203,7 @@
         <a href="./#units">Current prices &amp; availability <svg><use href="#up-right"/></svg></a>
       </div>
       <div class="owner-notes">
-        <div><h3>15–16%</h3><p>Developer’s projected annual return</p></div>
+        <div><h3>15% to 16%</h3><p>Developer’s projected annual return</p></div>
         <p>K-Club bases its projection on demand for longer wellness stays and premium nightly rates. The return is an estimate and is not guaranteed. Request the occupancy assumptions, operating costs and owner-use terms before relying on it.</p>
       </div>
       <div class="summary">
@@ -227,7 +228,7 @@
     <button class="menu-action" data-open="details">Villa details</button>
     <button class="menu-action" data-go="project">The project</button>
     <button class="menu-action" data-go="resort">Resort map</button>
-    <button class="menu-action" data-go="wellness">Gray Wellness</button>
+    <button class="menu-action" data-go="wellness">The wellness</button>
     <button class="menu-action" data-go="ownership">Ownership</button>
   </dialog>
   <dialog id="details" aria-labelledby="details-title">
@@ -255,7 +256,7 @@
         <a href="./#reserve">Enquire <svg><use href="#up-right"/></svg></a>
       </div>
       <p class="disclaimer">Architectural visualisations of the proposed villa. Layouts and finishes may vary.</p>
-      <button class="project-link" data-model="exterior">Explore the 3D model <svg><use href="#cube"/></svg></button>
+      <button class="project-link" data-model="exterior">Open the 3D model <svg><use href="#cube"/></svg></button>
       <button class="project-link" data-go="collection">Compare the villas <svg><use href="#arrow"/></svg></button>
       <button id="back-to-tour"><svg aria-hidden="true"><use href="#arrow"/></svg>Back to walkthrough</button>
     </section>
