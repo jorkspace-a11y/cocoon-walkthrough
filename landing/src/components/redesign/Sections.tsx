@@ -38,6 +38,70 @@ export function StoryRedesign() {
   </section>
 }
 
+const places = [
+  ['Cocoon villas', 92, 20, 'cocoon', 'K-Club plans to build the villas along the edge of the forest.', true],
+  ['The wellness', 70, 47, 'wellness', 'The plans show a pool deck below three floors of dining and treatment rooms.', true],
+  ['Villa area', 56, 20, 'villas', 'The original villas sit between the rice fields and the forest.', false],
+  ['Kraton', 81, 22, 'kraton', 'Kraton sits beside the proposed Cocoon plots.', false],
+  ['Akar Restaurant', 65, 38, 'akar', 'The dining room overlooks the forest.', false],
+  ['Mekar Jungle Spa', 73, 66, 'mekar', 'A footpath leads into the trees to the treatment rooms.', false],
+  ['Kanva Luxury Lodge', 47, 75, 'kanva', 'Tented lodges stand among the trees.', false],
+  ['Invisible Villa', 8, 90, 'invisible', 'Mirrored walls reflect the foliage around the villa.', false],
+] as const
+
+export function MasterPlanRedesign() {
+  const [active, select] = useState(0)
+  const [name, , , photo, description, planned] = places[active]
+  const step = (by: number) => select((active + by + places.length) % places.length)
+  return <section id="plot-map" className="rd rd-mag">
+    <div className="mag-map">
+      <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" />
+      <div className="mag-map-shade" aria-hidden="true" />
+      <h2 className="mag-h">Resort<br />master plan</h2>
+      <div className="mag-pins" role="group" aria-label="Resort landmarks">
+        {places.map(([label, x, y], i) =>
+          <button key={label} type="button" style={{ left: x + '%', top: y + '%' }} aria-label={label}
+            aria-pressed={i === active} onClick={() => select(i)}><span>{i + 1}</span></button>)}
+      </div>
+      <div className="mag-place" aria-live="polite">
+        <img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name} />
+        <div key={name} className="mag-place-text">
+          <span className="mag-credit">{active + 1} of {places.length}{planned ? '. Planned, render' : '. Photograph'}</span>
+          <h3>{name}</h3>
+          <p>{description}</p>
+        </div>
+        <div className="mag-arrows">
+          <button type="button" aria-label="Previous landmark" onClick={() => step(-1)}>Prev</button>
+          <button type="button" aria-label="Next landmark" onClick={() => step(1)}>Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+export function ExpansionRedesign() {
+  return <section id="expansion" className="rd rd-mag">
+    <div className="mag-banner mag-banner-short">
+      <img src="./assets/project/kokoon.webp" loading="lazy" alt="Kokoon villas at night on the edge of the forest" />
+      <div className="mag-over">
+        <h2 className="mag-h">The<br />expansion</h2>
+        <div className="mag-bottom">
+          <dl className="mag-facts">
+            <div><dt>Cocoon villas</dt><dd>19</dd></div>
+            <div><dt>Hectares of resort</dt><dd>3.4</dd></div>
+            <div><dt>Floors of wellness</dt><dd>4</dd></div>
+          </dl>
+          <div className="mag-text">
+            <p>On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort.</p>
+            <a className="mag-link" href="#units">Compare the two villas</a>
+          </div>
+        </div>
+        <p className="mag-credit">Kokoon. Render</p>
+      </div>
+    </div>
+  </section>
+}
+
 const floors = [
   ['Pool deck & thermal circuit', '1b', 'Saunas, steam rooms and cold plunge pools beside the lounge on the ground floor.'],
   ['Dining & nutrition', '2a', 'A dining room and juice bar, with private consultation rooms.'],

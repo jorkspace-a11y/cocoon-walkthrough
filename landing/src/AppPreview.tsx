@@ -10,8 +10,8 @@ import Views from './components/Views'
 import Ring from './components/Ring'
 import Stack from './components/Stack'
 import Reserve from './components/Reserve'
-import { EstateNav, MasterPlan, Expansion } from './components/Story'
-import { StoryRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign } from './components/redesign/Sections'
+import { EstateNav } from './components/Story'
+import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign } from './components/redesign/Sections'
 import Footer from './components/Footer'
 
 // Preview of the redesigned sections. Built separately into preview.html; the live home page uses App.tsx.
@@ -41,7 +41,8 @@ function App() {
       <Scrollymation stay={stay} setStay={setStay}>
         <div className="estate"><EstateNav /></div>
         <StoryRedesign />
-        <div className="estate"><MasterPlan /><Expansion /></div>
+        <MasterPlanRedesign />
+        <ExpansionRedesign />
         <Units prices={prices} stay={stay} setStay={setStay} />
         <Ring />
         <Views />

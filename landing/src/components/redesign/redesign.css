@@ -2,7 +2,7 @@
    Photographs carry the page. Big condensed capitals, small plain text, no cards, no gradients
    except the shade photographers use to keep white type readable.
    The :is() prefix outranks the older id rules in Story.css. */
-:is(#story, #wellness, #ownership, #investment-schema).rd {
+:is(#story, #plot-map, #expansion, #wellness, #ownership, #investment-schema).rd {
   --ink: #f4f1e8;
   --muted: #a9a89f;
   --rule: #f4f1e826;
@@ -20,7 +20,7 @@
   color: var(--ink);
   font-family: var(--font-sans);
 }
-:is(#story, #wellness, #ownership, #investment-schema).rd {
+:is(#story, #plot-map, #expansion, #wellness, #ownership, #investment-schema).rd {
   & p { max-width: 46ch; font-size: clamp(15px, 1.05vw, 18px); line-height: 1.6; text-wrap: pretty; }
   & button { cursor: pointer; }
   & :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -68,6 +68,7 @@
   color: #fff;
   background: linear-gradient(to top, #000000b3, #00000014 46%, #00000040);
 }
+#expansion.rd .mag-over > .mag-h { align-self: flex-start; }
 .mag-over .mag-credit { color: #ffffffa6; position: absolute; right: var(--edge); bottom: calc(var(--edge) * .5); }
 .mag-bottom {
   display: grid;
@@ -149,6 +150,43 @@
 #ownership.rd .mag-terms p.mag-lead { color: var(--ink); font-size: clamp(17px, 1.25vw, 22px); margin-bottom: 12px; }
 #ownership.rd .mag-actions { padding: 0 var(--edge) clamp(80px, 9vw, 170px); }
 
+/* Master plan */
+.mag-map { position: relative; }
+.mag-map > img { display: block; width: 100%; height: auto; }
+.mag-map-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, #000000a6, #00000000 32%, #00000000 62%, #00000080); }
+.mag-map > .mag-h { position: absolute; left: var(--edge); top: calc(var(--edge) * .8); color: #fff; pointer-events: none; }
+.mag-pins { position: absolute; inset: 0; }
+.mag-pins button {
+  position: absolute; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 48px; height: 48px;
+}
+.mag-pins span {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  font: 400 19px/1 var(--font-condensed); color: #fff; background: #0b0c0bcc; border: 1px solid #ffffffb3;
+  transition: background .25s, color .25s, transform .4s var(--ease);
+}
+.mag-pins button:hover span { transform: scale(1.1); }
+.mag-pins [aria-pressed=true] span { background: #fff; color: #0b0c0b; transform: scale(1.18); }
+.mag-place {
+  position: absolute; right: var(--edge); bottom: var(--edge);
+  display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px;
+  width: min(560px, 44%); padding: 14px; background: #0b0c0be6; color: #fff;
+}
+.mag-place > img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; animation: rd-fade .6s var(--ease); }
+.mag-place-text { animation: rd-rise .5s var(--ease) both; padding-top: 4px; }
+.mag-place h3 { font: 400 clamp(34px, 2.8vw, 52px)/.9 var(--font-condensed); text-transform: uppercase; margin: 10px 0; }
+#plot-map.rd .mag-place p { font-size: 15px; color: #ffffffcc; }
+.mag-arrows { grid-column: 1 / -1; display: flex; justify-content: space-between; border-top: 1px solid var(--rule); }
+.mag-arrows button { min-height: 44px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.mag-arrows button:hover { color: #fff; }
+
+/* Expansion */
+.mag-banner-short { height: min(100svh, 62vw); min-height: 560px; }
+.mag-facts { display: flex; gap: clamp(24px, 4vw, 72px); margin: 0; }
+.mag-facts div { display: flex; flex-direction: column-reverse; }
+.mag-facts dd { margin: 0; font: 400 clamp(64px, 7vw, 140px)/.85 var(--font-condensed); color: #fff; }
+.mag-facts dt { margin-top: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
+
 /* Investment */
 #investment-schema.rd {
   padding: clamp(80px, 9vw, 170px) 0;
@@ -228,8 +266,17 @@
 @keyframes rd-fade { from { opacity: 0; } }
 
 @media (max-width: 820px) {
+  .mag-map { display: flex; flex-direction: column; }
+  .mag-map > .mag-h { font-size: min(15vw, 90px) !important; }
+  .mag-place { position: static; width: auto; grid-template-columns: 110px minmax(0, 1fr); margin: 0; }
+  .mag-map-shade { bottom: auto; height: 60vw; }
+  .mag-pins { bottom: auto; height: calc(100vw * 1028 / 1371); }
+  .mag-pins button { width: 36px; height: 36px; }
+  .mag-pins span { width: 26px; height: 26px; font-size: 15px; }
+  .mag-facts dd { font-size: 56px; }
+  .mag-banner-short { height: auto; min-height: 100svh; }
   .mag-bottom, #wellness.rd .mag-head, #investment-schema.rd .rd-inv, .mag-terms { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  :is(#story, #wellness, #ownership, #investment-schema).rd .mag-h { font-size: min(21vw, 120px); }
+  :is(#story, #plot-map, #expansion, #wellness, #ownership, #investment-schema).rd .mag-h { font-size: min(21vw, 120px); }
   .mag-over .mag-credit { display: none; }
   .mag-floor { position: static; max-width: none; padding: 22px var(--edge) 8px; background: none; }
   .mag-stage > .mag-credit { display: none; }
