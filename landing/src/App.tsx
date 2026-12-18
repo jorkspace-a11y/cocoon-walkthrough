@@ -55,7 +55,7 @@ function App() {
         </a>
         <Ownership />
         <Investment prices={prices} stay={stay} setStay={setStay} />
-        <Reserve stay={stay} setStay={setStay} />
+        <Reserve prices={prices} stay={stay} setStay={setStay} />
         <Footer />
       </Scrollymation>
     </main>

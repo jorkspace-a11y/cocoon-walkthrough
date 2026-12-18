@@ -1,21 +1,21 @@
 // Run with: npm test
 import assert from 'node:assert/strict'
-import { nextDay, whatsappUrl } from './src/booking.ts'
+import { nextDay } from './src/booking.ts'
 
 assert.equal(nextDay('2026-12-31'), '2027-01-01')
 assert.equal(nextDay('2028-02-28'), '2028-02-29')
 
-const url = new URL(
-  whatsappUrl('62800', 'St. Lucia', {
-    checkIn: '2027-01-12', checkOut: '2027-01-15', guests: '2',
-    name: 'Ana & Co', email: 'a@b.co', message: ' Late arrival?\nAfter 22:00 ',
-  }),
-)
-const text = url.searchParams.get('text')
-assert.equal(url.pathname, '/62800')
-assert.match(text, /Check in: 12 January 2027\nCheck out: 15 January 2027\nGuests: 2\nName: Ana & Co/)
-assert.ok(text.endsWith('\n\nLate arrival?\nAfter 22:00'))
-console.log('booking ok')
+const { phoneDetails, leadEndpoint } = await import('./src/enquiry.ts')
+assert.deepEqual(phoneDetails('0812 3456 7890', 'ID'), {code:'ID', number:'+6281234567890'})
+assert.deepEqual(phoneDetails('+44 (20) 7946 0123', 'ID'), {code:'GB', number:'+442079460123'})
+assert.deepEqual(phoneDetails('0061 412 345 678', 'ID'), {code:'AU', number:'+61412345678'})
+assert.deepEqual(phoneDetails('06 12 34 56 78', 'FR'), {code:'FR', number:'+33612345678'})
+for (const invalid of ['+62', '   ', 'abc081234567890', '081234567890 ext 99']) assert.equal(phoneDetails(invalid, 'ID'), undefined)
+const site = 'https://k-club-cocoon.pages.dev'
+const lead = site + '/api/investment-details'
+assert.equal(leadEndpoint(new URL(site + '/#reserve')), lead)
+assert.equal(leadEndpoint(new URL('https://jorkspace-a11y.github.io/cocoon-walkthrough/?utm_source=ig&email=test&gclid=ad&name=Ana#reserve')), lead + '?utm_source=ig&gclid=ad')
+console.log('enquiry ok')
 
 // Film timeline: frames only move forward, every stop lands on its frame, and the end is the last frame.
 const { timeline, frameAt, positionOf } = await import('./src/film.ts')
@@ -33,9 +33,3 @@ for (const [count, stops] of [[534, tour], [534, []], [300, [{ frame: 299, name:
   assert.ok(Math.abs(frameAt(keys, positionOf(keys, 180)) - 180) < 0.01)
 }
 console.log('film ok')
-
-// Sale pages: the enquiry message.
-const { enquiryUrl } = await import('./src/booking.ts')
-const enquiry = new URL(enquiryUrl('62800', 'Cocoon', { unit: 'Kokoon', timeline: 'Now', name: 'Ana', email: 'a@b.co', phone: '+62 811', message: '' }))
-assert.equal(enquiry.searchParams.get('text'), 'Hello, I would like the investment details for Cocoon.\n\nVilla: Kokoon\nTimeline: Now\nName: Ana\nEmail: a@b.co\nWhatsApp: +62 811')
-console.log('enquiry ok')

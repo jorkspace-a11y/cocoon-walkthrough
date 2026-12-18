@@ -44,4 +44,8 @@ for name in set(files) | bundles:
     if dest.stat().st_size > limit:
         raise SystemExit('Too large for Pages: ' + name)
 (out/'_headers').write_text('/opening/*\n  Cache-Control: public, max-age=31536000, immutable\n', encoding='ascii')
+shutil.copyfile(root/'landing/lead-worker.mjs', out/'_worker.js')
+(out/'_routes.json').write_text(
+    '{"version":1,"include":["/api/investment-details"],"exclude":[]}\n', encoding='ascii'
+)
 print(out)

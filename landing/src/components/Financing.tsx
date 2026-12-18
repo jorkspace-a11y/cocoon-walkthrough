@@ -217,7 +217,6 @@ export default function Financing() {
         stay={stay}
         setStay={setStay}
         heading={{ line: 'Get your', italic: 'proposal.', glass: property.closing.glass }}
-        offer={`Financing plan: ${eur(plan.upfront)} now, ${eur(plan.discount)} off, balance from rental income.`}
       />
 
       <footer className={`border-t border-white/15 py-6 ${PAD} flex flex-col gap-3 md:flex-row md:items-center md:justify-between`}>

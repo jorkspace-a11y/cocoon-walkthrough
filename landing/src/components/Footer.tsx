@@ -38,7 +38,7 @@ export default function Footer() {
         <address className="col-span-2 md:col-span-1">
           <p className={HEAD}>Contact</p>
           <a href="#reserve">Investment enquiry</a>
-          <a href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp · Meta Pacific</a>
+          <a href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp · Kibarer Property</a>
           <a href="mailto:reservations@kclububud.com">Resort reservations</a>
           <a href="https://instagram.com/kclububud" target="_blank" rel="noreferrer">Instagram ↗</a>
           <a href="https://facebook.com/Kclub.Hotel.Ubud" target="_blank" rel="noreferrer">Facebook ↗</a>

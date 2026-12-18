@@ -1,136 +1,138 @@
-import { useState, type FormEvent } from 'react'
-import { enquiryUrl, nextDay, today, whatsappUrl, type EnquiryRequest, type StayProps, type StayRequest } from '../booking'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { CountryCode } from 'libphonenumber-js/min'
+import type { StayProps } from '../booking'
+import { countries, currencies, leadEndpoint, phoneDetails, timelines } from '../enquiry'
 import { property } from '../property'
-
+import { eur, type usePrices } from './Prices'
 import Focus from './Focus'
 import Choice from './Choice'
 
-const { villa, closing, booking, sale } = property
-const TIMELINES = ['Now', 'In 3 to 6 months', 'In 6 to 12 months']
-
-// No box: each field is a line on the picture, and what the guest types is set in the serif.
-const FIELD = 'block text-[13px] text-white/75'
-const INPUT =
-  'mt-1 block w-full min-h-11 bg-transparent border-b border-white/35 pb-1 text-[22px] leading-tight text-white invalid:text-white/55 [color-scheme:dark] outline-none transition-colors duration-200 hover:border-white/60 focus:border-white'
-
+const { closing, sale } = property
+const villas = [...(sale?.units.map(unit => unit.name) ?? []), 'Both']
+const INPUT = 'mt-1 block w-full min-h-11 bg-transparent border-b border-white/35 pb-1 leading-tight text-white [color-scheme:dark] outline-none transition-colors hover:border-white/60 focus:border-white'
 const SERIF = { fontFamily: 'var(--font-display)' }
-
-type Status = { kind: 'idle' | 'sending' | 'sent' | 'error' } | { kind: 'whatsapp'; url: string }
-
 type Heading = { line: string; italic: string; glass?: string }
+type Props = StayProps & { heading?: Heading; prices?: ReturnType<typeof usePrices> }
 
-// heading and offer let another page (financing.html) reuse the form with its own title and a line naming the offer.
-export default function Reserve({ stay, setStay, heading = closing, offer }: StayProps & { heading?: Heading; offer?: string }) {
-  const [status, setStatus] = useState<Status>({ kind: 'idle' })
+export default function Reserve({ stay, setStay, prices, heading = closing }: Props) {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'timeline'>('idle')
+  const pending = useRef(false)
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (status === 'sent') confirmation.current?.focus()
+  }, [status])
+  const [country, setCountry] = useState<CountryCode>('ID')
+  const phone = useRef<HTMLInputElement>(null)
+  const endpoint = leadEndpoint(new URL(location.href))
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
-
-    if (!booking.endpoint) {
-      const fields = Object.fromEntries(data)
-      const url = sale ? enquiryUrl(booking.whatsapp, villa, fields as EnquiryRequest, offer) : whatsappUrl(booking.whatsapp, villa, fields as StayRequest)
-      window.open(url, '_blank', 'noopener')
-      setStatus({ kind: 'whatsapp', url })
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending.current) return
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const field = (key: string) => String(fields.get(key) || '').trim()
+    const contact = phoneDetails(field('phone'), country)
+    if (!contact) {
+      phone.current?.setCustomValidity('Check your WhatsApp number and country code.')
+      phone.current?.reportValidity()
       return
     }
-
-    data.set('villa', villa)
-    if (offer) data.set('offer', offer)
-    for (const [key, value] of new URLSearchParams(location.search)) if (key.startsWith('utm_')) data.set(key, value)
-    setStatus({ kind: 'sending' })
+    if (!timelines.includes(field('timeline'))) {
+      setStatus('timeline')
+      form.querySelector<HTMLButtonElement>('[aria-controls="timeline-options"]')?.focus()
+      return
+    }
+    const units = prices?.state === 'ok' ? prices.data?.units : null
+    const quote = (name: string) => units?.[name]?.price ? eur(units[name].price) : ''
+    const body = {
+      firstName: field('firstName'), lastName: field('lastName'), email: field('email'),
+      phone: contact, type: field('unit'), timeline: field('timeline'), documentCurrency: field('currency'),
+      kokoonPrice: quote('Kokoon'), elegantPrice: quote('Elegant Cocoon'),
+    }
+    pending.current = true
+    setStatus('sending')
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 20000)
     try {
-      const res = await fetch(booking.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-      if (!res.ok) throw new Error(String(res.status))
-      form.reset()
+      const result = await fetch(endpoint, {
+        method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'strict-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body), signal: controller.signal,
+      })
+      if (!result.ok || (await result.json()).ok !== true) throw new Error()
       setStay({ checkIn: '', checkOut: '', guests: '2' })
-      setStatus({ kind: 'sent' })
+      setCountry('ID')
+      setStatus('sent')
     } catch {
-      setStatus({ kind: 'error' }) // what they typed stays in the form
+      setStatus('error')
+    } finally {
+      window.clearTimeout(timer)
+      pending.current = false
     }
   }
 
   return (
     <section id="reserve" className="relative z-20 isolate min-h-svh flex items-center px-6 md:px-10 pt-28 pb-16">
-
       <div className="w-full grid items-end gap-12 lg:gap-16 lg:grid-cols-[1fr_minmax(0,32rem)]">
-        <div className="@container" style={{ fontFamily: 'var(--font-display)' }}>
+        <div className="@container" style={SERIF}>
           <Focus line={heading.line} italic={heading.italic} className="text-[clamp(3rem,17.5cqw,9.5rem)] leading-[0.88] tracking-[-0.02em] text-white" />
         </div>
-
-        <form onSubmit={submit} className="grid grid-cols-2 gap-x-6 gap-y-7" aria-label={sale ? `Request the details for ${villa}` : `Reserve your stay at ${villa}`}>
-          {sale ? (
-            <>
-              <label className={FIELD}>
-                Name
-                <input className={INPUT} style={SERIF} type="text" name="name" required autoComplete="name" />
-              </label>
-              <label className={FIELD}>
-                WhatsApp number
-                <input className={INPUT} style={SERIF} type="tel" name="phone" required autoComplete="tel" />
-              </label>
-              <label className={`${FIELD} col-span-2`}>
-                Email
-                <input className={INPUT} style={SERIF} type="email" name="email" required autoComplete="email" />
-              </label>
-              <Choice label="Villa" name="unit" items={[...sale.units.map(u=>u.name),'Not sure yet']} value={stay.unit} onChange={unit=>setStay({...stay,unit})} />
-              <Choice label="Investment timeline" name="timeline" items={TIMELINES} />
-              <label className={FIELD + ' col-span-2'}>
-                Document currency
-                <input className={INPUT} style={SERIF} name="currency" placeholder="e.g. EUR, USD or IDR" maxLength={24} />
-              </label>
-            </>
-          ) : (
-            <>
-          <label className={FIELD}>
-            Check in
-            <input className={INPUT} style={SERIF} type="date" name="checkIn" required min={today} value={stay.checkIn} onChange={(e) => setStay({ ...stay, checkIn: e.target.value })} />
-          </label>
-          <label className={FIELD}>
-            Check out
-            <input className={INPUT} style={SERIF} type="date" name="checkOut" required min={nextDay(stay.checkIn || today)} value={stay.checkOut} onChange={(e) => setStay({ ...stay, checkOut: e.target.value })} />
-          </label>
-          <label className={FIELD}>
-            Name
-            <input className={INPUT} style={SERIF} type="text" name="name" required autoComplete="name" />
-          </label>
-          <label className={FIELD}>
-            Guests
-            <input className={INPUT} style={SERIF} type="number" name="guests" required min={1} value={stay.guests} onChange={(e) => setStay({ ...stay, guests: e.target.value })} inputMode="numeric" />
-          </label>
-          <label className={`${FIELD} col-span-2`}>
-            Email
-            <input className={INPUT} style={SERIF} type="email" name="email" required autoComplete="email" />
-          </label>
-            </>
-          )}
-          <label className={`${FIELD} col-span-2`}>
-            {sale ? 'Questions (optional)' : 'Anything we should know (optional)'}
-            <input className={INPUT} style={SERIF} type="text" name="message" />
-          </label>
-          <div className="col-span-2 mt-3">
-            <button
-              type="submit"
-              disabled={status.kind === 'sending'}
-              className="w-full min-h-14 rounded-md bg-[#ededed] hover:bg-white active:bg-white/80 disabled:opacity-60 text-[15px] font-medium text-[#0a0a0a] transition-colors duration-200"
-            >
-              {status.kind === 'sending' ? 'Sending' : sale ? (booking.endpoint ? 'Request the details' : 'Contact Meta Pacific on WhatsApp') : booking.endpoint ? 'Reserve your stay' : 'Reserve on WhatsApp'}
-            </button>
-            <p role="status" className="mt-4 min-h-6 text-[14px] leading-6 text-white/85">
-              {status.kind === 'whatsapp' && (
-                <>
-                  Your request is written out in WhatsApp. Press send there to finish.{' '}
-                  <a href={status.url} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
-                    Open WhatsApp again
-                  </a>
-                </>
-              )}
-              {status.kind === 'sent' && (sale ? 'Request sent. The details will reach you by email and WhatsApp.' : 'Request sent. We will reply by email to confirm your dates.')}
-              {status.kind === 'error' && "That didn't go through. Your details are still here, so please try again."}
-            </p>
+        {status === 'sent' ? (
+          <div className="text-white">
+            <p role="status" ref={confirmation} tabIndex={-1} style={SERIF} className="text-4xl outline-none">Enquiry sent to K-Club Ubud.</p>
+            <button type="button" className="mt-6 underline underline-offset-4" onClick={() => setStatus('idle')}>Send another enquiry</button>
           </div>
-        </form>
+        ) : (
+          <form action={endpoint} method="post" onSubmit={submit} className="grid grid-cols-2 gap-x-6 gap-y-7" aria-label="Request investment details" aria-busy={status === 'sending'}>
+            <label>First name
+              <input className={INPUT} style={SERIF} name="firstName" required autoComplete="given-name" maxLength={100} pattern="[^&lt;&gt;]*[^\s&lt;&gt;][^&lt;&gt;]*" />
+            </label>
+            <label>Last name
+              <input className={INPUT} style={SERIF} name="lastName" required autoComplete="family-name" maxLength={100} pattern="[^&lt;&gt;]*[^\s&lt;&gt;][^&lt;&gt;]*" />
+            </label>
+            <label className="col-span-2">Email
+              <input className={INPUT} style={SERIF} type="email" name="email" required autoComplete="email" maxLength={254} pattern=".+@.+\..+" />
+            </label>
+            <div className="col-span-2">
+              <label htmlFor="lead-phone">WhatsApp number</label>
+              <div className="flex gap-4">
+                <div className={INPUT + ' dial-code'} style={SERIF}>
+                  <span aria-hidden="true">{country} {countries.find(c => c.code === country)?.dial}</span>
+                  <svg width="14" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1l7 7 7-7" stroke="currentColor" fill="none"/></svg>
+                  <select name="country" aria-label="Country calling code" value={country}
+                    onChange={event => { setCountry(event.target.value as CountryCode); phone.current?.setCustomValidity('') }}>
+                    {countries.map(c => <option key={c.code} value={c.code}>{c.name} ({c.dial})</option>)}
+                  </select>
+                </div>
+                <input className={INPUT} style={SERIF} ref={phone} id="lead-phone" type="tel" name="phone" required autoComplete="tel" maxLength={36}
+                  onInput={event => {
+                    const input = event.currentTarget
+                    input.setCustomValidity('')
+                    if (/^\s*(\+|00)/.test(input.value)) {
+                      const parsed = phoneDetails(input.value, country)
+                      if (parsed) setCountry(parsed.code)
+                    }
+                  }} />
+              </div>
+            </div>
+            <Choice label="Villa" name="unit" items={villas} value={stay.unit || 'Both'} onChange={unit => setStay({ ...stay, unit })} />
+            <Choice label="Document currency" name="currency" items={currencies} />
+            <div className="col-span-2">
+              <Choice label="Investment timeline" name="timeline" items={timelines} placeholder="Choose a timeframe" onChange={() => { if (status === 'timeline') setStatus('idle') }} />
+            </div>
+            <div className="col-span-2">
+              <p className="mb-5 text-[14px] leading-5 text-white/80">By submitting, you agree to share your details with K-Club Ubud so they can send the documents by WhatsApp.</p>
+              <button type="submit" disabled={status === 'sending'}
+                className="w-full min-h-14 rounded-md bg-[#ededed] hover:bg-white active:bg-white/80 disabled:opacity-60 text-[15px] font-medium text-[#0a0a0a] transition-colors">
+                {status === 'sending' ? 'Sending' : 'Request investment details'}
+              </button>
+              <p role="status" className="mt-4 min-h-6 text-[14px] leading-6 text-white/90">
+                {status === 'timeline' && 'Choose your investment timeline.'}
+                {status === 'error' && <>We couldn’t confirm your enquiry. Try again or use <a href="https://cocoon.kclububud.com/#form" className="underline underline-offset-4" target="_blank" rel="noreferrer">K-Club’s form</a>.</>}
+              </p>
+            </div>
+          </form>
+        )}
       </div>
     </section>
   )

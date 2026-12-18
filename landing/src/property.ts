@@ -23,7 +23,7 @@ type Property = {
   facts?: Fact[]
   rooms?: Room[]
   closing: { line: string; italic: string; glass?: string } // glass: picture shown behind reeded glass under the form
-  booking: { whatsapp: string; endpoint?: string }
+  booking: { whatsapp: string }
   sale?: { heading: string; italic: string; note?: string; units: Unit[] }
   views?: { villa: string; rooms: View[] }[]
   // Pictures round a ring the visitor stands inside, turned by scrolling and dragging.
@@ -65,7 +65,7 @@ export const property: Property = {
   closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/frame-0312.jpg' },
 
   booking: {
-    whatsapp: '6282318639834', // Meta Pacific's number until K-Club gives its sales line
+    whatsapp: '6287700151000',
   },
 
   sale: {

@@ -52,13 +52,22 @@ jobs:
           "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/site" \
             --project-name k-club-cocoon --branch main --commit-hash "$GITHUB_SHA" \
             --commit-message "Cocoon $GITHUB_SHA"
+          if [[ "${{ contains(github.event.head_commit.message, '[refresh-check]') }}" == "true" ]]; then
+            "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/site" \
+              --project-name k-club-cocoon --branch check --commit-hash "$GITHUB_SHA" \
+              --commit-message "Cocoon check $GITHUB_SHA"
+          fi
       - name: Verify production revision
         run: |
           for i in {1..24}; do
-            if curl -fsS --max-time 10 "https://k-club-cocoon.pages.dev/revision.txt?v=$GITHUB_SHA-$i" | grep -Fxq "$GITHUB_SHA"; then
+            if curl -fsS --max-time 10 "https://k-club-cocoon.pages.dev/revision.txt?v=$GITHUB_SHA-$i" | grep -Fxq "$GITHUB_SHA" &&
+               curl -fsS --max-time 10 -X OPTIONS -o /dev/null -D - \
+                 -H 'Origin: https://jorkspace-a11y.github.io' -H 'Access-Control-Request-Method: POST' \
+                 -H 'Access-Control-Request-Headers: content-type' \
+                 "https://k-club-cocoon.pages.dev/api/investment-details" | grep -i '^access-control-allow-origin: https://jorkspace-a11y.github.io'; then
               exit 0
             fi
             sleep 5
           done
-          echo "::error::The commit was not served at k-club-cocoon.pages.dev"
+          echo "::error::Cocoon revision or enquiry preflight did not pass"
           exit 1

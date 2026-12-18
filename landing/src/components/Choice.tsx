@@ -1,7 +1,7 @@
 import {useRef,useState,useLayoutEffect} from 'react'
 
-export default function Choice({label,name,items,value,onChange}:{label:string,name:string,items:string[],value?:string,onChange?:(s:string)=>void}){
-  const [local,set]=useState(items[0])
+export default function Choice({label,name,items,value,onChange,placeholder}:{placeholder?:string,label:string,name:string,items:string[],value?:string,onChange?:(s:string)=>void}){
+  const [local,set]=useState(placeholder ?? items[0])
   const selected=value||local
   const [open,toggle]=useState(false)
   const trigger=useRef<HTMLButtonElement>(null)
@@ -11,7 +11,7 @@ export default function Choice({label,name,items,value,onChange}:{label:string,n
   }
   useLayoutEffect(()=>{
     if(!open)return
-    focus(items.indexOf(selected))
+    focus(Math.max(0,items.indexOf(selected)))
     const el=list.current!
     const rect=el.getBoundingClientRect()
     if(rect.bottom>innerHeight-12)el.scrollIntoView({block:'center',behavior:'instant'})
@@ -28,7 +28,7 @@ export default function Choice({label,name,items,value,onChange}:{label:string,n
         focus(e.key==='Home'?0:e.key==='End'?items.length-1:i+(e.key==='ArrowDown'?1:-1))
       }
     }}>
-    <input type="hidden" name={name} value={selected}/>
+    <input type="hidden" name={name} value={items.includes(selected) ? selected : ''}/>
     <button ref={trigger} type="button" aria-expanded={open} aria-controls={name+'-options'} onClick={()=>{toggle(!open)}}>
       <span>{label}</span>{selected}
       <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1l7 7 7-7" stroke="currentColor" fill="none"/></svg>
