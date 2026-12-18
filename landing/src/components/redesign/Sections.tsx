@@ -65,7 +65,7 @@ export function MasterPlanRedesign() {
   const shift = y < 34 ? '0%' : y > 66 ? '-100%' : '-50%'
   const card = <>
     <AnimatePresence initial={false} mode="popLayout">
-      <motion.img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name}
+      <motion.img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name} loading="lazy" decoding="async"
         initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: calm ? 0 : 0.45, ease: [0.2, 0.75, 0.22, 1] }} />
     </AnimatePresence>
@@ -86,7 +86,7 @@ export function MasterPlanRedesign() {
       onFocus={() => setOpen(true)}
       onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
       <div className="mp-map" data-cursor={fine ? 'Point' : undefined}>
-        <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" />
+        <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" decoding="async" />
         {/* What each number stands for, read out by screen readers and by crawlers that skip the hover card */}
         <ul className="sr-only">
           {places.map(([label, , , , text, isPlanned]) => <li key={label}>{label}{isPlanned ? ' (planned)' : ''}: {text}</li>)}

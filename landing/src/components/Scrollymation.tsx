@@ -18,7 +18,11 @@ const [doorLeft, ...doorRight] = inside?.title.split(' ') ?? []
 const READY_STRIDE = 16 // preloader waits for every 16th frame only (~35 frames); the rest stream in behind it
 const EASE = 0.2 // share of the gap to the scroll target closed per animation frame; 1 = no smoothing
 
-const framePath = (i: number) => `${film.dir}/frame-${String(i).padStart(4, '0')}.jpg`
+// Phones get a lighter copy of the film (1280 px WebP, about a third lighter). index.html preloads the matching first frame.
+const small = typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches
+const framePath = (i: number) => small
+  ? `${film.dir}/m/frame-${String(i).padStart(4, '0')}.webp`
+  : `${film.dir}/frame-${String(i).padStart(4, '0')}.jpg`
 
 // 0 to 1 as x goes from a to b, easing at both ends.
 function ramp(x: number, a: number, b: number) {
@@ -219,7 +223,11 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
       images[i] = img
     }
 
-    coarse.forEach(request)
+    // The first frame is already on screen; the rest wait for the page load, so the app and fonts download first.
+    request(coarse[0])
+    const fetchFilm = () => coarse.forEach((i) => images[i] || request(i))
+    if (document.readyState === 'complete') fetchFilm()
+    else window.addEventListener('load', fetchFilm, { once: true })
     resize()
     window.addEventListener('cocoon-motion', schedule)
     window.addEventListener('resize', resize)
@@ -227,6 +235,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
 
     return () => {
       cancelAnimationFrame(raf)
+      window.removeEventListener('load', fetchFilm)
       window.removeEventListener('cocoon-motion', schedule)
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', schedule)

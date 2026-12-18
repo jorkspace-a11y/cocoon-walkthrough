@@ -54,13 +54,23 @@ const preview = process.env.PREVIEW === '1'
 
 const seoText = new URL('./seo-text.html', import.meta.url)
 
+// The @font-face rules and the motion setting go inline, so the first paint waits for no extra file.
+const fontFaces = readFileSync(new URL('../aerial/fonts/type.css', import.meta.url), 'utf8')
+  .replace(/url\((\d)\.woff2\)/g, 'url(./aerial/fonts/$1.woff2)')
+  .replace(/\s*\n\s*/g, '')
+const motionSetting = readFileSync(new URL('../motion.js', import.meta.url), 'utf8')
+  .replace(/^\s*\/\/.*$/gm, '').trim()
+
 // Fills the {{...}} slots in index.html, so the page head follows property.ts too.
 const slots: Record<string, string> = {
   brand: esc(property.brand),
   title: esc(property.title ?? property.brand),
   description: esc(property.description),
   firstFrame: esc(firstFrame),
+  firstFrameSmall: esc(`${property.film.dir}/m/frame-0001.webp`),
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
+  fonts: `<style>${fontFaces}</style>`,
+  motion: motionSetting,
   // The page text as plain HTML for crawlers and AI assistants that do not run JavaScript. React replaces it on load.
   // Refresh it with `node prerender.mjs` after changing the copy.
   seo: existsSync(seoText) ? readFileSync(seoText, 'utf8').trim() : '',
@@ -74,5 +84,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), propertyHead],
   define: preview ? { 'import.meta.env.VITE_PREVIEW': '"1"' } : undefined,
   base: './',
-  build: { assetsDir: 'opening', rollupOptions: { output: { entryFileNames:'opening/app-[hash].js', assetFileNames:'opening/[name]-[hash][extname]' } } },
+  build: { sourcemap: true, assetsDir: 'opening', rollupOptions: { output: { entryFileNames:'opening/app-[hash].js', assetFileNames:'opening/[name]-[hash][extname]' } } },
 })

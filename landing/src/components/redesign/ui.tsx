@@ -22,7 +22,7 @@ export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%'
     style={{ width: calm ? toWidth : width, height, position: 'relative', overflow: 'hidden', margin: '0 auto' }}>
     <motion.div style={{ position: 'absolute', inset: 0, scale: calm ? 1 : scale }}>
       <AnimatePresence initial={false}>
-        <motion.img key={shown} src={shown} alt={alt} draggable={false}
+        <motion.img key={shown} src={shown} alt={alt} draggable={false} loading="lazy" decoding="async"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: calm ? 0 : 0.7, ease: [0.2, 0.75, 0.22, 1] }}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />

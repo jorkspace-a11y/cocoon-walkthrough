@@ -27,6 +27,8 @@ while todo:
         if name not in bundles and (home/name).exists():
             bundles.add(name)
             todo.append(name)
+# Source maps sit next to their bundles (Lighthouse and browser tools read them).
+bundles |= {b + '.map' for b in list(bundles) if (home/(b + '.map')).exists()}
 if not args.dist and not bundles.issubset(files):
     raise SystemExit('Stage both current opening bundles in Git first.')
 for name in set(files) | bundles:

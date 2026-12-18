@@ -1,0 +1,33 @@
+# Cocoon at K-Club Ubud
+
+> Cocoon is a group of 19 one-bedroom villas for sale inside K-Club Ubud, a 3.4-hectare resort between rice fields and forest in Ubud, Bali, Indonesia. There are two villa types: Kokoon (about 158 m², one level) and Elegant Cocoon (165 m², two levels).
+
+This site presents the villas for K-Club Ubud. K-Club Ubud sells the villas and runs them for resort guests. Kibarer Property answers questions on WhatsApp. Renders show planned buildings; photographs show what stands today.
+
+## Pages
+
+- [Home](https://k-club-cocoon.pages.dev/): the resort story, master plan, the two villas compared, the planned wellness building, ownership, prices, questions and the enquiry form
+- [Questions](https://k-club-cocoon.pages.dev/#faq): short answers about the villas, the resort, prices and documents
+- [Elegant Cocoon walkthrough](https://k-club-cocoon.pages.dev/elegant.html): scroll walkthrough of the villa, a film and ten 360° views
+- [Elegant Cocoon 3D model](https://k-club-cocoon.pages.dev/model/): concept model with both floors
+
+## Key facts
+
+- Location: K-Club Ubud, Ubud, Bali, Indonesia
+- Villas: 19 one-bedroom villas, 8 Kokoon and 11 Elegant Cocoon
+- Kokoon: about 158 m², one level, bedroom opening onto the terrace
+- Elegant Cocoon: listed at 165 m² (floor plan 161 m²), two levels, private bedroom above the lounge
+- Both villas: lounge, kitchen, dining space, bathroom, Jacuzzi and ice bath on the deck
+- Prices on 17 December 2026 (cocoon.kclububud.com): Kokoon €349,000 at launch to €389,000 at delivery; Elegant Cocoon €369,000 to €419,000. The price rises each day between launch and delivery.
+- Owner stays: owners reserve an agreed period each year; K-Club rents the villa to guests the rest of the time
+- The wellness: a planned four-floor building beside the villas with a pool deck, thermal circuit, recovery and treatment rooms
+
+## Contact
+
+- [Enquiry form](https://k-club-cocoon.pages.dev/#reserve): K-Club Ubud sends the documents by WhatsApp
+- [WhatsApp, Kibarer Property](https://wa.me/6287700151000): +62 877 0015 1000
+- [K-Club Ubud](https://kclububud.com/)
+
+## Optional
+
+- [K-Club price list](https://cocoon.kclububud.com/): source of the prices above

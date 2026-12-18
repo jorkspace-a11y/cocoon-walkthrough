@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { property } from '../property'
 
 // The film's own timeline at the foot of the screen moves between rooms, so the top bar stays this small.
@@ -10,10 +10,14 @@ const navLinks = [
   Object.values(property.contact).some(Boolean) && { label: 'Contact', href: '#contact' },
 ].filter((link) => !!link)
 
+// Menu photos only download once a menu has been opened, so they do not slow the first visit.
+const MenuOpened = createContext(false)
+
 const ITEM = 'flex items-center min-h-9 text-[14px] text-white/80 hover:text-white transition-colors duration-200'
 
 function VillasMenu() {
   const [active, setActive] = useState(0)
+  const opened = useContext(MenuOpened)
   return (
     <div className="flex gap-2 p-2 w-[min(94vw,510px)]">
       <div className="flex-1">
@@ -36,13 +40,14 @@ function VillasMenu() {
         </div>
       </div>
       <div className="relative w-[50%] overflow-hidden rounded-md">
-        {sale!.units.map((u,i) => <img key={u.name} src={u.photo} alt="" className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${active===i?'opacity-100':'opacity-0'}`} />)}
+        {sale!.units.map((u,i) => <img key={u.name} src={opened ? u.photo : undefined} alt="" className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${active===i?'opacity-100':'opacity-0'}`} />)}
       </div>
     </div>
   )
 }
 
 function StackMenu() {
+  const opened = useContext(MenuOpened)
   const groups = [...new Set(stack!.shots.map((s) => s.group))]
   return (
     <div className="grid grid-cols-3 gap-x-5 gap-y-4 p-6 w-[34rem]">
@@ -50,7 +55,7 @@ function StackMenu() {
         const shot = stack!.shots.find((s) => s.group === g)!
         return (
           <a key={g} href={g === 'The estate' ? '#plot-map' : '#wellness'} className="group block">
-            <img src={shot.photo} alt="" className="w-full aspect-[16/10] object-cover rounded-md opacity-90 group-hover:opacity-100 transition-opacity duration-200" />
+            <img src={opened ? shot.photo : undefined} alt="" className="w-full aspect-[16/10] object-cover rounded-md opacity-90 group-hover:opacity-100 transition-opacity duration-200" />
             <span className="mt-2 block text-[14px] text-white/80 group-hover:text-white transition-colors duration-200">{g}</span>
           </a>
         )
@@ -76,8 +81,10 @@ export default function Navbar() {
     setBox({ left: Math.max(16, Math.min(t.left - n.left + t.width / 2 - width / 2, n.width - width - 16)), width, height: b.offsetHeight })
   }, [open])
 
+  const [opened, setOpened] = useState(false)
   const show = (i: number) => {
     clearTimeout(leave.current)
+    setOpened(true)
     setOpen(i)
   }
   const hide = () => {
@@ -92,12 +99,14 @@ export default function Navbar() {
         className="relative flex items-center justify-between px-4 md:px-10 py-2 md:py-5"
         aria-label="Main"
         onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(null) }}
+        onPointerEnter={() => setOpened(true)}
+        onFocus={() => setOpened(true)}
         onPointerLeave={hide}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(null)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(null)}
       >
         <a href="#villa" className="flex items-center gap-2.5 shrink-0 min-h-11">
-          <img src="./assets/project/logo.png" alt={property.brand} width="360" height="475" className="h-12 md:h-16 w-auto" />
+          <img src="./assets/project/logo-128.webp" alt={property.brand} width="97" height="128" className="h-12 md:h-16 w-auto" />
         </a>
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6">
           <a href="#story" className={ITEM}>Our story</a>
@@ -151,7 +160,7 @@ export default function Navbar() {
                 inert={open !== i}
                 className={`absolute left-0 top-0 w-max transition-opacity duration-300 ${open === i ? 'opacity-100' : 'opacity-0'}`}
               >
-                {m.body}
+                <MenuOpened.Provider value={opened}>{m.body}</MenuOpened.Provider>
               </div>
             ))}
           </div>

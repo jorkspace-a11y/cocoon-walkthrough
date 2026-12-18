@@ -2,19 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="./assets/project/logo.png">
-    <link rel="stylesheet" href="./aerial/fonts/type.css" />
-    <!-- First frame starts downloading before any JS runs -->
-    <link rel="preload" as="image" href="{{firstFrame}}" fetchpriority="high" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="./assets/project/logo.png">
+    <!-- Fonts: rules inline, the two faces used above the fold start downloading at once -->
+    {{fonts}}
+    <link rel="preload" as="font" type="font/woff2" href="./aerial/fonts/0.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="./aerial/fonts/1.woff2" crossorigin />
+    <!-- First frame starts downloading before any JS runs -->
+    <link rel="preload" as="image" href="{{firstFrame}}" media="(min-width: 821px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="{{firstFrameSmall}}" media="(max-width: 820px)" fetchpriority="high" />
     <meta name="theme-color" content="#0a0a0a" />
     <!-- With JavaScript the app draws the page, so the plain text copy inside #root stays hidden until React replaces it -->
     <script>document.documentElement.classList.add('js')</script>
     <style>.js .seo-text { display: none }</style>
     <meta name="description" content="{{description}}" />
-    <script src="./motion.js"></script>
+    <script>{{motion}}</script>
     <title>{{title}}</title>
-    <link rel="stylesheet" href="./model-view.css" />
+    <!-- Only the 3D model viewer uses these styles, so they load without holding up the first paint -->
+    <link rel="stylesheet" href="./model-view.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="./model-view.css" /></noscript>
     <script defer data-model-route src="./model-view.js"></script>
 {{share}}
   </head>

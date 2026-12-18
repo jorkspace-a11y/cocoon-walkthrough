@@ -49,7 +49,7 @@ export default function Footer() {
       {/* Ends quietly: the brand as in the top bar, and the year */}
       <div className="mt-16 flex items-center justify-between gap-6 border-t border-white/15 py-5">
         <a href="#villa" className="inline-flex items-center min-h-11 text-white text-[21px] leading-none" style={{ fontFamily: 'var(--font-display)' }}>
-          <img src="./assets/project/logo.png" alt={brand} width="360" height="475" className="h-16 w-auto" />
+          <img src="./assets/project/logo-128.webp" alt={brand} width="97" height="128" className="h-16 w-auto" />
         </a>
         <p className="text-[13px] text-white/60">&copy; {new Date().getFullYear()} {brand}</p>
       </div>
