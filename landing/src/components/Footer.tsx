@@ -33,6 +33,7 @@ export default function Footer() {
           <a href="#prices">Future prices</a>
           <a href="#ownership">Ownership</a>
           <a href="#investment-schema">Investment scheme</a>
+          <a href="#faq">Questions</a>
           <MotionToggle className={LINK} />
         </nav>
         <address className="col-span-2 md:col-span-1">

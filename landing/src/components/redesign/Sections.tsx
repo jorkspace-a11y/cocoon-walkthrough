@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StayProps } from '../../booking'
 import { estimate, example, pricePoints, projection, type Basis } from '../../investment'
 import { property } from '../../property'
+import { faq } from '../../faq'
 import { eur, type usePrices } from '../Prices'
 import { AnimateDigits, HoverExpand, ScrollRevealImage } from './ui'
 import { Drift, Tilt, useFinePointer, useSeen } from './interactive'
@@ -86,6 +87,10 @@ export function MasterPlanRedesign() {
       onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
       <div className="mp-map" data-cursor={fine ? 'Point' : undefined}>
         <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" />
+        {/* What each number stands for, read out by screen readers and by crawlers that skip the hover card */}
+        <ul className="sr-only">
+          {places.map(([label, , , , text, isPlanned]) => <li key={label}>{label}{isPlanned ? ' (planned)' : ''}: {text}</li>)}
+        </ul>
         <div className="mag-pins" role="group" aria-label="Places on the map">
           {places.map(([label, px, py, , , isPlanned], i) =>
             <button key={label} type="button" style={{ left: px + '%', top: py + '%' }} aria-label={label}
@@ -360,5 +365,21 @@ export function ModelTourRedesign() {
         <span className="mag-credit">Elegant Cocoon, garden approach. Render</span>
       </Tilt>
     </a>
+  </section>
+}
+
+export function FaqRedesign() {
+  return <section id="faq" className="rd rd-mag">
+    <div className="mag-head">
+      <h2 className="mag-h">Questions</h2>
+      <p>Short answers about the villas, the resort, the prices and the documents.</p>
+    </div>
+    <div className="faq-list">
+      {faq.map(({ q, a }, i) => <div key={q} className="faq-row">
+        <span className="mag-term-n">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{q}</h3>
+        <p>{a}</p>
+      </div>)}
+    </div>
   </section>
 }
