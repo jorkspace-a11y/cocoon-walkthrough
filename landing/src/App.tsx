@@ -5,13 +5,13 @@ import Scrollymation from './components/Scrollymation'
 import { SectionType } from './components/GridWarp'
 import Rooms from './components/Rooms'
 import Units from './components/Units'
-import Investment from './components/Investment'
 import { usePrices } from './components/Prices'
 import Views from './components/Views'
 import Ring from './components/Ring'
 import Stack from './components/Stack'
 import Reserve from './components/Reserve'
-import { Story, Wellness, Ownership } from './components/Story'
+import { EstateNav } from './components/Story'
+import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign } from './components/redesign/Sections'
 import Footer from './components/Footer'
 
 function App() {
@@ -38,11 +38,14 @@ function App() {
   return (
     <main className="relative bg-[#0a0a0a]">
       <Scrollymation stay={stay} setStay={setStay}>
-        <Story />
+        <div className="estate"><EstateNav /></div>
+        <StoryRedesign />
+        <MasterPlanRedesign />
+        <ExpansionRedesign />
         <Units prices={prices} stay={stay} setStay={setStay} />
         <Ring />
         <Views />
-        <Wellness />
+        <WellnessRedesign />
         <Stack />
         <Rooms />
         <a id="model-tour" href="./model/" draggable={false}
@@ -53,8 +56,8 @@ function App() {
           <img loading="lazy" src="./photos/full/inside-elegant-exterior.webp" alt="" />
           <h2><SectionType>Explore Elegant Cocoon in 3D ↗</SectionType></h2>
         </a>
-        <Ownership />
-        <Investment prices={prices} stay={stay} setStay={setStay} />
+        <OwnershipRedesign />
+        <InvestmentRedesign prices={prices} stay={stay} setStay={setStay} />
         <Reserve prices={prices} stay={stay} setStay={setStay} />
         <Footer />
       </Scrollymation>

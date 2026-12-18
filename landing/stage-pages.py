@@ -19,6 +19,14 @@ bundles = set(re.findall(r'opening/[A-Za-z0-9_-]+[.](?:js|css)', (home/'index.ht
 files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split(chr(0))
 if len(bundles) != 2 or 'model/index.html' not in files:
     raise SystemExit('Missing home page bundles or model/index.html.')
+# Chunks the bundles load on demand (the motion library) sit next to them in opening/.
+todo = [b for b in bundles if b.endswith('.js')]
+while todo:
+    for chunk in re.findall(r'["\']\./([A-Za-z0-9_-]+[.]js)["\']', (home/todo.pop()).read_text('utf-8')):
+        name = 'opening/' + chunk
+        if name not in bundles and (home/name).exists():
+            bundles.add(name)
+            todo.append(name)
 if not args.dist and not bundles.issubset(files):
     raise SystemExit('Stage both current opening bundles in Git first.')
 for name in set(files) | bundles:
