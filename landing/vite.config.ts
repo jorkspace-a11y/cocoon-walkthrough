@@ -44,8 +44,13 @@ const propertyHead: Plugin = {
   transformIndexHtml: (html) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key]),
 }
 
+// PREVIEW=1 builds the redesign preview (preview.html) from AppPreview.tsx instead of App.tsx.
+const preview = process.env.PREVIEW === '1'
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), propertyHead],
+  resolve: preview ? { alias: [{ find: /^\.\/App\.tsx$/, replacement: new URL('./src/AppPreview.tsx', import.meta.url).pathname }] } : undefined,
+  define: preview ? { 'import.meta.env.VITE_PREVIEW': '"1"' } : undefined,
   base: './',
   build: { assetsDir: 'opening', rollupOptions: { output: { entryFileNames:'opening/app-[hash].js', assetFileNames:'opening/[name]-[hash][extname]' } } },
 })
