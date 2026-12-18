@@ -348,7 +348,7 @@ html[data-reduced-motion] .rd-digit > [aria-hidden] { display: none; }
 .mag-term-n { font-size: 12px; letter-spacing: .14em; color: var(--muted); }
 .mag-term h3 { margin: 0; font: 400 clamp(44px, 4.6vw, 92px)/.9 var(--font-condensed); text-transform: uppercase; color: #ffffff73; transition: color .3s; }
 #ownership.rd .mag-term .mag-lead { margin: 0; color: var(--ink); font-size: clamp(17px, 1.3vw, 22px); }
-.mag-term-more { grid-column: 2 / -1; grid-row: 2; overflow: hidden; min-height: 0; }
+.mag-term-more { grid-column: 2 / -1; grid-row: 2; overflow: hidden; min-height: 0; align-self: stretch; }
 #ownership.rd .mag-term-more p { padding-top: 16px; margin: 0; color: var(--muted); max-width: 72ch; }
 .mag-term:hover, .mag-term:focus-visible { grid-template-rows: auto 1fr; }
 .mag-term:hover h3, .mag-term:focus-visible h3 { color: var(--ink); }
