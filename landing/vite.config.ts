@@ -1,26 +1,40 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { existsSync, readFileSync } from 'node:fs'
 import { property } from './src/property.ts'
+import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const firstFrame = `${property.film.dir}/frame-0001.jpg`
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
 function shareTags() {
-  const { url, brand, villa, description, contact } = property
+  const { url, brand, villa, description } = property
   if (!url) return ''
   const site = url.replace(/\/$/, '')
   const image = site + firstFrame.replace(/^\./, '')
   const title = property.title ?? `${villa}, ${brand}`
-  const place = {
+  // One graph: the page, the resort it is about, and the questions shown on the page.
+  const data = {
     '@context': 'https://schema.org',
-    '@type': 'LodgingBusiness',
-    name: `${villa}, ${brand}`,
-    description,
-    url: site + '/',
-    image,
-    ...(contact.address && { address: contact.address }),
+    '@graph': [
+      {
+        '@type': 'WebPage', '@id': site + '/#page', url: site + '/', name: title, description,
+        inLanguage: 'en', primaryImageOfPage: image, about: { '@id': site + '/#resort' },
+        dateModified: new Date().toISOString().slice(0, 10),
+      },
+      {
+        '@type': 'Place', '@id': site + '/#resort', name: brand, image,
+        description: 'A 3.4-hectare resort between rice fields and forest in Ubud, Bali, where K-Club plans 19 one-bedroom Cocoon villas.',
+        address: { '@type': 'PostalAddress', addressLocality: 'Ubud', addressRegion: 'Bali', addressCountry: 'ID' },
+        sameAs: ['https://kclububud.com/'],
+      },
+      {
+        '@type': 'FAQPage', '@id': site + '/#faq',
+        mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+    ],
   }
   return [
     `<link rel="canonical" href="${esc(site)}/" />`,
@@ -31,12 +45,14 @@ function shareTags() {
     `<meta property="og:image" content="${esc(image)}" />`,
     `<meta property="og:site_name" content="${esc(brand)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<script type="application/ld+json">${JSON.stringify(place).replace(/</g, '\\u003c')}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`,
   ].join('\n    ')
 }
 
 // PREVIEW=1 builds a review copy (preview.html) whose enquiry form sends nothing and that search engines skip.
 const preview = process.env.PREVIEW === '1'
+
+const seoText = new URL('./seo-text.html', import.meta.url)
 
 // Fills the {{...}} slots in index.html, so the page head follows property.ts too.
 const slots: Record<string, string> = {
@@ -45,6 +61,9 @@ const slots: Record<string, string> = {
   description: esc(property.description),
   firstFrame: esc(firstFrame),
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
+  // The page text as plain HTML for crawlers and AI assistants that do not run JavaScript. React replaces it on load.
+  // Refresh it with `node prerender.mjs` after changing the copy.
+  seo: existsSync(seoText) ? readFileSync(seoText, 'utf8').trim() : '',
 }
 const propertyHead: Plugin = {
   name: 'property-head',

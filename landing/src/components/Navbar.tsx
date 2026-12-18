@@ -124,6 +124,7 @@ export default function Navbar() {
           ))}
           <a href="#views" className={ITEM}>360° tour</a>
           <a href="#ownership" className={ITEM}>Ownership</a>
+          <a href="#faq" className={ITEM}>Questions</a>
         </div>
         <div>
           <a

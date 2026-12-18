@@ -9,7 +9,7 @@ import Views from './components/Views'
 import Ring from './components/Ring'
 import Reserve from './components/Reserve'
 import { EstateNav } from './components/Story'
-import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign, ModelTourRedesign } from './components/redesign/Sections'
+import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign, ModelTourRedesign, FaqRedesign } from './components/redesign/Sections'
 import { CursorLabel } from './components/redesign/interactive'
 import Footer from './components/Footer'
 
@@ -48,6 +48,7 @@ function App() {
         <ModelTourRedesign />
         <OwnershipRedesign />
         <InvestmentRedesign prices={prices} stay={stay} setStay={setStay} />
+        <FaqRedesign />
         <Reserve prices={prices} stay={stay} setStay={setStay} />
         <Footer />
       </Scrollymation>
