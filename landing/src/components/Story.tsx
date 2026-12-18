@@ -121,7 +121,7 @@ function OurStory() {
   </section>
 }
 
-function MasterPlan() {
+export function MasterPlan() {
   const [active, select] = useState(0)
   const [name, , , photo, description] = places[active]
   return <section id="plot-map">
@@ -152,21 +152,29 @@ function MasterPlan() {
   </section>
 }
 
+export function EstateNav() {
+  return <nav aria-label="Explore K-Club" className="estate-links">
+    {Object.entries({ story: 'Our story', 'plot-map': 'Resort map', units: 'Villas', prices: 'Prices', wellness: 'Biohacking', ownership: 'Ownership', reserve: 'Enquire' })
+      .map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
+  </nav>
+}
+
+export function Expansion() {
+  return <section id="expansion">
+    <EstateTitle line="The" italic="expansion" />
+    <div>
+      <p>On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and Gray Wellness to its 3.4-hectare resort.</p>
+      <a className="estate-link" href="#units">Compare the two villas ↓</a>
+    </div>
+  </section>
+}
+
 export function Story() {
   return <div className="estate">
-    <nav aria-label="Explore K-Club" className="estate-links">
-      {Object.entries({ story: 'Our story', 'plot-map': 'Resort map', units: 'Villas', prices: 'Prices', wellness: 'Biohacking', ownership: 'Ownership', reserve: 'Enquire' })
-        .map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
-    </nav>
+    <EstateNav />
     <OurStory />
     <MasterPlan />
-    <section id="expansion">
-      <EstateTitle line="The" italic="expansion" />
-      <div>
-        <p>On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and Gray Wellness to its 3.4-hectare resort.</p>
-        <a className="estate-link" href="#units">Compare the two villas ↓</a>
-      </div>
-    </section>
+    <Expansion />
   </div>
 }
 
