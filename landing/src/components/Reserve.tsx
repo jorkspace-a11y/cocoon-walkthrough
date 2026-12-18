@@ -75,7 +75,7 @@ export default function Reserve({ stay, setStay, prices, heading = closing }: Pr
     <section id="reserve" className="relative z-20 isolate min-h-svh flex items-center px-6 md:px-10 pt-28 pb-16">
       <div className="w-full grid items-end gap-12 lg:gap-16 lg:grid-cols-[1fr_minmax(0,32rem)]">
         <div className="@container" style={SERIF}>
-          <Focus line={heading.line} italic={heading.italic} className="text-[clamp(3rem,17.5cqw,9.5rem)] leading-[0.88] tracking-[-0.02em] text-white" />
+          <Focus line={heading.line} italic={heading.italic} className="focus-h-fit" />
         </div>
         {status === 'sent' ? (
           <div className="text-white">

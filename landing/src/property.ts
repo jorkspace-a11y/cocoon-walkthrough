@@ -15,6 +15,7 @@ type Property = {
   brand: string
   villa: string
   url?: string
+  title?: string
   description: string
   film: { dir: string; count: number }
   hero: { line: string; cutout?: string }
@@ -39,7 +40,9 @@ type Property = {
 export const property: Property = {
   brand: 'K-Club Ubud',
   villa: 'Cocoon',
-  description: 'Cocoon at K-Club Ubud: 19 one-bedroom villas inside a running jungle resort. Walk through a Kokoon and request the investment details.',
+  url: 'https://k-club-cocoon.pages.dev',
+  title: 'Cocoon Villas for Sale at K-Club Ubud, Bali',
+  description: '19 one-bedroom Cocoon villas for sale inside K-Club Ubud, an open resort in Bali. Compare the two villas, see today\'s price and tour one in 3D.',
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
   film: { dir: './aerial', count: 312 },
@@ -48,7 +51,7 @@ export const property: Property = {
   inside: { frame: 97, title: 'Step inside' },
 
   stops: [
-    { frame: 73, name: 'Terrace', focus: 0.65, fact: 'Elevated jungle setting' },
+    { frame: 73, name: 'Terrace', focus: 0.65, fact: 'Terrace above the jungle' },
     { frame: 124, name: 'Lounge', focus: 0.5, fact: 'Dining and kitchen' },
     { frame: 151, name: 'Study', side: 'right', focus: 0.45 },
     { frame: 187, name: 'Bedroom', side: 'right', focus: 0.35, fact: 'One bedroom' },
@@ -70,7 +73,7 @@ export const property: Property = {
 
   sale: {
     heading: 'Compare',
-    italic: 'villas',
+    italic: 'the villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
       { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/kokoon.jpg', alt: 'Two Kokoon villas with plunge pools in the jungle', plan: './photos/kokoon-plan.webp' },
@@ -92,7 +95,7 @@ export const property: Property = {
 
   ring: {
     heading: 'Inside',
-    italic: 'both villas.',
+    italic: 'the villas',
     shots: [
       ...['Terrace', 'Lounge', 'Study', 'Bedroom', 'Bathroom', 'Pool'].map((room) => ({
         name: `Kokoon, ${room.toLowerCase()}`,
@@ -109,12 +112,12 @@ export const property: Property = {
 
   stack: {
     label: 'Estate',
-    heading: 'Gray Wellness,',
-    italic: 'four floors.',
+    heading: 'The wellness,',
+    italic: 'four floors',
     shots: [
       { group: 'The estate', name: 'The estate', photo: './photos/estate-map.webp', alt: 'Aerial view of K-Club Ubud between rice fields and jungle' },
-      { group: 'Gray Wellness', name: 'Gray Wellness', photo: './photos/wellness.webp', alt: 'Gray Wellness, four storeys of terraces and pools in the jungle' },
-      { group: 'Level 1', name: 'Level 1, changing room', photo: './photos/wellness-1a.webp', alt: 'Stone basins between lockers on the first level of Gray Wellness' },
+      { group: 'The wellness', name: 'The wellness', photo: './photos/wellness.webp', alt: 'The wellness, four floors of terraces and pools in the jungle' },
+      { group: 'Level 1', name: 'Level 1, changing room', photo: './photos/wellness-1a.webp', alt: 'Stone basins between lockers on the first level of the wellness' },
       { group: 'Level 1', name: 'Level 1, pool deck', photo: './photos/wellness-1b.webp', alt: 'Sun loungers and umbrellas beside the pools on level 1' },
       { group: 'Level 2', name: 'Level 2, bar', photo: './photos/wellness-2a.webp', alt: 'Bar and dining tables open to the jungle on level 2' },
       { group: 'Level 2', name: 'Level 2, dining', photo: './photos/wellness-2b.webp', alt: 'Dining tables under a woven ceiling on level 2' },

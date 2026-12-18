@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StayProps } from '../../booking'
 import { estimate, example, pricePoints, projection, type Basis } from '../../investment'
 import { property } from '../../property'
-import { groupId } from '../../useScrollRect'
 import { eur, type usePrices } from '../Prices'
 import { AnimateDigits, HoverExpand, ScrollRevealImage } from './ui'
+import { Drift, Tilt, useFinePointer, useSeen } from './interactive'
 import './redesign.css'
 
 const scenes = [
@@ -22,7 +23,8 @@ export function StoryRedesign() {
       <div className="mag-over">
         <div role="group" aria-label="Places at K-Club" className="mag-places">
           {scenes.map(([label], i) =>
-            <button key={label} type="button" aria-pressed={i === active} onClick={() => select(i)}>{label}</button>)}
+            <button key={label} type="button" aria-pressed={i === active}
+              onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>{label}</button>)}
         </div>
         <div className="mag-bottom">
           <h2 className="mag-h">The K-Club<br />story</h2>
@@ -51,45 +53,85 @@ const places = [
 
 export function MasterPlanRedesign() {
   const [active, select] = useState(0)
-  const [name, , , photo, description, planned] = places[active]
+  // The card only shows while the mouse or keyboard is on the map or the list, so no pin stays hidden behind it.
+  const [open, setOpen] = useState(false)
+  const fine = useFinePointer()
+  const calm = useReducedMotion()
+  const [name, x, y, photo, description, planned] = places[active]
   const step = (by: number) => select((active + by + places.length) % places.length)
+  // The card sits beside the pin, on whichever side has more room, and never leaves the map.
+  const side = x < 56 ? 'right' : 'left'
+  const shift = y < 34 ? '0%' : y > 66 ? '-100%' : '-50%'
+  const card = <>
+    <AnimatePresence initial={false} mode="popLayout">
+      <motion.img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name}
+        initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+        transition={{ duration: calm ? 0 : 0.45, ease: [0.2, 0.75, 0.22, 1] }} />
+    </AnimatePresence>
+    <div className="mp-card-text">
+      <span className="mag-credit">{active + 1} of {places.length}{planned ? '. Planned, render' : '. Photograph'}</span>
+      <h3>{name}</h3>
+      <p>{description}</p>
+    </div>
+  </>
   return <section id="plot-map" className="rd rd-mag">
-    <div className="mag-map">
-      <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" />
-      <div className="mag-map-shade" aria-hidden="true" />
+    <div className="mag-head">
       <h2 className="mag-h">Resort<br />master plan</h2>
-      <div className="mag-pins" role="group" aria-label="Resort landmarks">
-        {places.map(([label, x, y], i) =>
-          <button key={label} type="button" style={{ left: x + '%', top: y + '%' }} aria-label={label}
-            aria-pressed={i === active} onClick={() => select(i)}><span>{i + 1}</span></button>)}
+      <p>{fine ? 'Point at a number on the map.' : 'Tap a number on the map.'} The photo shows what stands there today, or what K-Club plans to build.</p>
+    </div>
+    <div className="mp-stage"
+      onPointerEnter={event => event.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={event => event.pointerType === 'mouse' && setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
+      <div className="mp-map" data-cursor={fine ? 'Point' : undefined}>
+        <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" />
+        <div className="mag-pins" role="group" aria-label="Places on the map">
+          {places.map(([label, px, py, , , isPlanned], i) =>
+            <button key={label} type="button" style={{ left: px + '%', top: py + '%' }} aria-label={label}
+              aria-pressed={i === active} data-planned={isPlanned || undefined}
+              onPointerEnter={event => event.pointerType === 'mouse' && select(i)}
+              onFocus={() => select(i)} onClick={() => select(i)}><span>{i + 1}</span></button>)}
+        </div>
+        {fine && <motion.div className="mp-card" data-side={side} aria-hidden="true"
+          initial={false}
+          animate={{ left: x + '%', top: y + '%', y: shift, x: side === 'right' ? '0%' : '-100%', opacity: open ? 1 : 0, scale: open ? 1 : 0.96 }}
+          transition={calm ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 24, opacity: { duration: 0.25 } }}>
+          {card}
+        </motion.div>}
       </div>
-      <div className="mag-place" aria-live="polite">
-        <img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name} />
-        <div key={name} className="mag-place-text">
-          <span className="mag-credit">{active + 1} of {places.length}{planned ? '. Planned, render' : '. Photograph'}</span>
-          <h3>{name}</h3>
-          <p>{description}</p>
-        </div>
-        <div className="mag-arrows">
-          <button type="button" aria-label="Previous landmark" onClick={() => step(-1)}>Prev</button>
-          <button type="button" aria-label="Next landmark" onClick={() => step(1)}>Next</button>
-        </div>
+      <div className="mp-side">
+        <ol className="mp-list">
+          {places.map(([label, , , , , isPlanned], i) =>
+            <li key={label}><button type="button" aria-pressed={i === active}
+              onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>
+              <span>{String(i + 1).padStart(2, '0')}</span>{label}{isPlanned && <em>Planned</em>}
+            </button></li>)}
+        </ol>
+        {!fine && <div className="mp-card mp-card-static" aria-live="polite">
+          {card}
+          <div className="mag-arrows">
+            <button type="button" aria-label="Previous place" onClick={() => step(-1)}>Prev</button>
+            <button type="button" aria-label="Next place" onClick={() => step(1)}>Next</button>
+          </div>
+        </div>}
       </div>
     </div>
   </section>
 }
 
 export function ExpansionRedesign() {
+  const [facts, seen] = useSeen<HTMLDListElement>()
   return <section id="expansion" className="rd rd-mag">
     <div className="mag-banner mag-banner-short">
-      <img src="./assets/project/kokoon.webp" loading="lazy" alt="Kokoon villas at night on the edge of the forest" />
+      <Drift src="./assets/project/kokoon.webp" alt="Kokoon villas at night on the edge of the forest" />
       <div className="mag-over">
         <h2 className="mag-h">The<br />expansion</h2>
         <div className="mag-bottom">
-          <dl className="mag-facts">
-            <div><dt>Cocoon villas</dt><dd>19</dd></div>
-            <div><dt>Hectares of resort</dt><dd>3.4</dd></div>
-            <div><dt>Floors of wellness</dt><dd>4</dd></div>
+          <dl className="mag-facts" ref={facts}>
+            <div><dt>Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
+            <div><dt>Hectares of resort</dt><dd><AnimateDigits value={seen ? '3.4' : '0.0'} /></dd></div>
+            <div><dt>Floors of wellness</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
           </dl>
           <div className="mag-text">
             <p>On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort.</p>
@@ -103,11 +145,17 @@ export function ExpansionRedesign() {
 }
 
 const floors = [
-  ['Pool deck & thermal circuit', '1b', 'Saunas, steam rooms and cold plunge pools beside the lounge on the ground floor.'],
-  ['Dining & nutrition', '2a', 'A dining room and juice bar, with private consultation rooms.'],
-  ['Performance & recovery', '3b', 'Massage rooms, a cryotherapy cabin and a hyperbaric chamber.'],
-  ['Diagnostics & aesthetics', '4a', 'Thermal mapping, light therapy, dry flotation and facial treatments.'],
+  ['Pool deck & thermal circuit', '1b', '1a', 'Saunas, steam rooms and cold plunge pools beside the lounge on the ground floor.'],
+  ['Dining & nutrition', '2a', '2b', 'A dining room and juice bar, with private consultation rooms.'],
+  ['Performance & recovery', '3b', '3a', 'Massage rooms, a cryotherapy cabin and a hyperbaric chamber.'],
+  ['Diagnostics & aesthetics', '4a', '4b', 'Thermal mapping, light therapy, dry flotation and facial treatments.'],
 ] as const
+
+const shot = (code: string) => {
+  const src = './photos/wellness-' + code + '.webp'
+  const found = property.stack?.shots.find(item => item.photo === src)
+  return { src, alt: found?.alt ?? '', room: found?.name.split(', ')[1] ?? '' }
+}
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 820px)').matches)
@@ -123,22 +171,24 @@ function useNarrow() {
 export function WellnessRedesign() {
   const [active, select] = useState(0)
   const narrow = useNarrow()
-  const [title, , copy] = floors[active]
-  const items = floors.map(([label, image], i) => {
-    const src = './photos/wellness-' + image + '.webp'
-    return { id: image, title: 'Level ' + (i + 1), image: src, alt: property.stack?.shots.find(shot => shot.photo === src)?.alt ?? label }
+  const fine = useFinePointer()
+  const [title, , second, copy] = floors[active]
+  const items = floors.map(([label, main, other], i) => {
+    const front = shot(main)
+    const back = shot(other)
+    return { id: main, title: 'Level ' + (i + 1), image: front.src, alt: front.alt || label, lens: fine ? { src: back.src, alt: back.alt } : undefined }
   })
   return <section id="wellness" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">The wellness</h2>
       <p>Four floors of pools, dining, recovery and treatment rooms, planned beside the Cocoon villas.</p>
     </div>
-    <div className="mag-stage">
+    <div className="mag-stage" data-cursor={fine ? 'Look' : undefined}>
       <HoverExpand items={items} active={active} select={select} vertical={narrow} />
       <div className="mag-floor" aria-live="polite" key={active}>
         <h3>{title}</h3>
         <p>{copy}</p>
-        <a className="mag-link" href={'#' + groupId('Level ' + (active + 1))}>More of level {active + 1}</a>
+        {fine && <p className="mag-hint">Move over the photo to see the {shot(second).room}.</p>}
       </div>
       <p className="mag-credit">Level {active + 1} of 4. Render</p>
     </div>
@@ -163,20 +213,21 @@ const terms = [
 export function OwnershipRedesign() {
   return <section id="ownership" className="rd rd-mag">
     <div className="mag-banner">
-      <img src="./photos/full/inside-elegant-exterior.webp" loading="lazy" alt="Elegant Cocoon among the palms" />
+      <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={24} />
       <div className="mag-over">
         <div className="mag-bottom">
           <h2 className="mag-h">Villa<br />ownership</h2>
           <p className="mag-text">How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club.</p>
         </div>
-        <p className="mag-credit">Elegant Cocoon. Render</p>
+        <p className="mag-credit">Elegant Cocoon balcony. Render</p>
       </div>
     </div>
     <div className="mag-terms">
-      {terms.map(term => <div key={term.id}>
+      {terms.map((term, i) => <div key={term.id} className="mag-term" tabIndex={0}>
+        <span className="mag-term-n">{String(i + 1).padStart(2, '0')}</span>
         <h3>{term.label}</h3>
         <p className="mag-lead">{term.summary}</p>
-        <p>{term.detail}</p>
+        <div className="mag-term-more"><p>{term.detail}</p></div>
       </div>)}
     </div>
     <div className="mag-actions">
@@ -187,11 +238,6 @@ export function OwnershipRedesign() {
 }
 
 const units = property.sale?.units ?? []
-const pictures = [
-  { file: 'kokoon-terrace', caption: 'Kokoon terrace, render', alt: 'The terrace at Kokoon' },
-  { file: 'elegant-bedroom', caption: 'Elegant Cocoon bedroom, render', alt: 'The upstairs bedroom at Elegant Cocoon' },
-]
-
 function Money({ label, value, change, invalid }: { label: string; value: string; change: (v: string) => void; invalid: boolean }) {
   const [editing, edit] = useState(false)
   return <span className="rd-money">€<input aria-label={label + ' in euros'} inputMode="numeric" type="text" autoComplete="off"
@@ -214,6 +260,7 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
   const [basis, setBasis] = useState<Basis>('price')
   const [deposit, setDeposit] = useState(String(example.deposit))
   const [resale, setResale] = useState(String(example.resale))
+  const fine = useFinePointer()
   const unit = units[index]
   if (!unit) return null
   const quote = prices.data?.units[unit.name]
@@ -222,7 +269,6 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
   const price = amounts[selected]
   const today = prices.state === 'ok' ? 'Today' : quote ? 'Last verified' : 'Today'
   const labels: Record<Basis, string> = { launch: 'Launch', price: today, delivery: 'Delivery' }
-  const picture = pictures[index]
   const { launch, delivery } = amounts
   const along = launch !== null && delivery !== null && amounts.price !== null && delivery > launch
     ? Math.min(1, Math.max(0, (amounts.price - launch) / (delivery - launch))) : 0.5
@@ -239,22 +285,22 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
       </header>
       <div className="rd-inv">
         <div className="rd-inv-left">
-          <figure>
-            <img key={picture.file} src={'./photos/inside-' + picture.file + '.webp'} loading="lazy" alt={picture.alt}
-              sizes="(max-width: 820px) 100vw, 46vw"
-              srcSet={index === 1 ? './photos/inside-elegant-bedroom.webp 1440w, ./photos/full/inside-elegant-bedroom.webp 3840w' : undefined} />
-            <figcaption className="rd-caption">{picture.caption}</figcaption>
-          </figure>
-          <div className="rd-line" role="group" aria-label="Purchase price">
-            <div className="rd-line-track"><span style={{ width: along * 100 + '%' }} /></div>
+          <div className="rd-path" role="group" aria-label="Purchase price" data-cursor={fine ? 'Hover' : undefined}>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="100" x2="100" y2="0" className="rd-path-ahead" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="100" x2={along * 100} y2={100 - along * 100} className="rd-path-done" vectorEffect="non-scaling-stroke" />
+            </svg>
             {(['launch', 'price', 'delivery'] as Basis[]).map(point => {
               const value = amounts[point]
-              const left = point === 'launch' ? 0 : point === 'delivery' ? 100 : along * 100
+              const t = point === 'launch' ? 0 : point === 'delivery' ? 1 : along
               return <button key={point} type="button" disabled={value === null} aria-pressed={selected === point}
-                data-point={point} style={{ left: left + '%' }} onClick={() => setBasis(point)}>
+                data-point={point} style={{ left: t * 100 + '%', top: (1 - t) * 100 + '%' }}
+                onPointerEnter={event => event.pointerType === 'mouse' && value !== null && setBasis(point)}
+                onFocus={() => value !== null && setBasis(point)}
+                onClick={() => setBasis(point)}>
                 <i aria-hidden="true" />
-                <span>{labels[point]}</span>
-                <b>{value !== null ? eur(value) : prices.state === 'checking' ? 'Checking' : 'Unavailable'}</b>
+                <span className="rd-path-label"><span>{labels[point]}</span>
+                  <b>{value !== null ? eur(value) : prices.state === 'checking' ? 'Checking' : 'Unavailable'}</b></span>
               </button>
             })}
           </div>
@@ -297,5 +343,22 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
         </div>}
       </div>
     </div>
+  </section>
+}
+
+export function ModelTourRedesign() {
+  const fine = useFinePointer()
+  return <section id="model-tour-section" className="rd rd-mag">
+    <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
+      <div className="mt-text">
+        <h2 className="mag-h">Walk through<br />Elegant Cocoon<br />in 3D</h2>
+        <p>Drag to turn the villa, switch between the two floors and zoom into each room. It is a concept model and opens in the browser.</p>
+        <span className="mag-link">Open the 3D model</span>
+      </div>
+      <Tilt className="mt-card" strength={8}>
+        <img src="./assets/stills/exterior.webp" alt="Elegant Cocoon seen from the garden path" loading="lazy" draggable={false} />
+        <span className="mag-credit">Elegant Cocoon, garden approach. Render</span>
+      </Tilt>
+    </a>
   </section>
 }

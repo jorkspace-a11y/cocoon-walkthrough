@@ -1,22 +1,20 @@
 import './components/Experience.css'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
-import { SectionType } from './components/GridWarp'
 import Rooms from './components/Rooms'
 import Units from './components/Units'
 import { usePrices } from './components/Prices'
 import Views from './components/Views'
 import Ring from './components/Ring'
-import Stack from './components/Stack'
 import Reserve from './components/Reserve'
 import { EstateNav } from './components/Story'
-import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign } from './components/redesign/Sections'
+import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign, ModelTourRedesign } from './components/redesign/Sections'
+import { CursorLabel } from './components/redesign/interactive'
 import Footer from './components/Footer'
 
 function App() {
   const prices = usePrices()
-  const modelPress = useRef(0)
   const [stay, setStay] = useState<Stay>({ checkIn: '', checkOut: '', guests: '2' })
   // A shared fragment can arrive before React has rendered its destination.
   // Leave normal visits and browser-restored scroll positions alone.
@@ -46,21 +44,14 @@ function App() {
         <Ring />
         <Views />
         <WellnessRedesign />
-        <Stack />
         <Rooms />
-        <a id="model-tour" href="./model/" draggable={false}
-          onPointerDown={event => { modelPress.current = event.clientX }}
-          onClick={event => {
-            if (event.detail && Math.abs(event.clientX - modelPress.current) > 8) event.preventDefault()
-          }}>
-          <img loading="lazy" src="./photos/full/inside-elegant-exterior.webp" alt="" />
-          <h2><SectionType>Explore Elegant Cocoon in 3D ↗</SectionType></h2>
-        </a>
+        <ModelTourRedesign />
         <OwnershipRedesign />
         <InvestmentRedesign prices={prices} stay={stay} setStay={setStay} />
         <Reserve prices={prices} stay={stay} setStay={setStay} />
         <Footer />
       </Scrollymation>
+      <CursorLabel />
     </main>
   )
 }

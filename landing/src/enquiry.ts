@@ -19,6 +19,8 @@ export function phoneDetails(input: string, country: CountryCode) {
 }
 
 export function leadEndpoint(page: URL) {
+  // A preview build (PREVIEW=1) must never send a real enquiry to K-Club.
+  if (import.meta.env?.VITE_PREVIEW) return 'https://preview.invalid/api/investment-details'
   // GitHub Pages is static. Cloudflare hosts the form handler for both copies.
   const base = page.hostname === 'jorkspace-a11y.github.io' ? 'https://k-club-cocoon.pages.dev' : page.origin
   const url = new URL('/api/investment-details', base)

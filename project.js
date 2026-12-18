@@ -41,7 +41,7 @@
 
   const places=[
     ['Cocoon villas',92,20,'cocoon','The proposed site for Elegant Cocoon and Kokoon.'],
-    ['Gray Wellness',70,47,'wellness','The planned four-storey wellness club and pool deck.'],
+    ['The wellness',70,47,'wellness','The planned four-storey wellness club and pool deck.'],
     ['Villa area',56,20,'villas','The existing villa accommodation at K-Club Ubud.'],
     ['Kraton',81,22,'kraton','Kraton, near the proposed Cocoon villa site.'],
     ['Akar Restaurant',65,38,'akar','The resort restaurant overlooks the forest.'],

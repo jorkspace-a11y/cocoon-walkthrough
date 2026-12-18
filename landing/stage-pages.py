@@ -33,7 +33,7 @@ for name in set(files) | bundles:
     if not name or name.startswith('landing/') or name.startswith('opening/') and name not in bundles:
         continue
     src = (home if name == 'index.html' or name in bundles else root) / name
-    if '/' not in name and src.suffix not in {'.html', '.css', '.js', '.svg', '.webp'}:
+    if '/' not in name and (src.suffix not in {'.html', '.css', '.js', '.svg', '.webp', '.txt', '.xml'} or name == 'preview.html'):
         continue
     if '/' in name and name.split('/')[0] not in {'aerial','assets','films','model','opening','photos','views'}:
         continue

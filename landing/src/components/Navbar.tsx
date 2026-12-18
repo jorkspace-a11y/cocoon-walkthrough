@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { property } from '../property'
-import { groupId } from '../useScrollRect'
 
 // The film's own timeline at the foot of the screen moves between rooms, so the top bar stays this small.
 // Sale pages get menus instead of plain links: one dark panel that changes shape between them.
@@ -50,7 +49,7 @@ function StackMenu() {
       {groups.map((g) => {
         const shot = stack!.shots.find((s) => s.group === g)!
         return (
-          <a key={g} href={g === 'The estate' ? '#plot-map' : g === 'Gray Wellness' ? '#wellness' : `#${groupId(g)}`} className="group block">
+          <a key={g} href={g === 'The estate' ? '#plot-map' : '#wellness'} className="group block">
             <img src={shot.photo} alt="" className="w-full aspect-[16/10] object-cover rounded-md opacity-90 group-hover:opacity-100 transition-opacity duration-200" />
             <span className="mt-2 block text-[14px] text-white/80 group-hover:text-white transition-colors duration-200">{g}</span>
           </a>

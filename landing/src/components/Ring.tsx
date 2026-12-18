@@ -73,13 +73,13 @@ export default function Ring() {
 
   return (
     <section id="inside" ref={section} className="relative z-20 pt-28 pb-16 bg-[#0a0a0a] overflow-hidden">
-      <Focus line={ring.heading} italic={ring.italic} className="px-6 md:px-10 text-[clamp(2.75rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-white" />
+      <Focus line={ring.heading} italic={ring.italic} className="px-6 md:px-10" />
       <div
         ref={stage}
         role="group"
         aria-roledescription="carousel"
         aria-label={`${ring.heading} ${ring.italic}`}
-        className="relative mt-6 h-[clamp(340px,62vh,640px)] [perspective:1000px] cursor-grab active:cursor-grabbing touch-pan-y select-none"
+        data-cursor="Drag" className="relative mt-6 h-[clamp(340px,62vh,640px)] [perspective:1000px] cursor-grab active:cursor-grabbing touch-pan-y select-none"
         onPointerDown={(e) => {
           if(!e.isPrimary||e.button!==0)return
           const hit=cards.current.findIndex(card=>{

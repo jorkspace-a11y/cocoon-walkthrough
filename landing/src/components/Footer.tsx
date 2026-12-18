@@ -28,7 +28,7 @@ export default function Footer() {
           <p className={HEAD}>K-Club Ubud</p>
           <a href="#story">Our story</a>
           <a href="#plot-map">Resort master plan</a>
-          <a href="#wellness">Biohacking club</a>
+          <a href="#wellness">The wellness</a>
           <a href="#units">Villas</a>
           <a href="#prices">Future prices</a>
           <a href="#ownership">Ownership</a>
