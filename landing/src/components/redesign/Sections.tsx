@@ -4,7 +4,7 @@ import { estimate, example, pricePoints, projection, type Basis } from '../../in
 import { property } from '../../property'
 import { groupId } from '../../useScrollRect'
 import { eur, type usePrices } from '../Prices'
-import { AnimateDigits, HoverExpand, RowExpandList, ScrollRevealImage } from './ui'
+import { AnimateDigits, HoverExpand, ScrollRevealImage } from './ui'
 import './redesign.css'
 
 const scenes = [
@@ -17,23 +17,24 @@ const scenes = [
 export function StoryRedesign() {
   const [active, select] = useState(0)
   const [name, image, alt] = scenes[active]
-  return <section id="story" className="rd rd-paper">
-    <div className="rd-wrap rd-story-head">
-      <h2 className="rd-h">The K-Club story</h2>
-      <div className="rd-story-text">
-        <p>The founders of K-Club Ubud wanted guests to walk barefoot through the resort.</p>
-        <p>They built the villas among the trees. Footpaths lead to Akar Restaurant and Mekar Jungle Spa.</p>
+  return <section id="story" className="rd rd-mag">
+    <ScrollRevealImage src={'./assets/project/' + image + '.webp'} alt={alt} height="100svh" fromWidth="88%" fromScale={1.12}>
+      <div className="mag-over">
+        <div role="group" aria-label="Places at K-Club" className="mag-places">
+          {scenes.map(([label], i) =>
+            <button key={label} type="button" aria-pressed={i === active} onClick={() => select(i)}>{label}</button>)}
+        </div>
+        <div className="mag-bottom">
+          <h2 className="mag-h">The K-Club<br />story</h2>
+          <div className="mag-text">
+            <p>The founders of K-Club Ubud wanted guests to walk barefoot through the resort.</p>
+            <p>They built the villas among the trees. Footpaths lead to Akar Restaurant and Mekar Jungle Spa.</p>
+            <a className="mag-link" href="#plot-map">Walk the grounds</a>
+          </div>
+        </div>
+        <p className="mag-credit" aria-live="polite">{name}. Photograph</p>
       </div>
-    </div>
-    <ScrollRevealImage src={'./assets/project/' + image + '.webp'} alt={alt} />
-    <div className="rd-wrap rd-story-foot">
-      <div role="group" aria-label="Places at K-Club" className="rd-places">
-        {scenes.map(([label], i) =>
-          <button key={label} type="button" aria-pressed={i === active} onClick={() => select(i)}>{label}</button>)}
-      </div>
-      <p className="rd-caption" aria-live="polite">{name}, photograph</p>
-      <a className="rd-link" href="#plot-map">Walk the grounds</a>
-    </div>
+    </ScrollRevealImage>
   </section>
 }
 
@@ -63,21 +64,19 @@ export function WellnessRedesign() {
     const src = './photos/wellness-' + image + '.webp'
     return { id: image, title: 'Level ' + (i + 1), image: src, alt: property.stack?.shots.find(shot => shot.photo === src)?.alt ?? label }
   })
-  return <section id="wellness" className="rd rd-paper2">
-    <div className="rd-wrap rd-wellness-head">
-      <h2 className="rd-h">The wellness</h2>
-      <p>K-Club plans four floors of pools, dining, recovery and treatment rooms beside the Cocoon villas.</p>
+  return <section id="wellness" className="rd rd-mag">
+    <div className="mag-head">
+      <h2 className="mag-h">The wellness</h2>
+      <p>Four floors of pools, dining, recovery and treatment rooms, planned beside the Cocoon villas.</p>
     </div>
-    <div className="rd-wrap">
+    <div className="mag-stage">
       <HoverExpand items={items} active={active} select={select} vertical={narrow} />
-      <div className="rd-wellness-caption" aria-live="polite">
-        <span className="rd-caption">Level {active + 1} of 4, render</span>
-        <div key={active}>
-          <h3>{title}</h3>
-          <p>{copy}</p>
-        </div>
-        <a className="rd-link" href={'#' + groupId('Level ' + (active + 1))}>More pictures of level {active + 1}</a>
+      <div className="mag-floor" aria-live="polite" key={active}>
+        <h3>{title}</h3>
+        <p>{copy}</p>
+        <a className="mag-link" href={'#' + groupId('Level ' + (active + 1))}>More of level {active + 1}</a>
       </div>
+      <p className="mag-credit">Level {active + 1} of 4. Render</p>
     </div>
   </section>
 }
@@ -98,23 +97,27 @@ const terms = [
 ]
 
 export function OwnershipRedesign() {
-  return <section id="ownership" className="rd rd-dark">
-    <div className="rd-wrap rd-own">
-      <div className="rd-own-text">
-        <h2 className="rd-h">Villa ownership</h2>
-        <p className="rd-lede">How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club.</p>
-        <RowExpandList items={terms} initial="stays" />
-        <div className="rd-actions">
-          <a className="rd-button" href="#reserve">Request the ownership documents</a>
-          <a className="rd-link" href="#investment-schema">See the investment scheme</a>
+  return <section id="ownership" className="rd rd-mag">
+    <div className="mag-banner">
+      <img src="./photos/full/inside-elegant-exterior.webp" loading="lazy" alt="Elegant Cocoon among the palms" />
+      <div className="mag-over">
+        <div className="mag-bottom">
+          <h2 className="mag-h">Villa<br />ownership</h2>
+          <p className="mag-text">How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club.</p>
         </div>
+        <p className="mag-credit">Elegant Cocoon. Render</p>
       </div>
-      <figure className="rd-own-photo">
-        <img src="./photos/inside-elegant-exterior.webp"
-          srcSet="./photos/inside-elegant-exterior.webp 1440w, ./photos/full/inside-elegant-exterior.webp 3840w"
-          sizes="(max-width: 820px) 100vw, 44vw" loading="lazy" alt="Elegant Cocoon among the palms" />
-        <figcaption className="rd-caption">Elegant Cocoon, render</figcaption>
-      </figure>
+    </div>
+    <div className="mag-terms">
+      {terms.map(term => <div key={term.id}>
+        <h3>{term.label}</h3>
+        <p className="mag-lead">{term.summary}</p>
+        <p>{term.detail}</p>
+      </div>)}
+    </div>
+    <div className="mag-actions">
+      <a className="mag-button" href="#reserve">Request the ownership documents</a>
+      <a className="mag-link" href="#investment-schema">See the investment scheme</a>
     </div>
   </section>
 }
@@ -161,10 +164,10 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
     ? Math.min(1, Math.max(0, (amounts.price - launch) / (delivery - launch))) : 0.5
   const result = price !== null ? estimate(price, deposit ? Number(deposit) : NaN, resale ? Number(resale) : NaN) : null
 
-  return <section id="investment-schema" className="rd rd-paper" aria-labelledby="rd-scheme">
+  return <section id="investment-schema" className="rd rd-mag" aria-labelledby="rd-scheme">
     <div className="rd-wrap">
       <header className="rd-inv-head">
-        <h2 id="rd-scheme" className="rd-h">Investment scheme</h2>
+        <h2 id="rd-scheme" className="mag-h">Investment scheme</h2>
         <div role="radiogroup" aria-label="Villa" className="rd-switch">
           {units.map((villa, i) => <button key={villa.name} type="button" role="radio" aria-checked={i === index}
             onClick={() => select(i)}>{villa.name}</button>)}

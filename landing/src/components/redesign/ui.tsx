@@ -1,7 +1,6 @@
 // Components adapted from 21st.dev, restyled with the site's own fonts and colours:
 // - ScrollRevealImage: https://21st.dev/@unlumen/components/scroll-reveal-image
 // - HoverExpand: https://21st.dev/@educalvolpz/components/hover-expand
-// - RowExpandList: https://21st.dev/@f0rextasy/components/row-expand
 // - AnimateDigits: https://21st.dev/@unlumen/components/animate-digits
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
@@ -9,8 +8,8 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
 // The picture widens to the full page as it scrolls into view, and the photo inside settles from a slight zoom.
-export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%', toWidth = '100%', fromScale = 1.22, className }: {
-  src: string; alt: string; height?: string; fromWidth?: string; toWidth?: string; fromScale?: number; className?: string
+export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%', toWidth = '100%', fromScale = 1.22, className, children }: {
+  src: string; alt: string; height?: string; fromWidth?: string; toWidth?: string; fromScale?: number; className?: string; children?: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const calm = useReducedMotion()
@@ -30,6 +29,7 @@ export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%'
       {/* Preload the next photo so the crossfade never shows a blank frame */}
       {src !== shown && <img src={src} alt="" hidden onLoad={() => setShown(src)} />}
     </motion.div>
+    {children}
   </motion.div>
 }
 
@@ -72,26 +72,6 @@ export function HoverExpand({ items, active, select, vertical = false }: {
         <img src={item.image} alt={item.alt} draggable={false} loading="lazy" />
         <span className="rd-expand-label">{item.title}</span>
       </motion.button>
-    })}
-  </div>
-}
-
-export type Row = { id: string; label: string; summary: string; detail: ReactNode }
-
-// A list of terms. Each row opens in place to show the detail.
-export function RowExpandList({ items, initial }: { items: Row[]; initial?: string }) {
-  const [openId, setOpenId] = useState<string | null>(initial ?? null)
-  return <div className="rd-rows">
-    {items.map(item => {
-      const open = openId === item.id
-      return <div key={item.id} className="rd-row" data-open={open}>
-        <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
-          <span className="rd-row-label">{item.label}</span>
-          <span className="rd-row-summary">{item.summary}</span>
-          <span className="rd-row-sign" aria-hidden="true" />
-        </button>
-        <div className="rd-row-body"><div><div className="rd-row-detail">{item.detail}</div></div></div>
-      </div>
     })}
   </div>
 }
