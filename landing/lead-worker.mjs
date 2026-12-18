@@ -26,13 +26,14 @@ function valid(data) {
 }
 
 // Enforce the byte limit even when a streamed body has no Content-Length.
-async function readJson(message, limit) {
+async function readBody(message, limit) {
+  if (!message.body) return ''
   const reader = message.body.getReader()
   const decoder = new TextDecoder('utf-8', { fatal: true })
   let raw = ''
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) return JSON.parse(raw + decoder.decode())
+    if (done) return (raw + decoder.decode()).trim()
     limit -= value.byteLength
     if (limit < 0) {
       await reader.cancel()
@@ -42,7 +43,18 @@ async function readJson(message, limit) {
   }
 }
 
-function accepted(result) {
+// K-Club's own form relies on HTTP success. Also handle an empty 2xx
+// or an explicit acknowledgement without prompting a duplicate enquiry.
+async function accepted(response) {
+  const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  if (type === 'text/html') return false
+  const raw = await readBody(response, 32768)
+  if (!raw) return true
+  const positive = /^(ok|success|accepted|true)$/i
+  if (!type || type === 'text/plain') return positive.test(raw)
+  if (type !== 'application/json' && !type.endsWith('+json')) return false
+  const result = JSON.parse(raw)
+  if (result === true || (typeof result === 'string' && positive.test(result))) return true
   return record(result) && !result.error &&
     !(result.errors && (!Array.isArray(result.errors) || result.errors.length)) &&
     (result.ok === undefined || result.ok === true) &&
@@ -75,7 +87,7 @@ export default {
     if (Number(request.headers.get('Content-Length')) > 4096) return reply(413)
     let data
     try {
-      data = await readJson(request, 4096)
+      data = JSON.parse(await readBody(request, 4096))
     } catch (error) {
       return reply(error instanceof RangeError ? 413 : 400)
     }
@@ -98,11 +110,8 @@ export default {
         redirect: 'error',
         signal: controller.signal,
       })
-      if (response.status === 204) return reply(200)
-      if (!response.ok || !/^application\/(?:[\w.-]+\+)?json(?:\s*;|$)/i.test(response.headers.get('Content-Type'))) {
-        return reply(response.status === 429 ? 429 : 502)
-      }
-      return reply(accepted(await readJson(response, 32768)) ? 200 : 502)
+      if (!response.ok) return reply(response.status === 429 ? 429 : 502)
+      return reply(await accepted(response) ? 200 : 502)
     } catch {
       return reply(controller.signal.aborted ? 504 : 502)
     } finally {

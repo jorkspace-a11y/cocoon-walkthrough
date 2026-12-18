@@ -84,11 +84,16 @@ assert.deepEqual(options.headers, { 'Content-Type': 'application/json', Accept: 
 assert.equal(accepted.headers.get('Access-Control-Allow-Origin'), gh)
 await check(accepted, 200, 1)
 
+for (const result of [new Response(null), new Response('OK'), Response.json(true), Response.json('success')]) {
+  upstream = () => result
+  await check(send(), 200, 1)
+}
 upstream = () => new Response(null, { status: 204 })
 await check(send({ ...payload, kokoonPrice: '', elegantPrice: '', type: 'Kokoon', timeline: '3-6 Months', documentCurrency: 'IDR' }), 200, 1)
 upstream = () => Response.json({ id: 1 }, { status: 201 })
 await check(send({ ...payload, type: 'Elegant Cocoon', timeline: '6-12 Months', documentCurrency: 'AED' }), 200, 1)
 for (const result of [
+  Response.json(false), new Response('failed'), new Response('OK', { headers: { 'Content-Type': 'text/html' } }),
   Response.json({ success: false }), Response.json({ ok: false }), Response.json({ error: 'Rejected' }),
   Response.json({ errors: ['Rejected'] }), Response.json({ status: 'failed' }), Response.json({ statusCode: 400 }),
   Response.json(null), Response.json({ ok: true }, { status: 500 }), new Response('<html>OK</html>'),
