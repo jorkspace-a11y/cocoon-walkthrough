@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { property } from '../property'
 import { groupId } from '../useScrollRect'
-import GridWarp from './GridWarp'
+import GridWarp, { SectionType } from './GridWarp'
 import './Story.css'
 
 const places = [
@@ -143,7 +143,7 @@ function MasterPlan() {
         </div>
         <div aria-live="polite" className="landmark-copy">
           <div key={name}>
-            <h3>{name}{active < 2 && <em> (planned)</em>}</h3>
+            <h3><SectionType>{name}{active < 2 && <em> (planned)</em>}</SectionType></h3>
             <p>{description}</p>
           </div>
         </div>
@@ -212,7 +212,7 @@ export function Ownership() {
       </div>
       <div className="ownership-links">
         <a className="estate-link" href="#reserve">Request ownership documents ↓</a>
-        <a className="estate-link" href="https://cocoon.kclububud.com/#investment-schema" target="_blank" rel="noopener noreferrer">K-Club’s investment information ↗</a>
+        <a className="estate-link" href="#investment-schema">Investment scheme ↓</a>
       </div>
     </div>
   </section>

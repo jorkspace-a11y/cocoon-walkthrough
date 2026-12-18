@@ -43,6 +43,14 @@
   .title-warp:not([data-moving]) > [data-cell] { display: none; }
 }
 
+/* Padding inside the slices leaves room for descenders and italic overhang.
+   The surrounding flow root keeps that padding out of the film geometry. */
+.warp-fit { display: flow-root; width: fit-content; max-width: 100%; }
+.warp-fit .title-warp { margin: -.1em -.13em -.22em -.06em; cursor: grab; }
+.warp-fit .title-warp > span { padding: .1em .13em .22em .06em; }
+.warp-fit .title-warp:active { cursor: grabbing; }
+:is([data-part="door"], [data-part="stop"]) .title-warp { pointer-events: auto; }
+
 /* Anchor links glide */
 html:not([data-reduced-motion]), html:not([data-reduced-motion]) #rooms ul { scroll-behavior: smooth; }
 

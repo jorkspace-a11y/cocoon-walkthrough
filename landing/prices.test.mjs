@@ -1,6 +1,7 @@
 // Run with node prices.test.mjs
 import assert from 'node:assert/strict'
 import { readListing } from './src/quote.ts'
+import { estimate, example, pricePoints } from './src/investment.ts'
 
 // K-Club's static HTML on 17 December 2026 still contained prices from November.
 const text = `
@@ -24,3 +25,17 @@ assert.equal(readListing(text, Date.parse('2026-12-18') - 1).Kokoon.price, kokoo
 assert.equal(readListing(text, Date.parse('2026-12-18')).Kokoon.price, kokoon.future[0])
 assert.equal(readListing(text, Date.parse('2027-08-02')).Kokoon.price, 389000)
 console.log('K-Club pricing and availability ok')
+
+const launch = estimate(kokoon.launch, example.deposit, example.resale)
+assert.deepEqual(launch, { balance: 199000, annual: [52350, 55840], difference: 150000 })
+assert.equal(estimate(elegant.delivery, 419000, 390000).difference, -29000)
+assert.equal(estimate(elegant.delivery, 419000, 390000).balance, 0)
+assert.equal(estimate(kokoon.price, 0, 0).balance, kokoon.price)
+assert.equal(estimate(kokoon.price, kokoon.price + 1, 499000).balance, null)
+assert.equal(estimate(kokoon.price, NaN, 499000).balance, null)
+assert.equal(estimate(kokoon.price, 0, NaN).difference, null)
+assert.throws(() => estimate(0, 150000, 499000))
+assert.deepEqual(pricePoints(undefined, { launch: '€369,000', delivery: '€419,000' }),
+  { launch: 369000, price: null, delivery: 419000 })
+assert.equal(pricePoints(elegant, {}).price, elegant.price)
+console.log('investment estimates ok')

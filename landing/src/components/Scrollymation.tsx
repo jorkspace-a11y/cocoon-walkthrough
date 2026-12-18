@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { calm } from '../useScrollRect'
 import Navbar from './Navbar'
 import Hero from './Hero'
+import { SectionType } from './GridWarp'
 import type { StayProps } from '../booking'
 import { OPENING, frameAt, panAt, panTrack, positionOf, roomId, timeline } from '../film'
 import { property } from '../property'
@@ -298,8 +299,8 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
               className="flex gap-[0.22em] whitespace-nowrap text-white text-[clamp(4.4rem,17vw,17rem)] leading-[0.8] [scale:calc(1+var(--open,0)*0.5)]"
               style={{ fontFamily: 'var(--font-condensed)' }}
             >
-              <span className="translate-x-[calc(var(--open,0)*-34vw)]">{doorLeft}</span>{' '}
-              <span className="translate-x-[calc(var(--open,0)*34vw)]">{doorRight.join(' ')}</span>
+              <span className="translate-x-[calc(var(--open,0)*-34vw)]"><SectionType>{doorLeft}</SectionType></span>{' '}
+              <span className="translate-x-[calc(var(--open,0)*34vw)]"><SectionType>{doorRight.join(' ')}</SectionType></span>
             </h2>
           </div>
         )}
@@ -313,7 +314,7 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
             style={{ fontFamily: 'var(--font-display)' }}
           >
             <h2 className="overflow-clip -mb-[0.16em] pb-[0.16em] whitespace-nowrap text-white leading-[0.92] tracking-[-0.02em] text-[clamp(4rem,14vw,15rem)]">
-              <span className="block translate-y-(--rise)">{stop.name}</span>
+              <span className="block translate-y-(--rise)"><SectionType>{stop.name}</SectionType></span>
             </h2>
             {stop.fact && (
               <p className="mt-3 md:mt-5 overflow-clip text-white italic leading-[1.15] text-[clamp(1.5rem,2.6vw,2.75rem)]">

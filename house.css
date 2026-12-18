@@ -74,3 +74,21 @@
 @media(max-width:600px){#room-reveal{font-size:14vw;bottom:calc(var(--pad-bottom) + 86px)}}
 @media(max-height:480px){#room-reveal{bottom:calc(var(--pad-bottom) + 54px)}}
 [data-reduced-motion] :is(#threshold,#room-reveal){display:none}
+
+/* Wrap the words without changing their line boxes or the tour's transforms. */
+.tour-type {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: grab;
+}
+#arrival .tour-type { margin-inline: auto; }
+.tour-type > i { display: block; font: inherit; letter-spacing: inherit; }
+.tour-type[data-moving] > i:first-child { opacity: 0; }
+.tour-type [data-cell] { pointer-events: none; position: absolute; inset: 0; will-change: transform; }

@@ -1,16 +1,16 @@
-import {usePrices,Prices,eur,terms} from './Prices'
+import {type usePrices,Prices,eur,terms} from './Prices'
 import { useEffect, useRef, useState } from 'react'
 import type { StayProps } from '../booking'
 import { property, type Unit } from '../property'
 import Focus from './Focus'
+import { SectionType } from './GridWarp'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 const MORE = 'min-h-11 text-[14px] text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors duration-200'
 type Open = { unit: Unit; kind: 'plan' | 'film' } | null
 
 // Sale pages only: each villa type with its size, what is left and its prices. Picking one fills the enquiry form.
-export default function Units({ stay, setStay }: StayProps) {
-  const prices=usePrices()
+export default function Units({ stay, setStay, prices }: StayProps & { prices: ReturnType<typeof usePrices> }) {
   const [term,choose]=useState(0)
   const { sale } = property
   const [open, setOpen] = useState<Open>(null)
@@ -30,7 +30,7 @@ export default function Units({ stay, setStay }: StayProps) {
           return (
             <article key={u.name} className="border-t border-white/25 pt-6">
               {u.photo && <div className="mb-6"><img src={u.photo} alt={u.alt ?? u.name} loading="lazy" className="w-full aspect-[16/10] object-cover" /></div>}
-              <h3 className="text-[clamp(2.25rem,4vw,3.5rem)] leading-none text-white" style={SERIF}>{u.name}</h3>
+              <h3 className="text-[clamp(2.25rem,4vw,3.5rem)] leading-none text-white" style={SERIF}><SectionType>{u.name}</SectionType></h3>
               {q&&<div className="villa-price" aria-live="polite">
                 <strong>{eur(term?q.future[term-1]:q.price)}</strong>
                 <span>{term?terms[term-1]:prices.state==='ok'?'Today':'Last verified'}</span>
