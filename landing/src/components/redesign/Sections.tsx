@@ -24,7 +24,7 @@ const scenes = [
 export function StoryRedesign() {
   const [active, select] = useState(0)
   const glide = useGlide<HTMLDivElement>()
-  const [name, image, alt] = scenes[active]
+  const [, image, alt] = scenes[active]
   return <section id="story" className="rd rd-mag">
     <ScrollRevealImage src={'./assets/project/' + image + '.webp'} alt={alt} height="100svh" fromWidth="88%" fromScale={1.12}>
       <div className="mag-over">
@@ -41,7 +41,6 @@ export function StoryRedesign() {
             <a className="mag-link" href="#plot-map">Walk the grounds</a>
           </div>
         </div>
-        <p className="mag-credit" aria-live="polite">{name}. Photograph</p>
       </div>
     </ScrollRevealImage>
     <MasterPlan />
@@ -66,7 +65,7 @@ function MasterPlan() {
   const [open, setOpen] = useState(false)
   const fine = useFinePointer()
   const calm = useReducedMotion()
-  const [name, x, y, photo, description, planned] = places[active]
+  const [name, x, y, photo, description] = places[active]
   const step = (by: number) => select((active + by + places.length) % places.length)
   // The card sits beside the pin, on whichever side has more room, and never leaves the map.
   const side = x < 56 ? 'right' : 'left'
@@ -78,7 +77,6 @@ function MasterPlan() {
         transition={{ duration: calm ? 0 : 0.45, ease: [0.2, 0.75, 0.22, 1] }} />
     </AnimatePresence>
     <div className="mp-card-text">
-      <span className="mag-credit">{active + 1} of {places.length}{planned ? '. Planned, render' : '. Photograph'}</span>
       <h4>{name}</h4>
       <p>{description}</p>
     </div>
@@ -181,7 +179,6 @@ export function WellnessBrief() {
             </AnimatePresence>} />
         </figure>
         <p className="wb-floor" aria-live="polite"><b>{title}.</b> {copy}</p>
-        <p className="mag-credit">Level {active + 1}, {front.room}. Render</p>
       </div>
     </div>
   </div>
@@ -222,7 +219,6 @@ export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof
       </div>
       <figure className="own-photo">
         <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={18} />
-        <figcaption className="mag-credit">Elegant Cocoon balcony. Render</figcaption>
       </figure>
     </div>
     <InvestmentRedesign {...props} />
@@ -344,7 +340,6 @@ function ModelTour() {
       <Tilt className="mt-card" strength={8}>
         <img src="./assets/stills/elegant-sunset-1400.webp" srcSet="./assets/stills/elegant-sunset-1400.webp 1400w, ./assets/stills/elegant-sunset-2400.webp 2400w"
           sizes="(max-width: 820px) 100vw, 55vw" alt="Elegant Cocoon at sunset in a clearing, lit paths through the garden" loading="lazy" draggable={false} />
-        <span className="mag-credit">Elegant Cocoon at sunset. Concept render</span>
       </Tilt>
     </a>
   </div>

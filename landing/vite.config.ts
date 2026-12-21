@@ -77,7 +77,11 @@ const slots: Record<string, string> = {
 }
 const propertyHead: Plugin = {
   name: 'property-head',
-  transformIndexHtml: (html) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key]),
+  transformIndexHtml: (html) => {
+    const filled = html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key])
+    // The preview opens the next version of the 3D viewer, so the live one stays as it is until it ships.
+    return preview ? filled.replaceAll('./model-view.js', './model-view-v12.js').replaceAll('./model-view.css', './model-view-v12.css') : filled
+  },
 }
 
 export default defineConfig({

@@ -53,7 +53,10 @@ export default function Footer() {
         <a href="#villa" className="inline-flex items-center min-h-11 text-white text-[21px] leading-none" style={{ fontFamily: 'var(--font-display)' }}>
           <img src="./assets/project/logo-128.webp" alt={brand} width="97" height="128" className="h-16 w-auto" />
         </a>
-        <p className="text-[13px] text-white/60">&copy; {new Date().getFullYear()} {brand}</p>
+        <p className="text-[13px] text-white/60 text-right">
+          {property.sale && <>Villa and wellness images are concept renders.<br /></>}
+          &copy; {new Date().getFullYear()} {brand}
+        </p>
       </div>
     </footer>
   )

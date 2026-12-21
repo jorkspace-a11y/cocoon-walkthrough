@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0a">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="../motion.js"></script>
+  <title>Elegant Cocoon in 3D | K-Club Ubud</title>
+  <meta name="description" content="Turn the Elegant Cocoon villa in 3D, switch between its two floors and zoom into each room. A concept model of a villa at K-Club Ubud, Bali.">
+    <link rel="icon" href="../assets/project/logo.png">
+  <link rel="stylesheet" href="../aerial/fonts/type.css">
+  <link rel="stylesheet" href="../model-view-v12.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box }
+    body { margin: 0; background: #0b0b0a; font: 14px Geist, sans-serif; color: #f4f1e8 }
+    a { display: inline-block; padding: 24px; color: inherit }
+    .model-dialog::backdrop { background: #0b0b0a }
+  </style>
+</head>
+<body>
+  <a href="../">Back to Cocoon</a>
+  <script src="../model-view-v12.js"></script>
+  <script>
+    const home = new URL('../', location.href)
+    const from = document.referrer && new URL(document.referrer)
+    const fromSite = from && from.origin === home.origin &&
+      [home.pathname, home.pathname + 'index.html'].includes(from.pathname)
+
+    CocoonModel.open()
+    const model = document.querySelector('.model-dialog')
+    model.addEventListener('close', () => {
+      if ((fromSite || history.state?.cocoonModel) && history.length > 1) history.back()
+      else location.replace(home)
+    })
+    // Forward navigation can revive the closed dialog from the back/forward cache.
+    window.addEventListener('pageshow', e => {
+      if (e.persisted && !model.open) CocoonModel.open()
+    })
+  </script>
+</body>
+</html>
