@@ -8,7 +8,6 @@ const SERIF = { fontFamily: 'var(--font-display)' }
 // Inside the tour chapter the villa names use the page's condensed capitals.
 const CONDENSED = { fontFamily: 'var(--font-condensed)', textTransform: 'uppercase' as const, fontSize: 'clamp(2rem, 3.4vw, 3.25rem)' }
 const views = property.views ?? []
-const shots = property.ring?.shots ?? []
 const tours = property.tours ?? []
 
 // A tour made on viewin360 (Kuula). It loads when the section comes close. A cover over it has to be clicked
@@ -45,8 +44,7 @@ function Tour360({ villa, src }: { villa: string; src: string }) {
 const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors duration-200'
 
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
-// Embedded in the tour chapter it drops its own title and adds the villa's renders below the viewer:
-// a render of a room that also has a 360 photo opens that room in the viewer.
+// Embedded in the tour chapter it drops its own title and shows the team's tour of each villa.
 export default function Views({ embedded = false }: { embedded?: boolean }) {
   const [villa, setVilla] = useState(0)
   const glide = useGlide<HTMLDivElement>()
@@ -93,14 +91,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
     setMoved(true)
   }
   const rooms = views[villa].rooms
-  const renders = shots.filter((s) => s.name.startsWith(views[villa].villa + ','))
   const kuula = embedded ? tours.find((t) => t.villa === views[villa].villa) : undefined
-  const open = (i: number) => {
-    setRoom(i)
-    const top = canvas.current?.getBoundingClientRect().top ?? 0
-    if (top < 0 || top > innerHeight * 0.5) canvas.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'reduce' ? 'instant' : 'smooth' })
-    canvas.current?.focus({ preventScroll: true })
-  }
   const Tag = embedded ? 'div' : 'section'
 
   return (
@@ -194,34 +185,6 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
       </div>
       </>)}
 
-      {embedded && renders.length > 0 && (
-        <div className="tour-renders" role="list" aria-label={`${views[villa].villa} renders`}>
-          {renders.map((s) => {
-            const label = s.name.split(', ')[1]
-            const match = kuula ? -1 : rooms.findIndex((r) => r.name.toLowerCase() === label)
-            const body = (
-              <>
-                <img src={s.photo} alt={s.alt} loading="lazy" decoding="async" />
-                <span className="tour-render-cap">
-                  {label}. Render
-                  {match >= 0 && <em>360°</em>}
-                </span>
-              </>
-            )
-            return (
-              <div role="listitem" key={s.name} className="tour-render">
-                {match >= 0 ? (
-                  <button type="button" data-cursor="Open 360°" aria-label={`Open the ${label} in 360°`} aria-pressed={match === room} onClick={() => open(match)}>
-                    {body}
-                  </button>
-                ) : (
-                  <figure>{body}</figure>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      )}
     </Tag>
   )
 }

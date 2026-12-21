@@ -16,11 +16,29 @@ const start = Date.UTC(2026, 5, 1)
 const duration = (Date.UTC(2027, 7, 1) - start) / day
 const offsets = [1, 7, 30, 180, 365]
 
-// The asking price on K-Club's schedule, a number of days after the listing was read.
-export function priceOn({launch, delivery}: Pick<Quote, 'launch' | 'delivery'>, at: number, days: number) {
-  const elapsed = Math.floor((at - start) / day)
-  const fraction = Math.min(duration, Math.max(0, elapsed + days)) / duration
-  return Math.round(launch + (delivery - launch) * fraction)
+// Days on K-Club's schedule: 0 is launch, length is delivery.
+export const schedule = {length: duration, today: (at: number) => Math.min(duration, Math.max(0, Math.floor((at - start) / day)))}
+// The asking price on a day of the schedule.
+export function priceOnDay({launch, delivery}: Pick<Quote, 'launch' | 'delivery'>, d: number) {
+  return Math.round(launch + (delivery - launch) * Math.min(duration, Math.max(0, d)) / duration)
+}
+// The asking price on a day, with K-Club's own figure for today.
+export function priceAt(q: Pick<Quote, 'launch' | 'delivery' | 'price'>, d: number, today: number) {
+  return d === today ? q.price : priceOnDay(q, d)
+}
+// A day of the schedule in words, counted from today.
+export function dayWords(d: number, today: number | null, end: number) {
+  if (d === today) return 'Today'
+  if (d === 0) return 'Launch'
+  if (d === end) return 'Delivery'
+  if (today === null) return ''
+  const a = Math.abs(d - today)
+  const span = a < 14 ? `${a} day${a > 1 ? 's' : ''}` : a < 61 ? `${Math.round(a / 7)} weeks` : `${Math.round(a / 30.44)} months`
+  return d > today ? 'In ' + span : span + ' ago'
+}
+// The asking price a number of days after the listing was read.
+export function priceOn(q: Pick<Quote, 'launch' | 'delivery'>, at: number, days: number) {
+  return priceOnDay(q, Math.floor((at - start) / day) + days)
 }
 
 export function readListing(text: string, at: number): Record<string, Quote> {

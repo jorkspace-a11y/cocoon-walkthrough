@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useReducedMotion } from '../../useScrollRect'
 import type { StayProps } from '../../booking'
-import { estimate, example, pricePoints, projection, type Basis } from '../../investment'
+import { estimate, example, pricePoints, projection } from '../../investment'
+import { dayWords, priceAt, schedule } from '../../quote'
+import PricePath from './PricePath'
 import { property } from '../../property'
 import { faq } from '../../faq'
 import { eur, type usePrices } from '../Prices'
@@ -247,22 +249,24 @@ function Money({ label, value, change, invalid }: { label: string; value: string
 
 function InvestmentRedesign({ prices, stay, setStay }: StayProps & { prices: ReturnType<typeof usePrices> }) {
   const [index, select] = useState(0)
-  const [basis, setBasis] = useState<Basis>('price')
+  const [chosen, choose] = useState<number | null>(null)
   const [deposit, setDeposit] = useState(String(example.deposit))
   const [resale, setResale] = useState(String(example.resale))
-  const fine = useFinePointer()
   const glide = useGlide<HTMLDivElement>()
   const unit = units[index]
   if (!unit) return null
   const quote = prices.data?.units[unit.name]
-  const amounts = pricePoints(quote, unit)
-  const selected = amounts[basis] === null ? 'launch' : basis
-  const price = amounts[selected]
-  const today = prices.state === 'ok' ? 'Today' : quote ? 'Last verified' : 'Today'
-  const labels: Record<Basis, string> = { launch: 'Launch', price: today, delivery: 'Delivery' }
-  const { launch, delivery } = amounts
-  const along = launch !== null && delivery !== null && amounts.price !== null && delivery > launch
-    ? Math.min(1, Math.max(0, (amounts.price - launch) / (delivery - launch))) : 0.5
+  const { launch, delivery, price: now } = pricePoints(quote, unit)
+  const end = Math.round(schedule.length)
+  const today = quote && prices.data ? schedule.today(prices.data.at) : null
+  const ends = launch !== null && delivery !== null && delivery > launch ? { launch, delivery, price: now } : null
+  // Until someone picks a day the figures are today's, or launch's when there is no live price.
+  const day = chosen ?? today ?? 0
+  const price = !ends ? (day === 0 ? launch : null)
+    : today !== null && now !== null ? priceAt({ ...ends, price: now }, day, today)
+    : day === 0 ? launch : day === end ? delivery : null
+  const words = day === today ? (prices.state === 'ok' ? 'today' : 'last verified')
+    : day === 0 ? 'at launch' : day === end ? 'at delivery' : dayWords(day, today, end).toLowerCase()
   const result = price !== null ? estimate(price, deposit ? Number(deposit) : NaN, resale ? Number(resale) : NaN) : null
 
   return <div id="investment-schema" className="rd rd-mag">
@@ -276,31 +280,13 @@ function InvestmentRedesign({ prices, stay, setStay }: StayProps & { prices: Ret
       </header>
       <div className="rd-inv">
         <div className="rd-inv-left">
-          <div className="rd-path" role="group" aria-label="Purchase price" data-cursor={fine ? 'Hover' : undefined}>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="100" x2="100" y2="0" className="rd-path-ahead" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="100" x2={along * 100} y2={100 - along * 100} className="rd-path-done" vectorEffect="non-scaling-stroke" />
-            </svg>
-            {(['launch', 'price', 'delivery'] as Basis[]).map(point => {
-              const value = amounts[point]
-              const t = point === 'launch' ? 0 : point === 'delivery' ? 1 : along
-              return <button key={point} type="button" disabled={value === null} aria-pressed={selected === point}
-                data-point={point} style={{ left: t * 100 + '%', top: (1 - t) * 100 + '%' }}
-                onPointerEnter={event => event.pointerType === 'mouse' && value !== null && setBasis(point)}
-                onFocus={() => value !== null && setBasis(point)}
-                onClick={() => setBasis(point)}>
-                <i aria-hidden="true" />
-                <span className="rd-path-label"><span>{labels[point]}</span>
-                  <b>{value !== null ? eur(value) : prices.state === 'checking' ? 'Checking' : 'Unavailable'}</b></span>
-              </button>
-            })}
-          </div>
+          <PricePath prices={ends} today={today} day={day} pick={choose} status={prices.state === 'checking' ? 'Checking K-Club' : prices.state === 'ok' ? 'ok' : 'Prices unavailable'} />
           <p className="rd-small">Prices rise each day between launch and delivery. Source: cocoon.kclububud.com{prices.data ? ', checked ' + new Date(prices.data.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Makassar', dateStyle: 'medium' }) : ''}.</p>
         </div>
 
         {price === null || !result ? <p>Ask K-Club for an updated price.</p> : <div className="rd-ledger">
           <div className="rd-ledger-row rd-ledger-total">
-            <span>Purchase price, {labels[selected].toLowerCase()}</span>
+            <span>Purchase price, {words}</span>
             <AnimateDigits value={eur(price)} />
           </div>
           <div className="rd-ledger-row">

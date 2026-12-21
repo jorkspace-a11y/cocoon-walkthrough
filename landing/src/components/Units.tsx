@@ -1,35 +1,35 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
-import { motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { type usePrices, eur, terms } from './Prices'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
+import type { usePrices } from './Prices'
 import type { StayProps } from '../booking'
 import { property, type Unit } from '../property'
 import type { Quote } from '../quote'
 import { Compare } from './redesign/interactive'
-import { AnimateDigits } from './redesign/ui'
 import { Reveal } from './redesign/modules'
+import PriceChart from './PriceChart'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 type Open = { unit: Unit; kind: 'plan' | 'film' } | null
-// Short marks under the time line, like the ranges on a price chart. The full words show above it.
-const marks = ['Now', '1D', '7D', '1M', '6M', '1Y']
 
-// Sale pages only: the two villas in one photo, and beside it their prices on K-Club's schedule, what is left and their size.
-// Picking one fills the enquiry form.
+// Sale pages only: the two villas in one photo split by a handle, and beside it both villas' prices on K-Club's
+// schedule as a chart, what is left and their size. The villa the handle uncovers stays lit in the chart and the
+// columns, the other one fades. Picking one fills the enquiry form.
 export default function Units({ stay, setStay, prices }: StayProps & { prices: ReturnType<typeof usePrices> }) {
-  const [term, choose] = useState(0)
   const { sale } = property
   const [open, setOpen] = useState<Open>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
   // Kokoon is the left of the photo. Its column fades as the handle moves left, and Elegant Cocoon's as it moves right.
   const split = useMotionValue(50)
   const shade = [useTransform(split, [8, 50], [0.3, 1]), useTransform(split, [50, 92], [1, 0.3])]
+  const [side, setSide] = useState<0 | 1 | null>(null)
+  useMotionValueEvent(split, 'change', v => setSide(v > 58 ? 0 : v < 42 ? 1 : null))
+  const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (open) dialog.current?.showModal()
   }, [open])
   if (!sale?.units.length) return null
   const [a, b] = sale.units
   const { data, state } = prices
-  const stops = [state === 'ok' ? 'Today' : 'Last price', ...terms]
+  const lines = sale.units.flatMap(u => data?.units[u.name] ? [{ name: u.name, q: data.units[u.name] }] : [])
   return (
     <section id="units" className="rd rd-mag">
       <div className="mag-head">
@@ -42,19 +42,9 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
             left={{ src: a.photo, srcSet: a.srcSet, alt: a.alt ?? a.name, label: a.name }}
             right={{ src: b.photo, srcSet: b.srcSet, alt: b.alt ?? b.name, label: b.name }} />}
         <div className="vs-panel">
-          {data && <div className="vs-time">
-            <p className="vs-when" aria-hidden="true">{stops[term]}</p>
-            <input type="range" min={0} max={stops.length - 1} step={1} value={term}
-              aria-label="Asking price" aria-valuetext={stops[term]}
-              style={{ '--at': term / (stops.length - 1) } as CSSProperties}
-              onChange={event => choose(Number(event.target.value))} />
-            <div className="vs-marks">
-              {marks.map((mark, i) => <button key={mark} type="button" tabIndex={-1} aria-label={stops[i]} aria-pressed={i === term}
-                style={{ '--i': i } as CSSProperties} onClick={() => choose(i)}>{mark}</button>)}
-            </div>
-          </div>}
+          {data && lines.length === 2 && <PriceChart lines={lines} at={data.at} shown={side} />}
           {sale.units.map((u, i) =>
-            <Villa key={u.name} unit={u} quote={data?.units[u.name]} term={term} opacity={shade[i]}
+            <Villa key={u.name} unit={u} quote={data?.units[u.name]} opacity={shade[i]}
               ask={() => setStay({ ...stay, unit: u.name })} show={kind => setOpen({ unit: u, kind })} />)}
           <p role="status" className="vs-source">
             {state === 'checking' ? 'Checking K-Club… ' : state === 'offline' ? 'Live prices unavailable. ' : ''}
@@ -90,26 +80,16 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
   )
 }
 
-// One villa: its price on the chosen day, where that price sits between launch and delivery, the units left and its size.
-function Villa({ unit, quote, term, opacity, ask, show }: {
-  unit: Unit; quote?: Quote; term: number; opacity: MotionValue<number>
+// One villa: the units left, its size and the ways to ask about it.
+function Villa({ unit, quote, opacity, ask, show }: {
+  unit: Unit; quote?: Quote; opacity: MotionValue<number>
   ask: () => void; show: (kind: 'plan' | 'film') => void
 }) {
-  const price = quote && (term ? quote.future[term - 1] : quote.price)
-  const at = quote && price !== undefined ? Math.min(1, Math.max(0, (price - quote.launch) / Math.max(1, quote.delivery - quote.launch))) : 0
   const total = quote?.total ?? unit.total
   const sold = quote?.sold ?? unit.sold
   const left = total - sold
   return <motion.article className="vs-villa" style={{ opacity }}>
     <h3 className="vs-name">{unit.name}</h3>
-    {quote && price !== undefined && <>
-      <p className="vs-price"><AnimateDigits value={eur(price)} />{quote.step > 0 && <span className="vs-step">+{eur(quote.step)} a day</span>}</p>
-      <div className="vs-track" aria-hidden="true">
-        <span className="vs-line" style={{ '--at': at } as CSSProperties}><i /></span>
-        <span><small>Launch</small>{eur(quote.launch)}</span>
-        <span><small>Delivery</small>{eur(quote.delivery)}</span>
-      </div>
-    </>}
     <div className="vs-stock">
       <span className="vs-units" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} data-sold={i < sold || undefined} />)}</span>
       <span>{left ? `${left} of ${total} available` : 'Sold out'}</span>
