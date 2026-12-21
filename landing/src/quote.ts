@@ -16,6 +16,13 @@ const start = Date.UTC(2026, 5, 1)
 const duration = (Date.UTC(2027, 7, 1) - start) / day
 const offsets = [1, 7, 30, 180, 365]
 
+// The asking price on K-Club's schedule, a number of days after the listing was read.
+export function priceOn({launch, delivery}: Pick<Quote, 'launch' | 'delivery'>, at: number, days: number) {
+  const elapsed = Math.floor((at - start) / day)
+  const fraction = Math.min(duration, Math.max(0, elapsed + days)) / duration
+  return Math.round(launch + (delivery - launch) * fraction)
+}
+
 export function readListing(text: string, at: number): Record<string, Quote> {
   const elapsed = Math.floor((at - start) / day)
   const units: Record<string, Quote> = {}
@@ -33,10 +40,7 @@ export function readListing(text: string, at: number): Record<string, Quote> {
         total < 1 || sold + left !== total || launch <= 0 || delivery < launch) {
       throw Error('Inconsistent listing for ' + name)
     }
-    function priceIn(days: number) {
-      const fraction = Math.min(duration, Math.max(0, elapsed + days)) / duration
-      return Math.round(launch + (delivery - launch) * fraction)
-    }
+    const priceIn = (days: number) => priceOn({launch, delivery}, at, days)
     units[name] = {total, sold, left, launch, delivery, step, price: priceIn(0), future: offsets.map(priceIn)}
   }
   return units

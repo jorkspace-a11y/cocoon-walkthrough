@@ -6,7 +6,8 @@ import type { Stop } from './film'
 export type Fact = { label: string; value: string }
 export type Room = { name: string; photo: string; alt: string; portrait?: boolean }
 // One type of villa for sale. Counts and prices are copied from the seller, so check them before each release.
-export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; alt?: string; plan?: string; film?: string }
+// facts: big figure and its word, shown under the price. srcSet: sharper copies of photo for large screens.
+export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][] }
 // A 360 degree photo: one equirectangular image, twice as wide as it is tall.
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
@@ -82,8 +83,8 @@ export const property: Property = {
     italic: 'the villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
-      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/kokoon.jpg', alt: 'Two Kokoon villas with plunge pools in the jungle', plan: './photos/kokoon-plan.webp' },
-      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/elegant-cocoon.jpg', alt: 'An Elegant Cocoon among the palms at dusk', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4' },
+      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158', 'm²'], ['1', 'level'], ['1', 'bedroom']] },
+      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['165', 'm²'], ['2', 'levels'], ['1', 'bedroom']] },
     ],
   },
 

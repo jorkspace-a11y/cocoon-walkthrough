@@ -4,7 +4,7 @@
 // - Tilt: https://21st.dev/@ibelick/components/tilt
 // - Lens: https://21st.dev/@jatin-yadav05/components/image-reveal
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { animate, motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { animate, motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { useGlide } from './modules'
 // The site's own motion switch (Reduce motion button), not the system setting alone: the button shows when the system asks for less motion.
 import { useReducedMotion } from '../../useScrollRect'
@@ -75,18 +75,24 @@ export function CursorLabel() {
 // Adapted from https://21st.dev/@diceui/components/compare-slider (drag handle, arrow keys, Home and End)
 // and the three-way switch of https://21st.dev/@ibrandify/components/before-after-comparison.
 // The split never follows the mouse on its own: it moves only when dragged, tapped, or set by the switch or the keys.
-export function Compare({ left, right, className, children, note, cursor = 'Drag' }: {
-  left: { src: string; alt: string; label: string }
-  right: { src: string; alt: string; label: string }
+// With tilt, the frame leans towards the mouse like the 3D model card, and lies flat while the handle is dragged.
+type Side = { src: string; srcSet?: string; alt: string; label: string }
+export function Compare({ left, right, className, children, note, cursor = 'Drag', sizes, tilt, split: shared }: {
+  left: Side
+  right: Side
   className?: string
   children?: ReactNode
   note?: ReactNode
   cursor?: string
+  sizes?: string
+  tilt?: number
+  split?: MotionValue<number>
 }) {
   const frame = useRef<HTMLDivElement>(null)
   const slider = useRef<HTMLDivElement>(null)
   const calm = useReducedMotion()
-  const split = useMotionValue(50)
+  const own = useMotionValue(50)
+  const split = shared ?? own
   const leftClip = useMotionTemplate`inset(0 ${useTransform(split, v => 100 - v)}% 0 0)`
   const line = useTransform(split, v => v + '%')
   const leftName = useTransform(split, [0, 40], [0.25, 1])
@@ -127,8 +133,7 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
     run.current = animate(split, [50, 40, 58, 50], { duration: 1.8, ease: 'easeInOut', delay: 0.3 })
   }, [seen, calm, split])
 
-  return <div className={'rd-compare-wrap ' + (className ?? '')}>
-    <div ref={frame} className="rd-compare" data-cursor={cursor} data-dragging={dragging || undefined}
+  const photo = <div ref={frame} className="rd-compare" data-cursor={cursor} data-dragging={dragging || undefined}
       onPointerDown={event => {
         if (event.button !== 0) return
         const onHandle = (event.target as Element).closest('.rd-compare-handle') !== null
@@ -165,8 +170,8 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
         else if (!p.handle) glideTo(at(event.clientX))
       }}
       onPointerCancel={() => { press.current = null; setDragging(false) }}>
-      <img src={right.src} alt={right.alt} draggable={false} loading="lazy" />
-      <motion.img src={left.src} alt={left.alt} draggable={false} loading="lazy" style={{ clipPath: leftClip }} />
+      <img src={right.src} srcSet={right.srcSet} sizes={sizes} alt={right.alt} draggable={false} loading="lazy" />
+      <motion.img src={left.src} srcSet={left.srcSet} sizes={sizes} alt={left.alt} draggable={false} loading="lazy" style={{ clipPath: leftClip }} />
       <motion.span className="rd-compare-name" data-at="left" style={{ opacity: leftName }}>{left.label}</motion.span>
       <motion.span className="rd-compare-name" data-at="right" style={{ opacity: rightName }}>{right.label}</motion.span>
       <motion.div ref={slider} className="rd-compare-handle" style={{ left: line }}
@@ -188,6 +193,8 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
       </motion.div>
       {children}
     </div>
+  return <div className={'rd-compare-wrap ' + (className ?? '')}>
+    {tilt ? <Tilt className="rd-compare-tilt" strength={tilt} still={dragging}>{photo}</Tilt> : photo}
     <div className="rd-compare-switch" role="group" aria-label="Show" ref={glide}>
       <button type="button" aria-pressed={preset === 'left'} onClick={() => glideTo(100)}>{left.label}</button>
       <button type="button" aria-pressed={preset === 'both'} onClick={() => glideTo(50)}>Side by side</button>
@@ -198,7 +205,7 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
 }
 
 // Turns gently towards the mouse, as if the picture were a card held in the hand.
-export function Tilt({ children, className, strength = 7, style }: { children: ReactNode; className?: string; strength?: number; style?: CSSProperties }) {
+export function Tilt({ children, className, strength = 7, style, still = false }: { children: ReactNode; className?: string; strength?: number; style?: CSSProperties; still?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const fine = useFinePointer()
   const calm = useReducedMotion()
@@ -213,9 +220,10 @@ export function Tilt({ children, className, strength = 7, style }: { children: R
   const shineY = useTransform(sy, v => (v + 0.5) * 100 + '%')
   const shine = useMotionTemplate`radial-gradient(circle at ${shineX} ${shineY}, #ffffff26, transparent 55%)`
   const live = fine && !calm
+  useEffect(() => { if (still) { x.set(0); y.set(0) } }, [still, x, y])
   return <motion.div ref={ref} className={className} style={{ ...style, transform: live ? transform : undefined, transformStyle: 'preserve-3d' }}
     onPointerMove={event => {
-      if (!live || !ref.current) return
+      if (!live || still || !ref.current) return
       const box = ref.current.getBoundingClientRect()
       x.set((event.clientX - box.left) / box.width - 0.5)
       y.set((event.clientY - box.top) / box.height - 0.5)

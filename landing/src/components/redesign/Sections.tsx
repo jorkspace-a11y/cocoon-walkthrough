@@ -84,7 +84,6 @@ function MasterPlan() {
   return <div id="plot-map" className="rd rd-mag">
     <div className="mag-head">
       <h3 className="mag-h mag-h-sub">Resort{' '}<br />master plan</h3>
-      <p>{fine ? 'Point at a number on the map.' : 'Tap a number on the map.'} The photo shows what stands there today, or what K-Club plans to build.</p>
     </div>
     <div className="mp-stage"
       onPointerEnter={event => event.pointerType === 'mouse' && setOpen(true)}
@@ -180,7 +179,7 @@ export function WellnessBrief() {
             </AnimatePresence>} />
         </figure>
         <p className="wb-floor" aria-live="polite"><b>{title}.</b> {copy}</p>
-        <p className="mag-credit">Level {active + 1}, {front.room}. Render{fine ? '. Point at the photo to see the ' + back.room : ''}</p>
+        <p className="mag-credit">Level {active + 1}, {front.room}. Render</p>
       </div>
     </div>
   </div>
@@ -203,27 +202,26 @@ const terms = [
 
 export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof usePrices> }) {
   return <section id="ownership" className="rd rd-mag">
-    <div className="mag-banner">
-      <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={24} />
-      <div className="mag-over">
-        <div className="mag-bottom">
-          <h2 className="mag-h">Villa{' '}<br />ownership</h2>
-          <div className="mag-text"><Reveal text="How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club." /></div>
+    <div className="own">
+      <div className="own-main">
+        <h2 className="mag-h">Villa{' '}<br />ownership</h2>
+        <div className="mag-terms">
+          {terms.map((term, i) => <div key={term.id} className="mag-term" tabIndex={0}>
+            <span className="mag-term-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{term.label}</h3>
+            <p className="mag-lead">{term.summary}</p>
+            <div className="mag-term-more"><p>{term.detail}</p></div>
+          </div>)}
         </div>
-        <p className="mag-credit">Elegant Cocoon balcony. Render</p>
+        <div className="mag-actions">
+          <a className="mag-button" href="#reserve">Request the ownership documents</a>
+          <a className="mag-link" href="#investment-schema">See the investment scheme</a>
+        </div>
       </div>
-    </div>
-    <div className="mag-terms">
-      {terms.map((term, i) => <div key={term.id} className="mag-term" tabIndex={0}>
-        <span className="mag-term-n">{String(i + 1).padStart(2, '0')}</span>
-        <h3>{term.label}</h3>
-        <p className="mag-lead">{term.summary}</p>
-        <div className="mag-term-more"><p>{term.detail}</p></div>
-      </div>)}
-    </div>
-    <div className="mag-actions">
-      <a className="mag-button" href="#reserve">Request the ownership documents</a>
-      <a className="mag-link" href="#investment-schema">See the investment scheme</a>
+      <figure className="own-photo">
+        <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={18} />
+        <figcaption className="mag-credit">Elegant Cocoon balcony. Render</figcaption>
+      </figure>
     </div>
     <InvestmentRedesign {...props} />
   </section>
@@ -343,7 +341,6 @@ export function TourChapter() {
   return <section id="tour" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Virtual{' '}<br />tour</h2>
-      <Reveal text="Walk from room to room through each villa in 360°. The renders and the Elegant Cocoon 3D model follow below." />
     </div>
     <Views embedded />
     <ModelTour />
@@ -356,12 +353,12 @@ function ModelTour() {
     <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
       <div className="mt-text">
         <h3 className="mag-h mag-h-sub">Walk through{' '}<br />Elegant Cocoon{' '}<br />in 3D</h3>
-        <Reveal text="Drag to turn the villa, switch between the two floors and zoom into each room. It is a concept model and opens in the browser." />
         <span className="mag-link">Open the 3D model</span>
       </div>
       <Tilt className="mt-card" strength={8}>
-        <img src="./assets/stills/exterior.webp" alt="Elegant Cocoon seen from the garden path" loading="lazy" draggable={false} />
-        <span className="mag-credit">Elegant Cocoon, garden approach. Render</span>
+        <img src="./assets/stills/elegant-sunset-1400.webp" srcSet="./assets/stills/elegant-sunset-1400.webp 1400w, ./assets/stills/elegant-sunset-2400.webp 2400w"
+          sizes="(max-width: 820px) 100vw, 55vw" alt="Elegant Cocoon at sunset in a clearing, lit paths through the garden" loading="lazy" draggable={false} />
+        <span className="mag-credit">Elegant Cocoon at sunset. Concept render</span>
       </Tilt>
     </a>
   </div>
@@ -371,7 +368,6 @@ export function FaqRedesign() {
   return <section id="faq" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Questions</h2>
-      <p>Short answers about the villas, the resort, the prices and the documents. Open a question to read its answer.</p>
     </div>
     <div className="faq-list">
       {faq.map(({ q, a }, i) => <details key={q} className="faq-row" name="faq" open={i === 0}>

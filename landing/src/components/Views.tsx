@@ -3,9 +3,10 @@ import { property } from '../property'
 import { sphere } from '../sphere'
 import Focus from './Focus'
 import { useGlide } from './redesign/modules'
-import { useFinePointer } from './redesign/interactive'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
+// Inside the tour chapter the villa names use the page's condensed capitals.
+const CONDENSED = { fontFamily: 'var(--font-condensed)', textTransform: 'uppercase' as const, fontSize: 'clamp(2rem, 3.4vw, 3.25rem)' }
 const views = property.views ?? []
 const shots = property.ring?.shots ?? []
 const tours = property.tours ?? []
@@ -35,7 +36,6 @@ function Tour360({ villa, src }: { villa: string; src: string }) {
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 5.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
           </span>
           <span className="tour-start-label">Start the {villa} tour</span>
-          <span className="tour-start-hint">Drag to look around. The arrows and the dots move from room to room.</span>
         </button>
       )}
     </div>
@@ -95,7 +95,6 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
   const rooms = views[villa].rooms
   const renders = shots.filter((s) => s.name.startsWith(views[villa].villa + ','))
   const kuula = embedded ? tours.find((t) => t.villa === views[villa].villa) : undefined
-  const fine = useFinePointer()
   const open = (i: number) => {
     setRoom(i)
     const top = canvas.current?.getBoundingClientRect().top ?? 0
@@ -120,7 +119,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
                 setRoom(0)
               }}
               className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/75 hover:text-white/80'}`}
-              style={SERIF}
+              style={embedded ? CONDENSED : SERIF}
             >
               {v.villa}
             </button>
@@ -204,7 +203,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
               <>
                 <img src={s.photo} alt={s.alt} loading="lazy" decoding="async" />
                 <span className="tour-render-cap">
-                  {label}
+                  {label}. Render
                   {match >= 0 && <em>360°</em>}
                 </span>
               </>
@@ -223,7 +222,6 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
           })}
         </div>
       )}
-      {embedded && <p className="tour-note">{kuula ? `${views[villa].villa} renders. ${fine ? 'Point at a photo to see it wider.' : 'Swipe for more.'}` : 'Renders. Rooms marked 360° open in the viewer above.'}</p>}
     </Tag>
   )
 }
