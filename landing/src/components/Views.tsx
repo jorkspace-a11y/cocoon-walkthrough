@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { property } from '../property'
 import { sphere } from '../sphere'
 import Focus from './Focus'
+import { useGlide } from './redesign/modules'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 const views = property.views ?? []
@@ -10,6 +11,7 @@ const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors dura
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
 export default function Views() {
   const [villa, setVilla] = useState(0)
+  const glide = useGlide<HTMLDivElement>()
   const [room, setRoom] = useState(0)
   const [near, setNear] = useState(false)
   const [status, setStatus] = useState('')
@@ -59,7 +61,7 @@ export default function Views() {
       <Focus line="360°" italic="tour" />
 
       {views.length > 1 && (
-        <div className="mt-12 flex gap-8" role="group" aria-label="Villa">
+        <div className="mt-12 flex gap-8" role="group" aria-label="Villa" ref={glide}>
           {views.map((v, i) => (
             <button
               key={v.villa}

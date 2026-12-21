@@ -444,3 +444,23 @@ html[data-reduced-motion] .rd-digit > [aria-hidden] { display: none; }
   .rd-money input { padding: 10px 0; }
   .rd-range { height: 40px; }
 }
+
+/* Sliding underline (modules.tsx, useGlide): one line per row of tabs, moved under the chosen word */
+.glide { position: relative; }
+.glide::after {
+  content: ""; position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
+  width: var(--gw, 0px); height: var(--gh, 1px); background: var(--gc, #fff);
+  transform: translate(var(--gx, 0px), calc(var(--gy, 0px) - var(--gh, 1px) - var(--glift, 0px)));
+  transition: transform .45s cubic-bezier(.32, .72, 0, 1), width .45s cubic-bezier(.32, .72, 0, 1), opacity .2s;
+}
+.glide.glide-on::after { opacity: 1; }
+.glide.glide-snap::after { transition: none; }
+.mag-places.glide [aria-pressed=true] { border-bottom-color: transparent; }
+#investment-schema.rd .rd-switch.glide { --gh: 2px; --gc: var(--ink); }
+#investment-schema.rd .rd-switch.glide [aria-checked=true] { border-bottom-color: transparent; }
+#views [aria-label=Villa].glide button[aria-pressed=true] { border-color: transparent; }
+.periods.glide { --glift: 10px; }
+.periods.glide button[aria-pressed=true] { text-decoration: none; }
+
+/* Word reveal (modules.tsx, Reveal) */
+.rw { transition: opacity .12s linear; }

@@ -1,5 +1,6 @@
 import {useState,useEffect} from 'react'
 import {readListing, type Quote} from '../quote'
+import {useGlide} from './redesign/modules'
 
 const source='https://cocoon.kclububud.com/'
 export const terms=['Tomorrow','In 7 days','In 1 month','In 6 months','In 1 year']
@@ -63,8 +64,9 @@ export function usePrices(){
   return {data,state}
 }
 export function Prices({data,state,term,choose}:ReturnType<typeof usePrices>&{term:number,choose:(i:number)=>void}){
+  const glide=useGlide<HTMLDivElement>()
   return <div id="prices">
-    {data&&<div className="periods" role="group" aria-label="Compare asking prices">
+    {data&&<div className="periods" role="group" aria-label="Compare asking prices" ref={glide}>
       {[state==='ok'?'Today':'Last price',...terms].map((label,i)=>
         <button key={label} aria-pressed={i===term} onClick={()=>choose(i)}>{label}</button>)}
     </div>}

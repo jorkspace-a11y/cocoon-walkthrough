@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { StayProps } from '../booking'
 import { property, type Unit } from '../property'
 import { Compare, useFinePointer } from './redesign/interactive'
+import { AnimateDigits } from './redesign/ui'
+import { Reveal } from './redesign/modules'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 const MORE = 'min-h-11 text-[14px] text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors duration-200'
@@ -23,7 +25,7 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
     <section id="units" className="rd rd-mag">
       <div className="mag-head">
         <h2 className="mag-h">{sale.heading}<br />{sale.italic}</h2>
-        <p>Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge.</p>
+        <Reveal text="Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge." />
       </div>
       {sale.units.length === 2 && sale.units[0].photo && sale.units[1].photo &&
         <Compare cursor={fine ? 'Move' : 'Slide'}
@@ -40,7 +42,7 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
             <article key={u.name} className="border-t border-white/25 pt-6">
               <h3 className="unit-name">{u.name}</h3>
               {q&&<div className="villa-price" aria-live="polite">
-                <strong>{eur(term?q.future[term-1]:q.price)}</strong>
+                <strong><AnimateDigits value={eur(term?q.future[term-1]:q.price)} /></strong>
                 <span>{term?terms[term-1]:prices.state==='ok'?'Today':'Last verified'}</span>
                 <span>{q.left ? q.left+' of '+q.total+' available':'Sold out'}</span>
               </div>}

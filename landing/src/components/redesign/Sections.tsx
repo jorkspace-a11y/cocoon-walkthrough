@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../../useScrollRect'
 import type { StayProps } from '../../booking'
 import { estimate, example, pricePoints, projection, type Basis } from '../../investment'
 import { property } from '../../property'
 import { faq } from '../../faq'
 import { eur, type usePrices } from '../Prices'
 import { AnimateDigits, HoverExpand, ScrollRevealImage } from './ui'
+import { Reveal, useGlide } from './modules'
 import { Drift, Tilt, useFinePointer, useSeen } from './interactive'
 import './redesign.css'
 
@@ -18,11 +20,12 @@ const scenes = [
 
 export function StoryRedesign() {
   const [active, select] = useState(0)
+  const glide = useGlide<HTMLDivElement>()
   const [name, image, alt] = scenes[active]
   return <section id="story" className="rd rd-mag">
     <ScrollRevealImage src={'./assets/project/' + image + '.webp'} alt={alt} height="100svh" fromWidth="88%" fromScale={1.12}>
       <div className="mag-over">
-        <div role="group" aria-label="Places at K-Club" className="mag-places">
+        <div role="group" aria-label="Places at K-Club" className="mag-places" ref={glide}>
           {scenes.map(([label], i) =>
             <button key={label} type="button" aria-pressed={i === active}
               onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>{label}</button>)}
@@ -30,8 +33,8 @@ export function StoryRedesign() {
         <div className="mag-bottom">
           <h2 className="mag-h">The K-Club<br />story</h2>
           <div className="mag-text">
-            <p>The founders of K-Club Ubud wanted guests to walk barefoot through the resort.</p>
-            <p>They built the villas among the trees. Footpaths lead to Akar Restaurant and Mekar Jungle Spa.</p>
+            <Reveal text="The founders of K-Club Ubud wanted guests to walk barefoot through the resort." />
+            <Reveal text="They built the villas among the trees. Footpaths lead to Akar Restaurant and Mekar Jungle Spa." />
             <a className="mag-link" href="#plot-map">Walk the grounds</a>
           </div>
         </div>
@@ -139,7 +142,7 @@ export function ExpansionRedesign() {
             <div><dt>Floors of wellness</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
           </dl>
           <div className="mag-text">
-            <p>On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort.</p>
+            <Reveal text="On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort." />
             <a className="mag-link" href="#units">Compare the two villas</a>
           </div>
         </div>
@@ -186,7 +189,7 @@ export function WellnessRedesign() {
   return <section id="wellness" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">The wellness</h2>
-      <p>Four floors of pools, dining, recovery and treatment rooms, planned beside the Cocoon villas.</p>
+      <Reveal text="Four floors of pools, dining, recovery and treatment rooms, planned beside the Cocoon villas." />
     </div>
     <div className="mag-stage" data-cursor={fine ? 'Look' : undefined}>
       <HoverExpand items={items} active={active} select={select} vertical={narrow} />
@@ -222,7 +225,7 @@ export function OwnershipRedesign() {
       <div className="mag-over">
         <div className="mag-bottom">
           <h2 className="mag-h">Villa<br />ownership</h2>
-          <p className="mag-text">How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club.</p>
+          <Reveal className="mag-text" text="How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club." />
         </div>
         <p className="mag-credit">Elegant Cocoon balcony. Render</p>
       </div>
@@ -266,6 +269,7 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
   const [deposit, setDeposit] = useState(String(example.deposit))
   const [resale, setResale] = useState(String(example.resale))
   const fine = useFinePointer()
+  const glide = useGlide<HTMLDivElement>()
   const unit = units[index]
   if (!unit) return null
   const quote = prices.data?.units[unit.name]
@@ -283,7 +287,7 @@ export function InvestmentRedesign({ prices, stay, setStay }: StayProps & { pric
     <div className="rd-wrap">
       <header className="rd-inv-head">
         <h2 id="rd-scheme" className="mag-h">Investment scheme</h2>
-        <div role="radiogroup" aria-label="Villa" className="rd-switch">
+        <div role="radiogroup" aria-label="Villa" className="rd-switch" ref={glide}>
           {units.map((villa, i) => <button key={villa.name} type="button" role="radio" aria-checked={i === index}
             onClick={() => select(i)}>{villa.name}</button>)}
         </div>
@@ -357,7 +361,7 @@ export function ModelTourRedesign() {
     <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
       <div className="mt-text">
         <h2 className="mag-h">Walk through<br />Elegant Cocoon<br />in 3D</h2>
-        <p>Drag to turn the villa, switch between the two floors and zoom into each room. It is a concept model and opens in the browser.</p>
+        <Reveal text="Drag to turn the villa, switch between the two floors and zoom into each room. It is a concept model and opens in the browser." />
         <span className="mag-link">Open the 3D model</span>
       </div>
       <Tilt className="mt-card" strength={8}>

@@ -4,7 +4,9 @@
 // - Tilt: https://21st.dev/@ibelick/components/tilt
 // - Lens: https://21st.dev/@jatin-yadav05/components/image-reveal
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import { motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+// The site's own motion switch (Reduce motion button), not the system setting alone: the button shows when the system asks for less motion.
+import { useReducedMotion } from '../../useScrollRect'
 
 export function useFinePointer() {
   const [fine, setFine] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches)

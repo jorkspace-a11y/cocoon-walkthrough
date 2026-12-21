@@ -3,7 +3,8 @@
 // - HoverExpand: https://21st.dev/@educalvolpz/components/hover-expand
 // - AnimateDigits: https://21st.dev/@unlumen/components/animate-digits
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react'
+import { useReducedMotion } from '../../useScrollRect'
 import { Lens } from './interactive'
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
