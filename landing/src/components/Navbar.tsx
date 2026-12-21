@@ -1,5 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { property } from '../property'
+import { whatsappHref } from '../contact'
 
 // The film's own timeline at the foot of the screen moves between rooms, so the top bar stays this small.
 // Sale pages get menus instead of plain links: one dark panel that changes shape between them.
@@ -135,7 +136,12 @@ export default function Navbar() {
           <a href="#ownership" className={ITEM}>Ownership</a>
           <a href="#faq" className={ITEM}>Questions</a>
         </div>
-        <div>
+        <div className="flex items-center gap-4 md:gap-6">
+          {sale && (
+            <a href={whatsappHref} data-place="top bar" target="_blank" rel="noreferrer" className={ITEM} aria-label="WhatsApp Kibarer Property">
+              WhatsApp
+            </a>
+          )}
           <a
             href="#reserve"
             className="inline-flex items-center min-h-11 px-4 rounded-md bg-[#ededed] hover:bg-white text-[13px] font-medium text-[#0a0a0a] transition-colors duration-200"

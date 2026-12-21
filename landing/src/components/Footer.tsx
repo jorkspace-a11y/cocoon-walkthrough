@@ -1,9 +1,10 @@
 import { roomId } from '../film'
 import { property } from '../property'
+import { whatsappHref } from '../contact'
 import MotionToggle from './MotionToggle'
 import { stops } from '../sample'
 
-const { brand, booking } = property
+const { brand } = property
 const HEAD = 'text-[13px] text-white/60'
 const LINK = 'inline-flex items-center min-h-11 md:min-h-8 text-[15px] text-white/90 hover:text-white underline-offset-4 hover:underline transition-colors duration-200'
 
@@ -39,7 +40,7 @@ export default function Footer() {
         <address className="col-span-2 md:col-span-1">
           <p className={HEAD}>Contact</p>
           <a href="#reserve">Investment enquiry</a>
-          <a href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp · Kibarer Property</a>
+          <a href={whatsappHref} data-place="footer" target="_blank" rel="noreferrer">WhatsApp · Kibarer Property</a>
           <a href="mailto:reservations@kclububud.com">Resort reservations</a>
           <a href="https://instagram.com/kclububud" target="_blank" rel="noreferrer">Instagram ↗</a>
           <a href="https://facebook.com/Kclub.Hotel.Ubud" target="_blank" rel="noreferrer">Facebook ↗</a>

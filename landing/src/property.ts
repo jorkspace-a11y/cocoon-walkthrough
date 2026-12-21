@@ -25,6 +25,8 @@ type Property = {
   rooms?: Room[]
   closing: { line: string; italic: string; glass?: string } // glass: picture shown behind reeded glass under the form
   booking: { whatsapp: string }
+  // Google Analytics 4 measurement ID (G-...) and Meta Pixel ID. Leave empty and the page loads no tracking at all.
+  analytics?: { ga4?: string; pixel?: string }
   sale?: { heading: string; italic: string; note?: string; units: Unit[] }
   views?: { villa: string; rooms: View[] }[]
   // Pictures round a ring the visitor stands inside, turned by scrolling and dragging.
@@ -70,6 +72,8 @@ export const property: Property = {
   booking: {
     whatsapp: '6287700151000',
   },
+
+  analytics: { ga4: '', pixel: '' },
 
   sale: {
     heading: 'Compare',

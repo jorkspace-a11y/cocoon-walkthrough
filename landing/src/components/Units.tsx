@@ -24,7 +24,7 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
   return (
     <section id="units" className="rd rd-mag">
       <div className="mag-head">
-        <h2 className="mag-h">{sale.heading}<br />{sale.italic}</h2>
+        <h2 className="mag-h">{sale.heading}{' '}<br />{sale.italic}</h2>
         <Reveal text="Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge." />
       </div>
       {sale.units.length === 2 && sale.units[0].photo && sale.units[1].photo &&

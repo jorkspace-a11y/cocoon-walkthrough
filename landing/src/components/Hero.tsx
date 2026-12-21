@@ -37,7 +37,10 @@ export default function Hero({ ref, ready, stay, setStay }: { ref: Ref<HTMLDivEl
 
   return (
     <div ref={ref} data-ready={ready} className="group absolute inset-0 z-10">
-      <h1
+      {/* Search engines and screen readers get one plain title. The big warped name below is only the picture of it. */}
+      <h1 className="sr-only">{property.title ?? villa}</h1>
+      <div
+        aria-hidden="true"
         className="absolute inset-0 text-center text-white [--fill:88.6vw] sm:[--fill:65.3vw] [--size:min(var(--fill)/var(--em),22rem)] [--middle:41.95%] sm:[--middle:37%]"
         style={{ '--em': em } as CSSProperties}
       >
@@ -46,8 +49,7 @@ export default function Hero({ ref, ready, stay, setStay }: { ref: Ref<HTMLDivEl
             className="absolute inset-x-0 top-(--middle) -translate-y-1/2 overflow-clip leading-[0.8] whitespace-nowrap text-(length:--size)"
             style={{ fontFamily: 'var(--font-condensed)' }}
           >
-            <span className="sr-only">{villa}</span>
-            <span aria-hidden="true" className="block translate-y-[calc(var(--sink,0)*70%)]">
+            <span className="block translate-y-[calc(var(--sink,0)*70%)]">
               <GridWarp>
               {[...villa].map((letter, i) => (
                 <span
@@ -68,7 +70,7 @@ export default function Hero({ ref, ready, stay, setStay }: { ref: Ref<HTMLDivEl
         >
           {hero.line}
         </span>
-      </h1>
+      </div>
       <MotionToggle className="motion-option absolute left-4 bottom-6 min-h-11 text-[13px] text-white" />
 
       {/* Phones and very short windows skip the bar: the Reserve button in the nav goes to the same form */}

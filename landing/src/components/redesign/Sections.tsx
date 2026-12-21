@@ -31,7 +31,7 @@ export function StoryRedesign() {
               onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>{label}</button>)}
         </div>
         <div className="mag-bottom">
-          <h2 className="mag-h">The K-Club<br />story</h2>
+          <h2 className="mag-h">The K-Club{' '}<br />story</h2>
           <div className="mag-text">
             <Reveal text="The founders of K-Club Ubud wanted guests to walk barefoot through the resort." />
             <Reveal text="They built the villas among the trees. Footpaths lead to Akar Restaurant and Mekar Jungle Spa." />
@@ -80,7 +80,7 @@ export function MasterPlanRedesign() {
   </>
   return <section id="plot-map" className="rd rd-mag">
     <div className="mag-head">
-      <h2 className="mag-h">Resort<br />master plan</h2>
+      <h2 className="mag-h">Resort{' '}<br />master plan</h2>
       <p>{fine ? 'Point at a number on the map.' : 'Tap a number on the map.'} The photo shows what stands there today, or what K-Club plans to build.</p>
     </div>
     <div className="mp-stage"
@@ -134,7 +134,7 @@ export function ExpansionRedesign() {
     <div className="mag-banner mag-banner-short">
       <Drift src="./assets/project/kokoon.webp" alt="Kokoon villas at night on the edge of the forest" />
       <div className="mag-over">
-        <h2 className="mag-h">The<br />expansion</h2>
+        <h2 className="mag-h">The{' '}<br />expansion</h2>
         <div className="mag-bottom">
           <dl className="mag-facts" ref={facts}>
             <div><dt>Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
@@ -224,7 +224,7 @@ export function OwnershipRedesign() {
       <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={24} />
       <div className="mag-over">
         <div className="mag-bottom">
-          <h2 className="mag-h">Villa<br />ownership</h2>
+          <h2 className="mag-h">Villa{' '}<br />ownership</h2>
           <Reveal className="mag-text" text="How owner stays, rental income and financing are planned to work. Confirm every term in writing with K-Club." />
         </div>
         <p className="mag-credit">Elegant Cocoon balcony. Render</p>
@@ -360,7 +360,7 @@ export function ModelTourRedesign() {
   return <section id="model-tour-section" className="rd rd-mag">
     <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
       <div className="mt-text">
-        <h2 className="mag-h">Walk through<br />Elegant Cocoon<br />in 3D</h2>
+        <h2 className="mag-h">Walk through{' '}<br />Elegant Cocoon{' '}<br />in 3D</h2>
         <Reveal text="Drag to turn the villa, switch between the two floors and zoom into each room. It is a concept model and opens in the browser." />
         <span className="mag-link">Open the 3D model</span>
       </div>
