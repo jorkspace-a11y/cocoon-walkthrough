@@ -1112,13 +1112,14 @@ function tick(el,text){
   else if(p)vis.append(p);
  }
  if(!nums.length)return;
- const t0=performance.now();
+ // The final numbers stay in place until the first frame, so a page that is not painting never shows zeros.
+ let t0=0;
  const step=now=>{
-  const t=Math.min(1,(now-t0)/950),e=1-Math.pow(1-t,3);
+  t0||=now;const t=Math.min(1,(now-t0)/950),e=1-Math.pow(1-t,3);
   for(const [n,v] of nums)n.textContent=Math.round(v*e);
   if(t<1)el._tick=requestAnimationFrame(step);
  };
- step(t0);
+ el._tick=requestAnimationFrame(step);
 }
 
 // Glide pill (after 21st.dev "Glide Pill Tabs"): the black selection slides to the chosen option
