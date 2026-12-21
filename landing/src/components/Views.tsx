@@ -3,10 +3,45 @@ import { property } from '../property'
 import { sphere } from '../sphere'
 import Focus from './Focus'
 import { useGlide } from './redesign/modules'
+import { useFinePointer } from './redesign/interactive'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 const views = property.views ?? []
 const shots = property.ring?.shots ?? []
+const tours = property.tours ?? []
+
+// A tour made on viewin360 (Kuula). It loads when the section comes close. A cover over it has to be clicked
+// first, so a wheel or a finger passing over the frame still scrolls the page instead of turning the view.
+// The cover comes back once the frame leaves the screen.
+function Tour360({ villa, src }: { villa: string; src: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const load = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '900px 0px' })
+    const away = new IntersectionObserver(([e]) => !e.isIntersecting && setLive(false))
+    load.observe(el)
+    away.observe(el)
+    return () => { load.disconnect(); away.disconnect() }
+  }, [])
+  return (
+    <div ref={box} className="tour-frame" data-live={live || undefined}>
+      {near && <iframe key={src} src={src} title={`360 tour of the ${villa}, room by room`} allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowFullScreen />}
+      {!live && (
+        <button type="button" className="tour-start" data-cursor="Start" onClick={() => setLive(true)}>
+          <span className="tour-start-ring" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 5.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
+          </span>
+          <span className="tour-start-label">Start the {villa} tour</span>
+          <span className="tour-start-hint">Drag to look around. The arrows and the dots move from room to room.</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
 const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors duration-200'
 
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
@@ -59,6 +94,8 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
   }
   const rooms = views[villa].rooms
   const renders = shots.filter((s) => s.name.startsWith(views[villa].villa + ','))
+  const kuula = embedded ? tours.find((t) => t.villa === views[villa].villa) : undefined
+  const fine = useFinePointer()
   const open = (i: number) => {
     setRoom(i)
     const top = canvas.current?.getBoundingClientRect().top ?? 0
@@ -91,6 +128,12 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
 
+      {kuula ? (
+        <>
+          <Tour360 villa={kuula.villa} src={kuula.src} />
+          <a className="tour-open" href={kuula.src.replace('&fs=0', '&fs=1')} target="_blank" rel="noreferrer">Open the {kuula.villa} tour full screen ↗</a>
+        </>
+      ) : (<>
       <div data-cursor="Drag" className="relative mt-6 overflow-hidden rounded-md bg-white/5">
         <canvas
           ref={canvas}
@@ -150,12 +193,13 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
           </button>
         ))}
       </div>
+      </>)}
 
       {embedded && renders.length > 0 && (
         <div className="tour-renders" role="list" aria-label={`${views[villa].villa} renders`}>
           {renders.map((s) => {
             const label = s.name.split(', ')[1]
-            const match = rooms.findIndex((r) => r.name.toLowerCase() === label)
+            const match = kuula ? -1 : rooms.findIndex((r) => r.name.toLowerCase() === label)
             const body = (
               <>
                 <img src={s.photo} alt={s.alt} loading="lazy" decoding="async" />
@@ -179,7 +223,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
           })}
         </div>
       )}
-      {embedded && <p className="tour-note">Renders. Rooms marked 360° open in the viewer above.</p>}
+      {embedded && <p className="tour-note">{kuula ? `${views[villa].villa} renders. ${fine ? 'Point at a photo to see it wider.' : 'Swipe for more.'}` : 'Renders. Rooms marked 360° open in the viewer above.'}</p>}
     </Tag>
   )
 }

@@ -343,7 +343,7 @@ export function TourChapter() {
   return <section id="tour" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Virtual{' '}<br />tour</h2>
-      <Reveal text="Look around each room in 360°, open the renders, then walk through the Elegant Cocoon in 3D." />
+      <Reveal text="Walk from room to room through each villa in 360°. The renders and the Elegant Cocoon 3D model follow below." />
     </div>
     <Views embedded />
     <ModelTour />

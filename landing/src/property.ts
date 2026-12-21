@@ -29,6 +29,8 @@ type Property = {
   analytics?: { ga4?: string; pixel?: string }
   sale?: { heading: string; italic: string; note?: string; units: Unit[] }
   views?: { villa: string; rooms: View[] }[]
+  // Room-by-room 360 tours made by the team on viewin360 (Kuula), shown in the virtual tour instead of the single photos above.
+  tours?: { villa: string; src: string }[]
   // Pictures round a ring the visitor stands inside, turned by scrolling and dragging.
   ring?: { heading: string; italic: string; shots: Shot[] }
   // Pictures stacked into fog, one scroll step each, with a rail that jumps between groups. Label names it in the menu.
@@ -95,6 +97,11 @@ export const property: Property = {
       villa: 'Elegant Cocoon',
       rooms: ['Garden', 'Bedroom', 'Lounge', 'Bathroom'].map((name) => ({ name, src: `./photos/full/elegant-${name.toLowerCase()}.webp` })),
     },
+  ],
+
+  tours: [
+    { villa: 'Kokoon', src: 'https://chris75.viewin360.co/share/collection/7d87x?logo=-1&info=0&fs=0&vr=0&sd=1&gyro=0&theme=000000ff&thumbs=0&inst=0&keys=0' },
+    { villa: 'Elegant Cocoon', src: 'https://chris75.viewin360.co/share/collection/7d876?logo=-1&info=0&fs=0&vr=0&sd=1&gyro=0&theme=000000ff&thumbs=0&inst=0&keys=0' },
   ],
 
   ring: {
