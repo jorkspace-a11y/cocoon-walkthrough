@@ -439,6 +439,63 @@ dialog::backdrop{background:#121212a6;backdrop-filter:none;-webkit-backdrop-filt
 .unitlinks .textlink{padding:12px 0 5px}
 footer>a{padding:12px 0}
 @media(max-width:820px){.about-copy{margin-top:14px}}
+
+/* ---------- Interactive modules (adapted from 21st.dev, FEEL tokens) ---------- */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.num{display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Glide pill: one black selection that slides, one soft highlight under the mouse */
+.glided{isolation:isolate}
+.glided:not(.modes){position:relative}
+.glided>button{position:relative;z-index:1}
+.glide-on,.glide-hover{position:absolute;left:0;top:0;width:0;height:0;border-radius:100px;pointer-events:none;opacity:0;z-index:0;
+ transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),opacity .18s}
+.glide-on{background:var(--ink)}
+.glide-hover{background:#efefeb;transition-duration:.3s,.3s,.3s,.18s}
+.glide-on.shown,.glide-hover.shown{opacity:1}
+.glided>button,.glided>button:hover,.glided>button[aria-pressed=true]{background:transparent}
+.glided>button[aria-pressed=true],.glided>button[aria-pressed=true]:hover{color:var(--ink)}
+.glide-on{z-index:2;overflow:hidden}
+.glide-ink{position:absolute;left:0;top:0;transition:transform .42s cubic-bezier(.32,.72,0,1)}
+.glide-ink span{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap}
+.brand,.mnav button,.modes button{transition:color .28s}
+.modes .glide-hover{background:#0000000d}
+/* the machine filter becomes one track like the hero switch */
+.mnav{width:fit-content;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:100px;padding:5px;gap:2px}
+.mnav button{border:0;color:#55554f}
+.mnav button:hover{color:var(--ink)}
+
+/* Label cursor in the hero */
+.ldot,.ltag{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.ldot{z-index:41;mix-blend-mode:difference}
+.ltag{z-index:40}
+.ldot.shown,.ltag.shown{opacity:1}
+.ldot i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .32s cubic-bezier(.3,1.35,.5,1)}
+.ltag b{position:absolute;left:0;top:0;height:38px;padding:0 17px;display:flex;align-items:center;white-space:nowrap;border-radius:100px;background:var(--ink);color:#fff;
+ font:500 .62rem/1 var(--mono);font-stretch:87.5%;letter-spacing:.12em;text-transform:uppercase;transform:translate(-50%,-50%) scale(0);transition:transform .32s cubic-bezier(.3,1.35,.5,1)}
+.ldot.label i{transform:scale(0)}
+.ltag.label b{transform:translate(-50%,-50%) scale(1)}
+.ldot.press i{transform:scale(.7)}
+.ltag.press.label b{transform:translate(-50%,-50%) scale(.92)}
+.hero.lc,.hero.lc :is(.intro,.stage,.belt) *{cursor:none}
+.hero.lc header{cursor:auto}
+.cut{pointer-events:none}
+.cut.on{pointer-events:auto;cursor:pointer}
+
+/* Place list beside the K-Club photo */
+.placelist{list-style:none;margin:30px 0 4px;padding:0;max-width:24em;border-top:1px solid #00000017}
+.placelist li{border-bottom:1px solid #00000017}
+.placelist button{position:relative;display:flex;align-items:center;gap:0;width:100%;min-height:48px;padding:10px 0;text-align:left;
+ font-size:1.02rem;letter-spacing:-.015em;color:#00000075;transition:color .3s,padding .45s cubic-bezier(.32,.72,0,1)}
+.placelist button:before{content:"";width:0;height:1px;background:var(--bg);transition:width .45s cubic-bezier(.32,.72,0,1),margin .45s cubic-bezier(.32,.72,0,1)}
+.placelist button:hover{color:var(--ink)}
+.placelist button[aria-current=true]{color:var(--ink)}
+.placelist button[aria-current=true]:before{width:28px;margin-right:12px}
+@media(max-width:820px){.placelist{display:none}.mnav{width:auto;border-radius:24px}}
+
+/* Word reveal */
+.w{transition:opacity .12s linear}
+@media(prefers-reduced-motion:reduce){.glide-on,.glide-hover,.glide-ink,.placelist button,.placelist button:before{transition:none}}
 </style>
 </head>
 <body>
@@ -969,7 +1026,7 @@ function show(i,pass=true){
  im.complete?requestAnimationFrame(reveal):im.addEventListener('load',reveal,{once:true});
  $('#unitline').textContent=lines[i].type+' at K-Club';
  $('#unitname').textContent=name;
- $('#unittreat').textContent=treatment;$('#unitspec').textContent=spec[id]||'';
+ $('#unittreat').textContent=treatment;tick($('#unitspec'),spec[id]||'');
  $('#unit3d').onclick=()=>openDetail(j);
  const nid=list[(at[i]+1)%list.length],nj=itemIndex(i,nid),nb=$('#nextunit');
  nb.querySelector('img').src=window.cuts[nid];
@@ -1024,19 +1081,157 @@ openDetail=function(j){
  const id=lines[selected].items[j][0];
  let sp=$('#detailSpec');
  if(!sp){sp=document.createElement('p');sp.id='detailSpec';$('#detailMachine').after(sp)}
- sp.textContent=spec[id]||'';
- const modes=$('.modes'),first=modes.children[0];
- if(!viewer||!viewer.gl||!first||first.textContent!=='3D room')return;
- for(const x of [...modes.children]){const o=x.onclick;x.onclick=()=>{o();viewer.look({scan:0});$('.scene').classList.remove('scan');stopScan()}}
- const b=document.createElement('button');b.textContent='Scan';
- b.onclick=()=>{
-  first.onclick();viewer.look({scan:1});$('.scene').classList.add('scan');
-  for(const x of modes.children)x.setAttribute('aria-pressed',x===b);
-  $('#hint').textContent='3D scan · Drag to rotate';runScan('loop');
- };
- first.after(b);
- viewer.look({scan:0});$('.scene').classList.remove('scan');runScan('once');
+ tick(sp,spec[id]||'');
+ const modes=$('.modes'),buttons=[...modes.querySelectorAll('button')],first=buttons[0];
+ if(viewer&&viewer.gl&&first&&first.textContent==='3D room'){
+  for(const x of buttons){const o=x.onclick;x.onclick=()=>{o();viewer.look({scan:0});$('.scene').classList.remove('scan');stopScan()}}
+  const b=document.createElement('button');b.textContent='Scan';
+  b.onclick=()=>{
+   first.onclick();viewer.look({scan:1});$('.scene').classList.add('scan');
+   for(const x of modes.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+   $('#hint').textContent='3D scan · Drag to rotate';runScan('loop');
+  };
+  first.after(b);
+  viewer.look({scan:0});$('.scene').classList.remove('scan');runScan('once');
+ }
+ glide(modes);placeGlide(modes,false);
 };
+
+/* ---------- Interactive modules adapted from 21st.dev: structure and behaviour only, FEEL fonts and colours ---------- */
+
+// Counting readouts (after 21st.dev "Number Ticker"): numbers in a readout count up when the machine changes.
+// Screen readers get the final line once; the counting copy is hidden from them.
+function tick(el,text){
+ cancelAnimationFrame(el._tick);el.textContent='';
+ const sr=document.createElement('span'),vis=document.createElement('span');
+ sr.className='sr-only';sr.textContent=text;vis.setAttribute('aria-hidden','true');el.append(sr,vis);
+ const nums=[],parts=text.split(/(\d+)/);
+ for(const [k,p] of parts.entries()){
+  if(k%2){const n=document.createElement('span');n.className='num';n.style.minWidth=p.length+'ch';n.textContent=p;nums.push([n,+p]);vis.append(n)}
+  else if(p)vis.append(p);
+ }
+ if(!nums.length||still.matches)return;
+ const t0=performance.now();
+ const step=now=>{
+  const t=Math.min(1,(now-t0)/950),e=1-Math.pow(1-t,3);
+  for(const [n,v] of nums)n.textContent=Math.round(v*e);
+  if(t<1)el._tick=requestAnimationFrame(step);
+ };
+ step(t0);
+}
+
+// Glide pill (after 21st.dev "Glide Pill Tabs"): the black selection slides to the chosen option
+// and a soft highlight follows the mouse across the row.
+function glide(track){
+ if(!track)return;
+ let on=track.querySelector(':scope>.glide-on'),hov=track.querySelector(':scope>.glide-hover');
+ if(!on){
+  hov=document.createElement('i');on=document.createElement('i');
+  hov.className='glide-hover';on.className='glide-on';hov.setAttribute('aria-hidden','true');on.setAttribute('aria-hidden','true');
+  on.innerHTML='<span class="glide-ink"></span>';track.append(hov,on);track.classList.add('glided');
+ }
+ return {on,hov};
+}
+function put(el,b,animate,ink){
+ const x=b.offsetLeft,y=b.offsetTop;
+ if(!animate){el.style.transition='none';if(ink)ink.style.transition='none'}
+ el.style.transform='translate('+x+'px,'+y+'px)';
+ el.style.width=b.offsetWidth+'px';el.style.height=b.offsetHeight+'px';
+ if(ink)ink.style.transform='translate('+-x+'px,'+-y+'px)';
+ if(!animate){void el.offsetWidth;el.style.transition='';if(ink)ink.style.transition=''}
+}
+// The white labels ride inside the black pill, lined up with the real ones, so a label is never white on white mid-slide.
+function inkCopy(track,ink){
+ const bs=track.querySelectorAll(':scope>button'),key=[...bs].map(b=>b.textContent+b.offsetLeft+','+b.offsetTop+','+b.offsetWidth).join('|');
+ if(ink.dataset.key===key)return;ink.dataset.key=key;ink.replaceChildren();
+ ink.style.width=track.clientWidth+'px';ink.style.height=track.clientHeight+'px';
+ for(const b of bs){
+  const c=getComputedStyle(b),s=document.createElement('span');s.textContent=b.textContent;
+  s.style.cssText='left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px;font:'+c.font+';letter-spacing:'+c.letterSpacing;
+  ink.append(s);
+ }
+}
+function placeGlide(track,animate){
+ const g=glide(track),b=track.querySelector('button[aria-pressed=true]'),ink=g.on.firstChild;
+ if(!b||!b.offsetWidth){g.on.classList.remove('shown');return}
+ inkCopy(track,ink);
+ put(g.on,b,animate&&g.on.classList.contains('shown')&&!still.matches,ink);g.on.classList.add('shown');
+}
+for(const t of [$('.brands'),$('.mnav'),$('.modes')]){
+ glide(t);let shown=false;
+ t.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const b=e.target.closest('button'),h=glide(t).hov;if(!b||!t.contains(b))return;
+  put(h,b,shown&&!still.matches);h.classList.add('shown');shown=true;
+ });
+ t.addEventListener('pointerleave',()=>{shown=false;glide(t).hov.classList.remove('shown')});
+ new MutationObserver(()=>placeGlide(t,true)).observe(t,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ new ResizeObserver(()=>placeGlide(t,false)).observe(t);
+}
+
+// Label cursor (after 21st.dev "Label Cursor"): in the hero, a small dot follows the mouse and opens into
+// a "View in 3D" label over the machine. A click on the machine opens its 3D view. Mouse only.
+const fine=matchMedia('(pointer:fine)'),dot=document.createElement('div'),tag=document.createElement('div');
+// Two layers: the dot blends with what is under it (dark on the page, light on black buttons), the label stays solid.
+dot.className='ldot';tag.className='ltag';dot.innerHTML='<i></i>';tag.innerHTML='<b>View in 3D</b>';
+for(const el of [dot,tag]){el.setAttribute('aria-hidden','true');document.body.append(el)}
+const cur=(name,on)=>{dot.classList.toggle(name,on);tag.classList.toggle(name,on)};
+let tx=0,ty=0,cx=0,cy=0,lag=0;
+function trail(){
+ cx+=(tx-cx)*.38;cy+=(ty-cy)*.38;dot.style.transform=tag.style.transform='translate('+cx+'px,'+cy+'px)';
+ lag=Math.abs(tx-cx)+Math.abs(ty-cy)>.4?requestAnimationFrame(trail):0;
+}
+function aim(target){
+ const inside=target&&hero.contains(target)&&!target.closest('header')&&!modal.open;
+ if(!inside){cur('shown',false);cur('label',false);hero.classList.remove('lc');return}
+ if(!dot.classList.contains('shown')){cx=tx;cy=ty;dot.style.transform=tag.style.transform='translate('+cx+'px,'+cy+'px)'}
+ cur('shown',true);hero.classList.add('lc');
+ cur('label',!!target.closest('.cut.on'));
+ if(!lag)lag=requestAnimationFrame(trail);
+}
+hero.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||!fine.matches||still.matches)return;
+ tx=e.clientX;ty=e.clientY;aim(e.target);
+});
+hero.addEventListener('pointerleave',()=>aim(null));
+hero.addEventListener('pointerdown',()=>cur('press',true));
+addEventListener('pointerup',()=>cur('press',false));
+addEventListener('scroll',()=>{if(dot.classList.contains('shown'))aim(document.elementFromPoint(tx,ty))},{passive:true});
+stage.addEventListener('click',e=>{if(e.target.closest('.cut.on')){aim(null);$('#unit3d').click()}});
+
+// Place list (after 21st.dev "Scroll 01", driven by hover and tap instead of scroll so the visitor keeps the pace):
+// the three views of K-Club are named beside the photo; pointing at a name brings its photo in.
+const plist=document.createElement('ul');plist.className='placelist';plist.setAttribute('aria-label','Views of K-Club Ubud');
+places.forEach(([sel,name],k)=>{
+ const li=document.createElement('li'),b=document.createElement('button');
+ b.type='button';b.dataset.k=k;b.textContent=name;b.setAttribute('aria-controls',sel.slice(1));
+ b.onclick=()=>changePlace(k-placeIndex);
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&k!==placeIndex)changePlace(k-placeIndex)};
+ li.append(b);plist.append(li);
+});
+$('.about-copy .pill').before(plist);
+const movePlace=changePlace;
+changePlace=function(step){movePlace(step);syncPlaces()};
+function syncPlaces(){for(const b of plist.querySelectorAll('button'))b.setAttribute('aria-current',+b.dataset.k===placeIndex)}
+syncPlaces();
+
+// Word reveal (after 21st.dev "Scroll word reveal"): the About and Visit paragraphs darken word by word as they scroll into reading position.
+const readers=still.matches?[]:[$('.about-copy p'),$('#visit p')].filter(Boolean);
+for(const p of readers){
+ const words=p.textContent.trim().split(/\s+/);p.textContent='';
+ words.forEach((w,k)=>{const s=document.createElement('span');s.className='w';s.textContent=w;p.append(s);if(k<words.length-1)p.append(' ')});
+}
+let reading=0;
+function read(){
+ reading=0;const vh=innerHeight,max=document.documentElement.scrollHeight-vh;
+ for(const p of readers){
+  const r=p.getBoundingClientRect();if(r.bottom<-vh||r.top>vh*2)continue;
+  const top=r.top+scrollY,s0=top-vh*.92,s1=Math.max(s0+1,Math.min(top-vh*.48,max-2));
+  const pr=Math.min(1,Math.max(0,(scrollY-s0)/(s1-s0))),ws=p.querySelectorAll('.w'),n=ws.length;
+  ws.forEach((w,k)=>{const a=n<2?0:k/(n-1)*.8;w.style.opacity=pr<=a?.2:pr>=a+.2?1:.2+.8*(pr-a)/.2});
+ }
+}
+if(readers.length){addEventListener('scroll',()=>{reading||=requestAnimationFrame(read)},{passive:true});addEventListener('resize',read);read()}
 
 decorate();show(selected,false);
 })();
