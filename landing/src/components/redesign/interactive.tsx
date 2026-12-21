@@ -1,10 +1,11 @@
 // Pointer-driven pieces, adapted from 21st.dev and restyled with the site's own fonts and colours:
 // - CursorLabel: https://21st.dev/@anasaran05/components/label-cursor
-// - Compare: https://21st.dev/@ibelick/components/image-comparison (hover mode)
+// - Compare: https://21st.dev/@diceui/components/compare-slider with the switch of https://21st.dev/@ibrandify/components/before-after-comparison
 // - Tilt: https://21st.dev/@ibelick/components/tilt
 // - Lens: https://21st.dev/@jatin-yadav05/components/image-reveal
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import { motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { animate, motion, useInView, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useGlide } from './modules'
 // The site's own motion switch (Reduce motion button), not the system setting alone: the button shows when the system asks for less motion.
 import { useReducedMotion } from '../../useScrollRect'
 
@@ -70,35 +71,129 @@ export function CursorLabel() {
   </motion.div>
 }
 
-// Two pictures in one frame. The split follows the mouse with no click; on touch it follows the finger.
-export function Compare({ left, right, className, children, cursor = 'Move' }: {
+// Two villas in one frame, split by a handle that stays where it is put.
+// Adapted from https://21st.dev/@diceui/components/compare-slider (drag handle, arrow keys, Home and End)
+// and the three-way switch of https://21st.dev/@ibrandify/components/before-after-comparison.
+// The split never follows the mouse on its own: it moves only when dragged, tapped, or set by the switch or the keys.
+export function Compare({ left, right, className, children, note, cursor = 'Drag' }: {
   left: { src: string; alt: string; label: string }
   right: { src: string; alt: string; label: string }
   className?: string
   children?: ReactNode
+  note?: ReactNode
   cursor?: string
 }) {
-  const target = useMotionValue(50)
-  const split = useSpring(target, { stiffness: 260, damping: 32 })
+  const frame = useRef<HTMLDivElement>(null)
+  const slider = useRef<HTMLDivElement>(null)
+  const calm = useReducedMotion()
+  const split = useMotionValue(50)
   const leftClip = useMotionTemplate`inset(0 ${useTransform(split, v => 100 - v)}% 0 0)`
   const line = useTransform(split, v => v + '%')
-  const [side, setSide] = useState<'left' | 'right' | null>(null)
-  const place = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect()
-    const at = Math.min(96, Math.max(4, ((event.clientX - box.left) / box.width) * 100))
-    target.set(at)
-    setSide(at < 50 ? 'right' : 'left')
+  const leftName = useTransform(split, [0, 40], [0.25, 1])
+  const rightName = useTransform(split, [60, 100], [1, 0.25])
+  const [preset, setPreset] = useState<'left' | 'both' | 'right' | null>('both')
+  const [dragging, setDragging] = useState(false)
+  const run = useRef<ReturnType<typeof animate> | null>(null)
+  const touched = useRef(false)
+  const press = useRef<{ id: number; x: number; y: number; moved: boolean; live: boolean; handle: boolean; from: number } | null>(null)
+  const glide = useGlide<HTMLDivElement>()
+  const seen = useInView(frame, { once: true, amount: 0.6 })
+
+  const say = (v: number) => {
+    const el = slider.current
+    if (!el) return
+    const share = Math.round(v)
+    el.setAttribute('aria-valuenow', String(share))
+    el.setAttribute('aria-valuetext', share >= 99 ? left.label + ' only' : share <= 1 ? right.label + ' only'
+      : left.label + ' ' + share + '%, ' + right.label + ' ' + (100 - share) + '%')
   }
-  return <div className={'rd-compare ' + (className ?? '')} data-cursor={cursor} data-side={side ?? undefined}
-    onPointerMove={place} onPointerDown={place}
-    onPointerLeave={() => { target.set(50); setSide(null) }}
-    role="group" aria-label={left.label + ' and ' + right.label}>
-    <img src={right.src} alt={right.alt} draggable={false} loading="lazy" />
-    <motion.img src={left.src} alt={left.alt} draggable={false} loading="lazy" style={{ clipPath: leftClip }} />
-    <motion.span className="rd-compare-line" style={{ left: line }} aria-hidden="true" />
-    <span className="rd-compare-name" data-at="left">{left.label}</span>
-    <span className="rd-compare-name" data-at="right">{right.label}</span>
-    {children}
+  useEffect(() => split.on('change', say), [split])
+  const settle = (v: number) => setPreset(v >= 99 ? 'left' : v <= 1 ? 'right' : Math.abs(v - 50) < 1 ? 'both' : null)
+  const stop = () => { run.current?.stop(); run.current = null; touched.current = true }
+  const glideTo = (to: number) => {
+    stop()
+    settle(to)
+    if (calm) { split.set(to); return }
+    run.current = animate(split, to, { type: 'spring', stiffness: 220, damping: 30 })
+  }
+  const at = (clientX: number) => {
+    const box = frame.current!.getBoundingClientRect()
+    return Math.min(100, Math.max(0, ((clientX - box.left) / box.width) * 100))
+  }
+
+  // Shown once when the frame first comes into view: the handle leans left and right, so it reads as something to move.
+  useEffect(() => {
+    if (!seen || calm || touched.current) return
+    run.current = animate(split, [50, 40, 58, 50], { duration: 1.8, ease: 'easeInOut', delay: 0.3 })
+  }, [seen, calm, split])
+
+  return <div className={'rd-compare-wrap ' + (className ?? '')}>
+    <div ref={frame} className="rd-compare" data-cursor={cursor} data-dragging={dragging || undefined}
+      onPointerDown={event => {
+        if (event.button !== 0) return
+        const onHandle = (event.target as Element).closest('.rd-compare-handle') !== null
+        // A mouse drags from anywhere. A finger drags from the handle at once, elsewhere only once it moves sideways,
+        // so the page still scrolls when the finger goes up or down over the photo.
+        const live = event.pointerType === 'mouse' || onHandle
+        press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, live, handle: onHandle, from: split.get() }
+        if (live) {
+          event.currentTarget.setPointerCapture(event.pointerId)
+          if (onHandle) { stop(); setDragging(true) }
+        }
+      }}
+      onPointerMove={event => {
+        const p = press.current
+        if (!p || p.id !== event.pointerId) return
+        const dx = event.clientX - p.x
+        const dy = event.clientY - p.y
+        if (!p.moved && Math.hypot(dx, dy) > 6) {
+          if (!p.live && Math.abs(dy) > Math.abs(dx)) { press.current = null; return }
+          p.moved = true
+          if (!p.live) { p.live = true; event.currentTarget.setPointerCapture(event.pointerId) }
+          stop()
+          setDragging(true)
+        }
+        // From the handle it moves by the distance dragged, so it never jumps under the finger.
+        if (p.moved) split.set(p.handle ? Math.min(100, Math.max(0, p.from + dx / frame.current!.clientWidth * 100)) : at(event.clientX))
+      }}
+      onPointerUp={event => {
+        const p = press.current
+        press.current = null
+        setDragging(false)
+        if (!p || p.id !== event.pointerId) return
+        if (p.moved) settle(split.get())
+        else if (!p.handle) glideTo(at(event.clientX))
+      }}
+      onPointerCancel={() => { press.current = null; setDragging(false) }}>
+      <img src={right.src} alt={right.alt} draggable={false} loading="lazy" />
+      <motion.img src={left.src} alt={left.alt} draggable={false} loading="lazy" style={{ clipPath: leftClip }} />
+      <motion.span className="rd-compare-name" data-at="left" style={{ opacity: leftName }}>{left.label}</motion.span>
+      <motion.span className="rd-compare-name" data-at="right" style={{ opacity: rightName }}>{right.label}</motion.span>
+      <motion.div ref={slider} className="rd-compare-handle" style={{ left: line }}
+        role="slider" tabIndex={0} aria-label={'Share of the photo showing ' + left.label + ' and ' + right.label}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={50} aria-valuetext={left.label + ' 50%, ' + right.label + ' 50%'}
+        onKeyDown={event => {
+          const step = event.shiftKey ? 20 : 5
+          const now = split.get()
+          const to = { ArrowLeft: now - step, ArrowDown: now - step, ArrowRight: now + step, ArrowUp: now + step, Home: 0, End: 100, PageDown: now - 20, PageUp: now + 20 }[event.key]
+          if (to === undefined) return
+          event.preventDefault()
+          const v = Math.min(100, Math.max(0, to))
+          // Arrow keys move the line at once, in even steps. Home, End and Page keys glide.
+          if (event.key.startsWith('Arrow')) { stop(); split.set(v); settle(v) } else glideTo(v)
+        }}>
+        <span className="rd-compare-grip" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8.5 6.5 4 11l4.5 4.5M13.5 6.5 18 11l-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
+      </motion.div>
+      {children}
+    </div>
+    <div className="rd-compare-switch" role="group" aria-label="Show" ref={glide}>
+      <button type="button" aria-pressed={preset === 'left'} onClick={() => glideTo(100)}>{left.label}</button>
+      <button type="button" aria-pressed={preset === 'both'} onClick={() => glideTo(50)}>Side by side</button>
+      <button type="button" aria-pressed={preset === 'right'} onClick={() => glideTo(0)}>{right.label}</button>
+      {note && <span className="rd-compare-note">{note}</span>}
+    </div>
   </div>
 }
 

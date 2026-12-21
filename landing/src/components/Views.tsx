@@ -6,10 +6,13 @@ import { useGlide } from './redesign/modules'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
 const views = property.views ?? []
+const shots = property.ring?.shots ?? []
 const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors duration-200'
 
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
-export default function Views() {
+// Embedded in the tour chapter it drops its own title and adds the villa's renders below the viewer:
+// a render of a room that also has a 360 photo opens that room in the viewer.
+export default function Views({ embedded = false }: { embedded?: boolean }) {
   const [villa, setVilla] = useState(0)
   const glide = useGlide<HTMLDivElement>()
   const [room, setRoom] = useState(0)
@@ -55,13 +58,21 @@ export default function Views() {
     setMoved(true)
   }
   const rooms = views[villa].rooms
+  const renders = shots.filter((s) => s.name.startsWith(views[villa].villa + ','))
+  const open = (i: number) => {
+    setRoom(i)
+    const top = canvas.current?.getBoundingClientRect().top ?? 0
+    if (top < 0 || top > innerHeight * 0.5) canvas.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'reduce' ? 'instant' : 'smooth' })
+    canvas.current?.focus({ preventScroll: true })
+  }
+  const Tag = embedded ? 'div' : 'section'
 
   return (
-    <section id="views" ref={section} className="relative z-20 px-6 md:px-10 pt-28 pb-12">
-      <Focus line="360°" italic="tour" />
+    <Tag id="views" ref={section as never} className={`relative z-20 px-6 md:px-10 ${embedded ? 'pt-10' : 'pt-28'} pb-12`}>
+      {!embedded && <Focus line="360°" italic="tour" />}
 
       {views.length > 1 && (
-        <div className="mt-12 flex gap-8" role="group" aria-label="Villa" ref={glide}>
+        <div className={`${embedded ? 'mt-0' : 'mt-12'} flex gap-8`} role="group" aria-label="Villa" ref={glide}>
           {views.map((v, i) => (
             <button
               key={v.villa}
@@ -139,6 +150,36 @@ export default function Views() {
           </button>
         ))}
       </div>
-    </section>
+
+      {embedded && renders.length > 0 && (
+        <div className="tour-renders" role="list" aria-label={`${views[villa].villa} renders`}>
+          {renders.map((s) => {
+            const label = s.name.split(', ')[1]
+            const match = rooms.findIndex((r) => r.name.toLowerCase() === label)
+            const body = (
+              <>
+                <img src={s.photo} alt={s.alt} loading="lazy" decoding="async" />
+                <span className="tour-render-cap">
+                  {label}
+                  {match >= 0 && <em>360°</em>}
+                </span>
+              </>
+            )
+            return (
+              <div role="listitem" key={s.name} className="tour-render">
+                {match >= 0 ? (
+                  <button type="button" data-cursor="Open 360°" aria-label={`Open the ${label} in 360°`} aria-pressed={match === room} onClick={() => open(match)}>
+                    {body}
+                  </button>
+                ) : (
+                  <figure>{body}</figure>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {embedded && <p className="tour-note">Renders. Rooms marked 360° open in the viewer above.</p>}
+    </Tag>
   )
 }

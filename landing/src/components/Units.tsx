@@ -28,11 +28,10 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
         <Reveal text="Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge." />
       </div>
       {sale.units.length === 2 && sale.units[0].photo && sale.units[1].photo &&
-        <Compare cursor={fine ? 'Move' : 'Slide'}
+        <Compare cursor="Drag"
           left={{ src: sale.units[0].photo, alt: sale.units[0].alt ?? sale.units[0].name, label: sale.units[0].name }}
-          right={{ src: sale.units[1].photo, alt: sale.units[1].alt ?? sale.units[1].name, label: sale.units[1].name }}>
-          <span className="rd-compare-hint">{fine ? 'Move the mouse across the photo' : 'Slide your finger across the photo'}. Renders.</span>
-        </Compare>}
+          right={{ src: sale.units[1].photo, alt: sale.units[1].alt ?? sale.units[1].name, label: sale.units[1].name }}
+          note={(fine ? 'Drag the handle or click the photo' : 'Drag the handle or tap the photo') + '. Renders'} />}
       <div className="units-body">
       <Prices {...prices} term={term} choose={choose} />
       <div className="unit-grid grid gap-x-10 gap-y-16 md:grid-cols-2">

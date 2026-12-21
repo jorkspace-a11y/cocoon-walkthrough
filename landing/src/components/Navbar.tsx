@@ -4,7 +4,7 @@ import { whatsappHref } from '../contact'
 
 // The film's own timeline at the foot of the screen moves between rooms, so the top bar stays this small.
 // Sale pages get menus instead of plain links: one dark panel that changes shape between them.
-const { sale, stack, views } = property
+const { sale, views } = property
 const navLinks = [
   !sale && views?.length && { label: '360°', href: '#views' },
   property.rooms?.length && { label: 'Photos', href: '#rooms' },
@@ -35,9 +35,7 @@ function VillasMenu() {
           <a href="#units" className={ITEM}>Compare villas and floor plans</a>
           <a href="./model/" className={ITEM}>Elegant Cocoon 3D model</a>
           <a href="#prices" className={ITEM}>Future prices</a>
-          <a href="#inside" className={ITEM}>Inside the villas</a>
-
-
+          <a href="#tour" className={ITEM}>Virtual tour and renders</a>
         </div>
       </div>
       <div className="relative w-[50%] overflow-hidden rounded-md">
@@ -47,25 +45,7 @@ function VillasMenu() {
   )
 }
 
-function StackMenu() {
-  const opened = useContext(MenuOpened)
-  const groups = [...new Set(stack!.shots.map((s) => s.group))]
-  return (
-    <div className="grid grid-cols-3 gap-x-5 gap-y-4 p-6 w-[34rem]">
-      {groups.map((g) => {
-        const shot = stack!.shots.find((s) => s.group === g)!
-        return (
-          <a key={g} href={g === 'The estate' ? '#plot-map' : '#wellness'} className="group block">
-            <img src={opened ? shot.photo : undefined} alt="" className="w-full aspect-[16/10] object-cover rounded-md opacity-90 group-hover:opacity-100 transition-opacity duration-200" />
-            <span className="mt-2 block text-[14px] text-white/80 group-hover:text-white transition-colors duration-200">{g}</span>
-          </a>
-        )
-      })}
-    </div>
-  )
-}
-
-const menus = [sale && { label: 'Villas', body: <VillasMenu /> }, stack && { label: stack.label, body: <StackMenu /> }].filter((m) => !!m)
+const menus = [sale && { label: 'Villas', body: <VillasMenu /> }].filter((m) => !!m)
 
 export default function Navbar() {
   const [open, setOpen] = useState<number | null>(null)
@@ -110,7 +90,7 @@ export default function Navbar() {
           <img src="./assets/project/logo-128.webp" alt={property.brand} width="97" height="128" className="h-12 md:h-16 w-auto" />
         </a>
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6">
-          <a href="#story" className={ITEM}>Our story</a>
+          <a href="#story" className={ITEM}>Story</a>
           {menus.map((m, i) => (
             <button
               key={m.label}
@@ -132,7 +112,7 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <a href="#views" className={ITEM}>360° tour</a>
+          <a href="#tour" className={ITEM}>Tour</a>
           <a href="#ownership" className={ITEM}>Ownership</a>
           <a href="#faq" className={ITEM}>Questions</a>
         </div>

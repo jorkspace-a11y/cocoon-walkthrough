@@ -154,7 +154,7 @@ export function MasterPlan() {
 
 export function EstateNav() {
   return <nav aria-label="Sections of the page" className="estate-links">
-    {Object.entries({ story: 'Our story', 'plot-map': 'Resort map', units: 'Villas', prices: 'Prices', wellness: 'The wellness', ownership: 'Ownership', reserve: 'Enquire' })
+    {Object.entries({ story: 'The K-Club story', units: 'Compare the villas', tour: 'Virtual tour', ownership: 'Ownership', faq: 'Questions', reserve: 'Enquire' })
       .map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
   </nav>
 }

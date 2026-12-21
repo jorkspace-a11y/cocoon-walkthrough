@@ -2,14 +2,11 @@ import './components/Experience.css'
 import { useLayoutEffect, useState } from 'react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
-import Rooms from './components/Rooms'
 import Units from './components/Units'
 import { usePrices } from './components/Prices'
-import Views from './components/Views'
-import Ring from './components/Ring'
 import Reserve from './components/Reserve'
 import { EstateNav } from './components/Story'
-import { StoryRedesign, MasterPlanRedesign, ExpansionRedesign, WellnessRedesign, OwnershipRedesign, InvestmentRedesign, ModelTourRedesign, FaqRedesign } from './components/redesign/Sections'
+import { StoryRedesign, TourChapter, OwnershipRedesign, FaqRedesign } from './components/redesign/Sections'
 import { CursorLabel } from './components/redesign/interactive'
 import Footer from './components/Footer'
 
@@ -38,16 +35,9 @@ function App() {
       <Scrollymation stay={stay} setStay={setStay}>
         <div className="estate"><EstateNav /></div>
         <StoryRedesign />
-        <MasterPlanRedesign />
-        <ExpansionRedesign />
         <Units prices={prices} stay={stay} setStay={setStay} />
-        <Ring />
-        <Views />
-        <WellnessRedesign />
-        <Rooms />
-        <ModelTourRedesign />
-        <OwnershipRedesign />
-        <InvestmentRedesign prices={prices} stay={stay} setStay={setStay} />
+        <TourChapter />
+        <OwnershipRedesign prices={prices} stay={stay} setStay={setStay} />
         <FaqRedesign />
         <Reserve prices={prices} stay={stay} setStay={setStay} />
         <Footer />

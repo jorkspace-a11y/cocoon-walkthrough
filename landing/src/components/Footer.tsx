@@ -27,11 +27,12 @@ export default function Footer() {
         )}
         <nav aria-label="Project">
           <p className={HEAD}>K-Club Ubud</p>
-          <a href="#story">Our story</a>
+          <a href="#story">The K-Club story</a>
           <a href="#plot-map">Resort master plan</a>
           <a href="#wellness">The wellness</a>
-          <a href="#units">Villas</a>
+          <a href="#units">Compare the villas</a>
           <a href="#prices">Future prices</a>
+          <a href="#tour">Virtual tour</a>
           <a href="#ownership">Ownership</a>
           <a href="#investment-schema">Investment scheme</a>
           <a href="#faq">Questions</a>
