@@ -1100,6 +1100,7 @@ openDetail=function(j){
 /* ---------- Interactive modules adapted from 21st.dev: structure and behaviour only, FEEL fonts and colours ---------- */
 
 // Counting readouts (after 21st.dev "Number Ticker"): numbers in a readout count up when the machine changes.
+// Counting, the word reveal and the cursor label change colour or numbers, not position, so they stay on with Reduce motion; slides become jumps.
 // Screen readers get the final line once; the counting copy is hidden from them.
 function tick(el,text){
  cancelAnimationFrame(el._tick);el.textContent='';
@@ -1110,7 +1111,7 @@ function tick(el,text){
   if(k%2){const n=document.createElement('span');n.className='num';n.style.minWidth=p.length+'ch';n.textContent=p;nums.push([n,+p]);vis.append(n)}
   else if(p)vis.append(p);
  }
- if(!nums.length||still.matches)return;
+ if(!nums.length)return;
  const t0=performance.now();
  const step=now=>{
   const t=Math.min(1,(now-t0)/950),e=1-Math.pow(1-t,3);
@@ -1178,7 +1179,7 @@ for(const el of [dot,tag]){el.setAttribute('aria-hidden','true');document.body.a
 const cur=(name,on)=>{dot.classList.toggle(name,on);tag.classList.toggle(name,on)};
 let tx=0,ty=0,cx=0,cy=0,lag=0;
 function trail(){
- cx+=(tx-cx)*.38;cy+=(ty-cy)*.38;dot.style.transform=tag.style.transform='translate('+cx+'px,'+cy+'px)';
+ const k=still.matches?1:.38;cx+=(tx-cx)*k;cy+=(ty-cy)*k;dot.style.transform=tag.style.transform='translate('+cx+'px,'+cy+'px)';
  lag=Math.abs(tx-cx)+Math.abs(ty-cy)>.4?requestAnimationFrame(trail):0;
 }
 function aim(target){
@@ -1190,7 +1191,7 @@ function aim(target){
  if(!lag)lag=requestAnimationFrame(trail);
 }
 hero.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||!fine.matches||still.matches)return;
+ if(e.pointerType!=='mouse'||!fine.matches)return;
  tx=e.clientX;ty=e.clientY;aim(e.target);
 });
 hero.addEventListener('pointerleave',()=>aim(null));
@@ -1216,7 +1217,7 @@ function syncPlaces(){for(const b of plist.querySelectorAll('button'))b.setAttri
 syncPlaces();
 
 // Word reveal (after 21st.dev "Scroll word reveal"): the About and Visit paragraphs darken word by word as they scroll into reading position.
-const readers=still.matches?[]:[$('.about-copy p'),$('#visit p')].filter(Boolean);
+const readers=[$('.about-copy p'),$('#visit p')].filter(Boolean);
 for(const p of readers){
  const words=p.textContent.trim().split(/\s+/);p.textContent='';
  words.forEach((w,k)=>{const s=document.createElement('span');s.className='w';s.textContent=w;p.append(s);if(k<words.length-1)p.append(' ')});
