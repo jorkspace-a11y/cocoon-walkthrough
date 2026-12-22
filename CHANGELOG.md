@@ -3,6 +3,28 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V23c, 22 Dec 2026: resort master plan restored, then released to production
+
+Client instruction (22 Dec, 17:14 Makassar time): the V23b master plan was wrong. Restore the original interactive
+master plan exactly, with the floating photo preview over the aerial, then release V23b to production.
+
+### Resort master plan
+- Before (V23b): the preview sat in the side column under the index, with a clip-path photo wipe, a number and a Planned tag on the card.
+- Why: rejected by the client. The floating preview over the aerial is part of the approved design.
+- Now: the `MasterPlan` code and CSS of production (`b6c5487`) are back unchanged: floating dark card beside the
+  pin, same side and height rules, same spring and photo cross-fade, hidden when the pointer leaves. The V23b side
+  column CSS, the `.mp-shots` wipe and the photo preloading are deleted. The only differences from production are
+  the cursor badge "Point", which stays removed (V23 brief), and the fix below.
+- Fix, touch tablets: between 821 and 1100 px on a touch screen, production squeezed the place card into a
+  zero-width column (measured 24 px wide, 276 to 452 px tall). Those screens now get the phone layout: card under
+  the map at full width with Prev and Next. Mouse users at those widths still get the floating card.
+  Files: `redesign/redesign.css` (two `:has(.mp-card-static)` rules).
+- Boundaries: the floating card stays inside the map for all eight places at 900, 1024, 1101, 1280, 1366, 1440,
+  1920, 2560 and 3840 px wide, also while switching fast (29 switches in under 4 s, 0 px outside). No change was needed.
+- Files: `redesign/Sections.tsx`, `redesign/redesign.css`.
+- Evidence: matching screenshots and recordings, production against corrected, in QA.md.
+- 21st.dev: the Slideshow reference (id 25998) that V23b used for the wipe is no longer in the code.
+
 ## V23, 22 Dec 2026: back to the original creative direction
 
 Brief: the client rejected the V22 visual direction. The live site is the visual baseline again; V22 keeps only its
@@ -33,9 +55,9 @@ technical gains. V22 stays at `preview-v22.html` and on branch `v22`.
 - Reference: https://21st.dev/@unlumen/components/scroll-reveal-image (unchanged idea).
 - Files: `redesign/ui.tsx`. QA: layout shift on scroll 0.000 at 360, 390, 430 and five wider sizes.
 
-### Resort master plan
+### Resort master plan (V23b, rejected by the client on 22 Dec and reverted in V23c)
 - Before: on a mouse, a card floated beside the hovered pin and covered other pins (pin 1 covered 3 pins, pin 4 covered 2; measured). Between 821 and 1100 px on a touch screen the card sat in a zero-width column.
-- Now: the preview of the chosen place sits in the side column under the index on desktop, and under the map with Prev and Next below 1100 px. The aerial stays clear. Pins, index and preview stay in sync; the preview shows the place number and a Planned tag; pins say "planned" to screen readers.
+- Then: the preview of the chosen place sits in the side column under the index on desktop, and under the map with Prev and Next below 1100 px. The aerial stays clear. Pins, index and preview stay in sync; the preview shows the place number and a Planned tag; pins say "planned" to screen readers.
 - The preview photo wipes down over the last one (clip-path), the last one stays under it until covered, so no blank frame. All eight photos load once the map is first used.
 - Reference: https://21st.dev/@youcefbnm/components/slideshow (clip-path wipe; its staggered hover text was not used).
 - The pulse on the chosen pin now also stops with the site's Reduce motion button.

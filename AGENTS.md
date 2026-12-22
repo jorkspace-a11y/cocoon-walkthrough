@@ -13,8 +13,12 @@ Source: `landing/` (Vite, React 19, Tailwind 4, motion/react, TypeScript).
 
 ## The visual authority
 
-The live production site is the design benchmark. Its source is branch `modules-v7` at commit `b6c5487`
-("Remove the render note from the footer"), published as `main` 19d7025.
+The original production site is the design benchmark: branch `modules-v7` at commit `b6c5487`
+("Remove the render note from the footer"), published as `main` 19d7025 until 22 Dec 2026. On 22 Dec 2026 V23c
+(the original sections plus the approved V23 fixes) went live from branch `v23`.
+
+The Resort master plan is locked, with its floating photo preview over the aerial. The client rejected a version
+that moved the preview beside the index. Read "Resort master plan (locked)" in DESIGN_SYSTEM.md before touching it.
 
 Do not introduce new visual concepts. Every change from the original must solve a specific problem you can show
 (a measurement, a screenshot, a wrong figure). Record the problem in CHANGELOG.md before you call the change done.
@@ -24,14 +28,14 @@ The protected design register is in DESIGN_SYSTEM.md.
 
 | Branch | What it holds | Rule |
 | --- | --- | --- |
-| `main` | Production `index.html`, previews, bundles in `opening/`, assets | Only built files and assets. Never source. |
+| `main` | Production: `landing/` source, the built `index.html`, previews, bundles in `opening/`, assets | Every push rebuilds Cloudflare from `landing/` here, so only validated source goes on `main`. |
 | `modules-v7` | V21 source: the original sections, the v19 investment simulator, the v20/v21 cinema hero | Rollback. Do not move it. |
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
-| `v23` | Current work: original sections plus the technical gains of V22 | Work here. |
+| `v23` | Current work: original sections plus the technical gains of V22. Live since 22 Dec 2026 (V23c). | Work here, merge into `main` to release. |
 
 ## Hard rules from the client
 
-- Never overwrite production (`index.html` on `main`, the Cloudflare project) without the client's explicit go.
+- Never overwrite production (`main`, the Cloudflare project) without the client's explicit go.
 - No em dashes. No marketing filler words. No helper lines under headings, no captions, no notes under blocks.
 - No purple gradients, glow, glassmorphism, identical cards, cursor badges (OPEN, DRAG, ZOOM), instruction badges.
 - Never show a future calendar date. Future points read "In N days", "In 6 months", "At delivery".
@@ -52,12 +56,22 @@ PREVIEW=1 npx vite build --outDir dist-preview   # the preview build posts the e
 
 Then copy `dist-preview/index.html` to the repo root as `preview.html` and `dist-preview/opening/*` into `opening/`,
 and commit only those files (plus any new asset folders) to `main`. Keep `preview-v21.html` and `preview-v22.html`.
-Each push to `main` also runs the "Publish Cocoon" workflow; production only changes if `index.html` changes.
+Each push to `main` also runs the "Publish Cocoon" workflow, which rebuilds Cloudflare from `main`'s `landing/`:
+a preview-only push republishes the same production page, so never push unreleased source to `main`.
 
 ## Going live (only on the client's go)
 
-Prerender (`landing/prerender.mjs`), `npm run build`, copy `dist/index.html` to `index.html` and `dist/opening/*` to `opening/`,
-commit to `main`, push.
+1. On `v23`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
+2. Merge `v23` into `main` (a worktree of `origin/main` keeps your branch untouched).
+3. `npm run build`, copy `dist/index.html` to `index.html` and `dist/opening/*` to `opening/`, serve the repo root,
+   run `CHROME=/usr/bin/google-chrome node prerender.mjs http://localhost:8765/index.html` (it rewrites
+   `landing/seo-text.html`), then build and copy again.
+4. Commit and push `main`. The "Publish Cocoon" workflow runs `npm ci`, `npm test`, `npm run build`, packs the site
+   with `landing/stage-pages.py --dist`, deploys to Cloudflare Pages (project `k-club-cocoon`), then checks that
+   `https://k-club-cocoon.pages.dev/revision.txt` holds the commit and that `/api/investment-details` answers the
+   CORS preflight. GitHub Pages serves the committed `index.html`.
+5. Open https://k-club-cocoon.pages.dev/ in a real browser: bundle name, sections, master plan. Never send a test
+   enquiry to production; the form handler is `landing/lead-worker.mjs` (deployed as `_worker.js`).
 
 ## Data
 
