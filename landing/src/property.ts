@@ -50,7 +50,7 @@ export const property: Property = {
   description: '19 one-bedroom Cocoon villas for sale inside K-Club Ubud, an open resort in Bali. Compare the two villas, see today\'s price and tour one in 3D.',
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
-  film: { dir: './aerial', count: 312 },
+  film: { dir: './aerial/hd', count: 312 },
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },
@@ -70,7 +70,7 @@ export const property: Property = {
     { label: 'Management', value: 'Full' },
   ],
 
-  closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/frame-0312.jpg' },
+  closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/hd/frame-0312.webp' },
 
   booking: {
     whatsapp: '6287700151000',

@@ -6,14 +6,15 @@ import { property } from './src/property.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = `${property.film.dir}/frame-0001.jpg`
+const firstFrame = `${property.film.dir}/frame-0001.webp`
+const shareImage = `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
 function shareTags() {
   const { url, brand, villa, description } = property
   if (!url) return ''
   const site = url.replace(/\/$/, '')
-  const image = site + firstFrame.replace(/^\./, '')
+  const image = site + shareImage.replace(/^\./, '')
   const title = property.title ?? `${villa}, ${brand}`
   // One graph: the page, the resort it is about, and the questions shown on the page.
   const data = {
