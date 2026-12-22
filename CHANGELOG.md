@@ -13,8 +13,8 @@ performance, QA evidence, limits. "Researched" means looked at and not built.
 - Rollback: push `main` back to `94453aa` (V21 home page and the V23b preview), or rebuild `modules-v7`.
 
 ### Repository cleanup
-- `opening/`: 78 old build files no page used (18.6 MB) removed: 31 bundles and stylesheets of earlier builds and
-  their source maps. 35 files remain, the ones used by `index.html`, `preview.html`, `preview-v21.html`,
+- `opening/`: 78 old build files no page used (18.6 MB) removed: 46 scripts, 16 stylesheets and 16 source maps
+  from earlier builds. 35 files remain, the ones used by `index.html`, `preview.html`, `preview-v21.html`,
   `preview-v22.html`, `404.html`, `elegant.html`, `model/` and `feel/`. Each of those pages was loaded before and
   after: no missing file, no script error. The files stay in Git history.
 - Branches: deleted six work branches already contained in `main`:
