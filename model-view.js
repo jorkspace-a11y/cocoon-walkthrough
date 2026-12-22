@@ -22,13 +22,13 @@
     dialog=document.createElement('dialog');
     dialog.className='model-dialog';
     dialog.setAttribute('aria-label','Elegant Cocoon 3D concept model');
-    dialog.innerHTML='<div class="model-header"><div class="model-heading"><h2>Elegant Cocoon</h2><span>3D concept model</span></div>'+tool('close','Close model')+'</div>'+
+    dialog.innerHTML='<div class="model-header"><div class="model-heading"><h2>Elegant Cocoon <span>Concept model</span></h2></div>'+tool('close','Close model')+'</div>'+
       '<div class="model-area"><canvas class="model-canvas" tabindex="0" aria-label="Interactive 3D model. Drag or use the arrow keys to rotate. Pinch, scroll or use plus and minus to zoom."></canvas>'+
       '<div class="model-pins"></div><div class="model-tools">'+tool('plus','Zoom in')+tool('minus','Zoom out')+tool('reset','Reset view')+'</div>'+
       '<div class="model-state" role="status"><span></span><progress max="100" value="0"></progress><button type="button" hidden>Try again</button></div></div>'+
       '<div class="model-bottom"><nav aria-label="Model views" class="model-presets">'+
       locations.map(([key,label])=>'<button type="button" data-view="'+key+'">'+label+'</button>').join('')+
-      '</nav><span class="model-hint" aria-live="polite"></span></div>';
+      '</nav></div>';
     document.body.appendChild(dialog);
     canvas=$('.model-canvas');
     area=$('.model-area');
@@ -92,7 +92,6 @@
     renderer=null;
     dialog.removeAttribute('data-loaded');
     $('.model-pins').replaceChildren();
-    $('.model-hint').textContent='';
     all('.model-presets button').forEach(b=>{b.disabled=true;b.removeAttribute('aria-pressed')});
   }
   function close(){
@@ -246,7 +245,7 @@
     scene.environment=environment.texture;
     resources.add(environment);
     scene.environmentIntensity=.65;
-    const shadow=new T.Mesh(new T.PlaneGeometry(48,48),new T.ShadowMaterial({color:0x413628,opacity:.23}));
+    const shadow=new T.Mesh(new T.PlaneGeometry(48,48),new T.ShadowMaterial({color:0x000000,opacity:.42}));
     shadow.rotation.x=-Math.PI/2;
     shadow.position.set(0,-.6,-3.8);
     shadow.receiveShadow=true;
@@ -312,7 +311,7 @@
       if(!current())return;
       const w=area.clientWidth,h=area.clientHeight;
       if(w<1||h<1)return;
-      webgl.setPixelRatio(Math.min(mobile?1.35:1.6,window.devicePixelRatio||1,1700/Math.max(w,h)));
+      webgl.setPixelRatio(mobile?Math.min(1.5,window.devicePixelRatio||1,2000/Math.max(w,h)):Math.min(2,Math.max(1.5,window.devicePixelRatio||1),3400/Math.max(w,h)));
       webgl.setSize(w,h,false);
       queue();
     }
@@ -367,7 +366,6 @@
         pin('bathroom',0,4.2,-7.6);
       }
       for(const btn of all('.model-presets button'))btn.setAttribute('aria-pressed',String(btn.dataset.view===requested));
-      $('.model-hint').textContent=(indoors?'Drag to look around':'Drag to rotate')+(mobile?' · Pinch to zoom':' · Scroll to zoom');
       resize();
       if(!document.documentElement.hasAttribute('data-reduced-motion')&&canvas.animate){
         animation?.cancel();
