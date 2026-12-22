@@ -17,6 +17,13 @@ export function estimate(price: number, deposit: number, resale: number) {
   }
 }
 
+// One year of K-Club's projected return at a rate inside its published range, on the full purchase price.
+export function annualAt(price: number, rate: number) {
+  const [low, high] = projection
+  if (!Number.isFinite(rate) || rate < low || rate > high) throw new Error('Rate outside K-Club projection')
+  return Math.round(price * Math.round(rate * 10) / 1000)
+}
+
 export function pricePoints(quote: Quote | undefined, unit: { launch?: string; delivery?: string }) {
   // In the absence of a quote, keep the two known endpoints available.
   // Never turn an offline launch figure into a current asking price.

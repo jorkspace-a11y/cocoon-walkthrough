@@ -1,7 +1,8 @@
 // Run with node prices.test.mjs
 import assert from 'node:assert/strict'
 import { readListing } from './src/quote.ts'
-import { estimate, example, pricePoints } from './src/investment.ts'
+import { annualAt, estimate, example, pricePoints } from './src/investment.ts'
+import { priceOnDay, schedule } from './src/quote.ts'
 
 // K-Club's static HTML on 17 December 2026 still contained prices from November.
 const text = `
@@ -38,4 +39,17 @@ assert.throws(() => estimate(0, 150000, 499000))
 assert.deepEqual(pricePoints(undefined, { launch: '€369,000', delivery: '€419,000' }),
   { launch: 369000, price: null, delivery: 419000 })
 assert.equal(pricePoints(elegant, {}).price, elegant.price)
+// Buddy's validation baseline, 22 December 2026: Kokoon at €368,155 with K-Club's example.
+assert.deepEqual(estimate(368155, 150000, 499000), { balance: 218155, annual: [55223, 58905], difference: 130845 })
+assert.deepEqual([annualAt(368155, 15), annualAt(368155, 16), annualAt(368155, 15.5)], [55223, 58905, 57064])
+assert.equal(annualAt(368155, 15.299999999), annualAt(368155, 15.3))
+assert.throws(() => annualAt(368155, 14.9))
+assert.throws(() => annualAt(368155, 16.1))
+// The return is never computed on the down payment.
+assert.equal(estimate(368155, 0, 499000).annual[0], estimate(368155, 300000, 499000).annual[0])
+// K-Club's own table on 22 December 2026: today, in 6 months (180 days), delivery.
+const dec22 = schedule.today(Date.parse('2026-12-22T05:00:00Z'))
+const kok = { launch: 349000, delivery: 389000 }, ele = { launch: 369000, delivery: 419000 }
+assert.deepEqual([priceOnDay(kok, dec22), priceOnDay(kok, dec22 + 180), priceOnDay(kok, schedule.length)], [368155, 385056, 389000])
+assert.deepEqual([priceOnDay(ele, dec22), priceOnDay(ele, dec22 + 180)], [392944, 414070])
 console.log('investment estimates ok')

@@ -17,7 +17,7 @@ const duration = (Date.UTC(2027, 7, 1) - start) / day
 const offsets = [1, 7, 30, 180, 365]
 
 // Days on K-Club's schedule: 0 is launch, length is delivery.
-export const schedule = {length: duration, today: (at: number) => Math.min(duration, Math.max(0, Math.floor((at - start) / day)))}
+export const schedule = {start, length: duration, today: (at: number) => Math.min(duration, Math.max(0, Math.floor((at - start) / day)))}
 // The asking price on a day of the schedule.
 export function priceOnDay({launch, delivery}: Pick<Quote, 'launch' | 'delivery'>, d: number) {
   return Math.round(launch + (delivery - launch) * Math.min(duration, Math.max(0, d)) / duration)

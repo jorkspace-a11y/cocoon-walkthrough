@@ -149,58 +149,6 @@
 .mag-facts dd { margin: 0; font: 400 clamp(64px, 7vw, 140px)/.85 var(--font-condensed); color: #fff; }
 .mag-facts dt { margin-top: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #ffffffb3; }
 
-/* Investment */
-#investment-schema.rd {
-  padding: clamp(80px, 9vw, 170px) 0;
-  & .rd-wrap { padding: 0 var(--edge); }
-  & .rd-inv-head { display: flex; justify-content: space-between; align-items: end; gap: 24px 4vw; flex-wrap: wrap; margin-bottom: clamp(36px, 4vw, 80px); }
-  & .rd-inv { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 5vw; align-items: start; }
-  & .rd-small { font-size: 12px; line-height: 1.6; color: var(--muted); max-width: 62ch; }
-}
-.rd-switch { display: flex; gap: 28px; }
-.rd-switch button {
-  font: 400 clamp(30px, 2.6vw, 48px)/1 var(--font-condensed);
-  text-transform: uppercase;
-  color: #ffffff59;
-  min-height: 48px;
-  border-bottom: 2px solid transparent;
-  transition: color .25s, border-color .25s;
-}
-#investment-schema.rd .rd-switch [aria-checked=true] { color: var(--ink); border-bottom-color: var(--ink); }
-.rd-ledger { border-top: 1px solid var(--ink); }
-.rd-ledger-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 20px;
-  align-items: center;
-  min-height: 66px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 12px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.rd-ledger-row > :first-child { color: var(--muted); }
-.rd-ledger-row .rd-range { grid-column: 1 / -1; }
-.rd-ledger .rd-digits, .rd-num, .rd-money {
-  font: 400 clamp(28px, 2.3vw, 42px)/1 var(--font-condensed);
-  letter-spacing: 0;
-  color: var(--ink);
-  text-align: right;
-}
-.rd-ledger .rd-ledger-total { min-height: 140px; }
-.rd-ledger .rd-ledger-total .rd-digits { font-size: clamp(72px, 7.6vw, 150px); line-height: .85; }
-.rd-ledger [role=alert] { color: #f0a27a; text-transform: none; letter-spacing: 0; font-size: 14px; }
-#investment-schema.rd .rd-ledger .rd-small { margin-top: 20px; text-transform: none; letter-spacing: 0; }
-#investment-schema.rd .rd-ledger .rd-actions { margin-top: 28px; }
-.rd-money { display: inline-flex; align-items: baseline; justify-self: end; border-bottom: 1px solid var(--ink); }
-.rd-money input { width: 6.4ch; border: 0; background: none; font: inherit; color: inherit; text-align: right; padding: 2px 0; }
-.rd-money input:focus { outline: none; }
-.rd-range { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: none; cursor: pointer; }
-.rd-range::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
-.rd-range::-moz-range-track { height: 1px; background: var(--ink); }
-.rd-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 0; }
-.rd-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 0; }
 .rd-digits { display: inline-flex; justify-content: flex-end; white-space: nowrap; }
 .rd-digits > span { display: inline-flex; }
 .rd-digit { position: relative; display: inline-grid; overflow: hidden; }
@@ -214,7 +162,7 @@
   .mag-pins span { width: 26px; height: 26px; font-size: 15px; }
   .mag-facts dd { font-size: 56px; }
   .mag-banner-short { height: auto; min-height: 100svh; }
-  .mag-bottom, .rd .mag-head, #investment-schema.rd .rd-inv { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .mag-bottom, .rd .mag-head { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   :is(#story, #plot-map, #expansion, #units, #wellness, #tour, #model-tour-section, #ownership, #investment-schema, #faq).rd .mag-h { font-size: min(21vw, 120px); }
   .mag-over .mag-credit { display: none; }
   .mag-floor { position: static; max-width: none; padding: 22px var(--edge) 8px; background: none; }
@@ -368,31 +316,6 @@ html[data-reduced-motion] .rd-digit > [aria-hidden] { display: none; }
   .mag-term h3 { color: var(--ink); }
 }
 
-/* Investment: one villa's price on a rising line. It draws in once, then a click or drag along it picks the day the figures use. */
-.rd-path { position: relative; height: clamp(220px, 22vw, 330px); margin: 64px 30px 96px 8px; cursor: ew-resize; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
-.rd-path:focus-visible { outline: 1px solid var(--ink); outline-offset: 18px; }
-.rd-path svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.rd-path-ahead { stroke: #f4f1e859; stroke-width: 1.5; stroke-dasharray: 5 7; opacity: 0; transition: opacity .7s; }
-.rd-path-done { stroke: var(--ink); stroke-width: 2.5; }
-.rd-path[data-ready] .rd-path-ahead { opacity: 1; }
-.rd-path-point { position: absolute; width: 0; height: 0; pointer-events: none; }
-.rd-path-point i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink); background: var(--bg); transition: transform .3s var(--ease), background .25s; }
-.rd-path-point[data-on] i { background: var(--ink); transform: scale(1.45); }
-.rd-path-point[data-point=delivery] { opacity: 0; transition: opacity .6s; }
-.rd-path[data-ready] .rd-path-point[data-point=delivery] { opacity: 1; }
-.rd-path[data-ready] .rd-path-point[data-point=delivery][data-hide] .rd-path-label { opacity: 0; }
-.rd-path-label { position: absolute; top: 16px; display: grid; gap: 6px; white-space: nowrap; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: left; transition: opacity .15s; }
-.rd-path-label b { font: 400 clamp(26px, 2.3vw, 42px)/1 var(--font-condensed); letter-spacing: 0; color: #f4f1e88c; transition: color .25s; font-variant-numeric: tabular-nums; }
-.rd-path-point[data-on] .rd-path-label b { color: var(--ink); }
-.rd-path [data-point=launch] .rd-path-label { left: 0; top: 22px; }
-.rd-path [data-point=price] .rd-path-label { left: 22px; top: 10px; }
-.rd-path [data-point=delivery] .rd-path-label { right: 0; top: 22px; justify-items: end; text-align: right; }
-.rd-path-cursor { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px var(--bg); pointer-events: none; }
-.rd-path-cursor[data-peek] { background: var(--bg); border: 1.5px solid var(--ink); }
-.rd-path-tag { position: absolute; translate: 0 -100%; display: grid; gap: 4px; justify-items: end; text-align: right; white-space: nowrap; pointer-events: none;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.rd-path-tag b { font: 400 clamp(26px, 2.3vw, 42px)/1 var(--font-condensed); letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
-@media (hover: none) { .rd-path { cursor: auto; } }
 
 @keyframes rd-pulse { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -420,8 +343,6 @@ html[data-reduced-motion] .rd-digit > [aria-hidden] { display: none; }
   .mag-term .mag-lead { grid-column: 2; }
   .mag-term-more { grid-column: 2; grid-row: 3; }
   .mag-term { grid-template-rows: auto auto 1fr; }
-  .rd-path { margin: 64px 16px 92px 4px; }
-  .rd-path-label b, .rd-path-tag b { font-size: 22px; }
   .focus-h { font-size: min(20vw, 110px); }
 }
 
@@ -474,8 +395,6 @@ html[data-reduced-motion] .faq-row::before, html[data-reduced-motion] .faq-row h
   .mag-places { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
   .mag-places button { justify-self: start; text-align: left; color: #ffffffc2; }
   .rd-compare-name[data-at=right] { bottom: 60px; }
-  .rd-money input { padding: 10px 0; }
-  .rd-range { height: 40px; }
 }
 
 /* Sliding underline (modules.tsx, useGlide): one line per row of tabs, moved under the chosen word */
@@ -489,8 +408,6 @@ html[data-reduced-motion] .faq-row::before, html[data-reduced-motion] .faq-row h
 .glide.glide-on::after { opacity: 1; }
 .glide.glide-snap::after { transition: none; }
 .mag-places.glide [aria-pressed=true] { border-bottom-color: transparent; }
-#investment-schema.rd .rd-switch.glide { --gh: 2px; --gc: var(--ink); }
-#investment-schema.rd .rd-switch.glide [aria-checked=true] { border-bottom-color: transparent; }
 #views [aria-label=Villa].glide button[aria-pressed=true] { border-color: transparent; }
 .periods.glide { --glift: 10px; }
 .periods.glide button[aria-pressed=true] { text-decoration: none; }
