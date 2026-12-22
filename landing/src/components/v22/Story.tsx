@@ -180,11 +180,13 @@ export function Grounds22() {
     else if (e.key === '0' || e.key === 'Escape') whole()
   }
   // Keep the view inside the frame when the window changes size.
+  // The observer reports once on start; only real size changes after that re-clamp, so a zoom in flight is never cut short.
   useEffect(() => {
-    const ro = new ResizeObserver(() => go(x.get(), y.get(), k.get(), false))
+    let first = true
+    const ro = new ResizeObserver(() => { if (first) first = false; else go(x.get(), y.get(), k.get(), false) })
     ro.observe(frame.current!)
     return () => ro.disconnect()
-  })
+  }, [])
 
   const place = active === null ? null : places[active]
   return <section id="plot-map" className="v22 gr" aria-labelledby="gr-h">
@@ -213,9 +215,9 @@ export function Grounds22() {
         <button type="button" aria-label="Zoom out" onClick={() => { const { w, h } = size(); zoomAt(1 / 1.5, w / 2, h / 2) }}>−</button>
         <button type="button" className="gr-whole" onClick={whole} disabled={!zoomed && active === null}>Whole resort</button>
       </div>
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {place && <motion.div key={place.name} className="gr-info" data-side={place.x > 55 ? 'left' : 'right'} aria-live="polite"
-          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: calm ? 0 : 0.35, ease: EASE }}
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: calm ? 0 : 0.15 } }} transition={{ duration: calm ? 0 : 0.35, ease: EASE }}
           onPointerDown={e => e.stopPropagation()}>
           {place.photo && <Img photo={place.photo} sizes="(max-width: 820px) 100vw, 26vw" />}
           <div className="gr-info-text">
