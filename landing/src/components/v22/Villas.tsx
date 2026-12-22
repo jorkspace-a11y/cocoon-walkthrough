@@ -64,12 +64,34 @@ export function Villas22({ prices, stay, setStay }: StayProps & { prices: Return
   const choose = (i: number) => { setDir(i > v ? 1 : -1); pick(i) }
   const show = (i: number) => { setDir(i >= ri ? 1 : -1); setRoomName(rooms[(i + rooms.length) % rooms.length].name) }
   const quote = prices.data?.units[villa.name]
+
+  // Once the section is close, fetch the pictures a tap can bring next, so a switch never shows an empty stage.
+  const root = useRef<HTMLElement>(null)
+  const [warm, setWarm] = useState(false)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setWarm(true); watch.disconnect() } }, { rootMargin: '700px 0px' })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!warm) return
+    const other = villas[1 - v].rooms
+    for (const r of [rooms[(ri + 1) % rooms.length], rooms[(ri - 1 + rooms.length) % rooms.length], other.find(o => o.name === room.name) ?? other[0]]) {
+      if (!r?.photo) continue
+      const img = new Image()
+      img.sizes = '100vw'
+      if (r.photo.srcSet) img.srcset = r.photo.srcSet
+      img.src = r.photo.src
+    }
+  }, [warm, v, ri])
   const total = quote?.total ?? unit.total
   const left = total - (quote?.sold ?? unit.sold)
   const checked = prices.data ? new Date(prices.data.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Makassar', day: 'numeric', month: 'short' }) : null
   const from = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'
 
-  return <section id="units" className="v22 vl" aria-label="The two villas">
+  return <section ref={root} id="units" className="v22 vl" aria-label="The two villas">
     <h2 className="sr-only">Compare Kokoon and Elegant Cocoon</h2>
     <div className="vl-top">
       <Switch v={v} choose={choose} />

@@ -271,8 +271,8 @@ html[data-reduced-motion] .v22 *, html[data-reduced-motion] .v22 *::before, html
   .gr-info img { height: 100%; aspect-ratio: auto }
   .gr-pin { font-size: 12px }
   .gr-pin span { padding: 4px 5px }
-  /* Small plan: names only for the chosen place, or once zoomed in */
-  .gr-frame:not([data-zoomed]) .gr-pin:not([aria-pressed='true']) span { display: none }
+  /* Small plan: only the chosen place carries its name; the list under the plan names them all */
+  .gr-pin:not([aria-pressed='true']) span { display: none }
   .gr-tools { position: static; justify-content: flex-end; margin-top: 8px }
   .wl-open { min-height: 0; display: grid }
   .wl-open > img { position: static; aspect-ratio: 4 / 3; height: auto }
