@@ -6,7 +6,7 @@ import { property } from './src/property.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = `${property.film.dir}/frame-0001.webp`
+const firstFrame = property.reel?.poster ?? `${property.film.dir}/frame-0001.webp`
 const shareImage = `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
@@ -68,7 +68,7 @@ const slots: Record<string, string> = {
   title: esc(property.title ?? property.brand),
   description: esc(property.description),
   firstFrame: esc(firstFrame),
-  firstFrameSmall: esc(`${property.film.dir}/m/frame-0001.webp`),
+  firstFrameSmall: esc(property.reel?.posterSmall ?? `${property.film.dir}/m/frame-0001.webp`),
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
   fonts: `<style>${fontFaces}</style>`,
   motion: motionSetting,

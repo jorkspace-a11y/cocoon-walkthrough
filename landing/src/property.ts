@@ -19,6 +19,8 @@ type Property = {
   title?: string
   description: string
   film: { dir: string; count: number }
+  // The opening film as one video: a window on it opens to full screen as you scroll. Without it, the page opens on the frame-by-frame film above.
+  reel?: { src: string; srcSmall: string; poster: string; posterSmall: string; place: string }
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
   stops: Stop[]
@@ -49,8 +51,10 @@ export const property: Property = {
   title: 'Cocoon Villas for Sale at K-Club Ubud, Bali',
   description: '19 one-bedroom Cocoon villas for sale inside K-Club Ubud, an open resort in Bali. Compare the two villas, see today\'s price and tour one in 3D.',
 
-  // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
+  // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
+  // The same walkthrough as a 13 s loop: 1920 wide, and a portrait cut for phones.
+  reel: { src: './films/cocoon-film.mp4', srcSmall: './films/cocoon-film-m.mp4', poster: './films/cocoon-film.webp', posterSmall: './films/cocoon-film-m.webp', place: 'K-Club Ubud' },
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },

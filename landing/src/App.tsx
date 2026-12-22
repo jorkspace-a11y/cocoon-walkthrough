@@ -2,6 +2,8 @@ import './components/Experience.css'
 import { useLayoutEffect, useState } from 'react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
+import FilmWindow from './components/FilmWindow'
+import { property } from './property'
 import Units from './components/Units'
 import { usePrices } from './components/Prices'
 import Reserve from './components/Reserve'
@@ -30,18 +32,22 @@ function App() {
     })
   }, [])
 
+  const page = (
+    <>
+      <div className="estate"><EstateNav /></div>
+      <StoryRedesign />
+      <Units prices={prices} stay={stay} setStay={setStay} />
+      <TourChapter />
+      <OwnershipRedesign prices={prices} stay={stay} setStay={setStay} />
+      <FaqRedesign />
+      <Reserve prices={prices} stay={stay} setStay={setStay} />
+      <Footer />
+    </>
+  )
+
   return (
     <main className="relative bg-[#0a0a0a]">
-      <Scrollymation stay={stay} setStay={setStay}>
-        <div className="estate"><EstateNav /></div>
-        <StoryRedesign />
-        <Units prices={prices} stay={stay} setStay={setStay} />
-        <TourChapter />
-        <OwnershipRedesign prices={prices} stay={stay} setStay={setStay} />
-        <FaqRedesign />
-        <Reserve prices={prices} stay={stay} setStay={setStay} />
-        <Footer />
-      </Scrollymation>
+      {property.reel ? <FilmWindow>{page}</FilmWindow> : <Scrollymation stay={stay} setStay={setStay}>{page}</Scrollymation>}
       <CursorLabel />
     </main>
   )
