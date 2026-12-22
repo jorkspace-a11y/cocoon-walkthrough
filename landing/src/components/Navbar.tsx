@@ -89,7 +89,7 @@ export default function Navbar() {
         <a href="#villa" className="flex items-center gap-2.5 shrink-0 min-h-11">
           <img src="./assets/project/logo-128.webp" alt={property.brand} width="97" height="128" className="h-12 md:h-16 w-auto" />
         </a>
-        <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6">
+        <div className="hidden md:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2 items-center gap-5 lg:gap-6">
           <a href="#story" className={ITEM}>Story</a>
           {menus.map((m, i) => (
             <button

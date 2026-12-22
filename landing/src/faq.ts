@@ -4,6 +4,7 @@ const [kokoon, elegant] = property.sale!.units
 
 // Plain answers, one fact per sentence, so search engines and AI assistants can quote them as written.
 // The page shows them and the build also writes them into the page head as FAQ structured data.
+// Owner stays are answered in the ownership section above, so they are not asked again here.
 export const faq: { q: string; a: string }[] = [
   {
     q: 'What is Cocoon at K-Club Ubud?',
@@ -15,15 +16,11 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: 'What is the difference between Kokoon and Elegant Cocoon?',
-    a: 'Kokoon is about 158 m² on one level, and its bedroom opens onto the terrace. Elegant Cocoon is listed at 165 m² over two levels, with a private bedroom above the lounge. Both have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck.',
+    a: 'Kokoon is 158.4 m² on one level, and its bedroom opens onto the terrace. Elegant Cocoon is 161 m² over two levels, with a private bedroom above the lounge. Both have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck.',
   },
   {
     q: 'How much does a Cocoon villa cost?',
     a: `K-Club lists Kokoon from ${kokoon.launch} at launch to ${kokoon.delivery} at delivery, and Elegant Cocoon from ${elegant.launch} to ${elegant.delivery}. The price rises each day between launch and delivery. Prices from cocoon.kclububud.com on 17 December 2026. Ask K-Club for today's price.`,
-  },
-  {
-    q: 'Can owners stay in their villa?',
-    a: 'Yes. Under the proposed programme, owners reserve an agreed period each year for their own stays. The rest of the time, K-Club rents the villa to resort guests and handles bookings, guest services and upkeep.',
   },
   {
     q: 'What is the wellness at K-Club Ubud?',

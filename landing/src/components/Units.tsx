@@ -5,7 +5,7 @@ import type { StayProps } from '../booking'
 import { property, type Unit } from '../property'
 import type { Quote } from '../quote'
 import { Compare } from './redesign/interactive'
-import { Reveal } from './redesign/modules'
+import { Reveal, useGlide } from './redesign/modules'
 import PriceChart from './PriceChart'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
@@ -26,8 +26,32 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
   useEffect(() => {
     if (open) dialog.current?.showModal()
   }, [open])
+  // The same room of both villas in the photo: 0 is outside, then each room both villas have a photo of.
+  // A tap marks the room at once; the photo changes once both new pictures are decoded, so the frame never goes blank.
+  const [room, setRoom] = useState(0)
+  const [want, setWant] = useState(0)
+  const roomsGlide = useGlide<HTMLDivElement>()
   if (!sale?.units.length) return null
   const [a, b] = sale.units
+  const shared = (a?.rooms ?? []).filter(r => b?.rooms?.some(o => o.name === r.name)).map(r => r.name)
+  const views = ['Outside', ...shared]
+  const pictureOf = (u: Unit, i: number) => {
+    const r = i ? u.rooms?.find(o => o.name === views[i]) : undefined
+    return r ? { src: r.src, srcSet: r.srcSet, alt: r.alt } : { src: u.photo!, srcSet: u.srcSet, alt: u.alt ?? u.name }
+  }
+  const SIZES = '(max-width: 820px) 100vw, 62vw'
+  const fetchRoom = (i: number) => Promise.all([a, b].map(u => {
+    const { src, srcSet } = pictureOf(u, i)
+    const img = new Image()
+    img.sizes = SIZES
+    if (srcSet) img.srcset = srcSet
+    img.src = src
+    return img.decode().catch(() => undefined)
+  }))
+  const pick = (i: number) => {
+    setWant(i)
+    fetchRoom(i).then(() => setWant(now => { if (now === i) setRoom(i); return now }))
+  }
   const { data, state } = prices
   const lines = sale.units.flatMap(u => data?.units[u.name] ? [{ name: u.name, q: data.units[u.name] }] : [])
   return (
@@ -38,9 +62,13 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
       </div>
       <div className="vs">
         {a?.photo && b?.photo &&
-          <Compare className="vs-compare" cursor="Drag" tilt={5} split={split} sizes="(max-width: 820px) 100vw, 62vw"
-            left={{ src: a.photo, srcSet: a.srcSet, alt: a.alt ?? a.name, label: a.name }}
-            right={{ src: b.photo, srcSet: b.srcSet, alt: b.alt ?? b.name, label: b.name }} />}
+          <Compare className="vs-compare" tilt={5} split={split} sizes={SIZES}
+            left={{ ...pictureOf(a, room), label: a.name }}
+            right={{ ...pictureOf(b, room), label: b.name }}
+            aside={views.length > 1 && <div className="mag-places vs-rooms" role="group" aria-label="Room" ref={roomsGlide}>
+              {views.map((name, i) => <button key={name} type="button" aria-pressed={i === want}
+                onPointerEnter={() => fetchRoom(i)} onFocus={() => fetchRoom(i)} onClick={() => pick(i)}>{name}</button>)}
+            </div>} />}
         <div className="vs-panel">
           {data && lines.length === 2 && <PriceChart lines={lines} at={data.at} shown={side} />}
           {sale.units.map((u, i) =>

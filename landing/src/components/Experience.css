@@ -113,3 +113,18 @@ body:has(dialog[open]){overflow:hidden}
  .stack-short{display:block;font-size:13px}
  #stack nav button[aria-current=true]{text-decoration:none}
 }
+/* Enquiry form: checks under each field, how much is filled, and a confirmation that names the villa and the number */
+#reserve form input[aria-invalid=true]{border-bottom-color:#e8a48c}
+.lead-error{display:block;margin-top:8px;font:14px/1.4 var(--font-sans);color:#f0b9a5}
+.lead-progress{display:flex;align-items:center;gap:14px;margin-bottom:18px;font:14px var(--font-sans);color:#ffffffb3}
+.lead-progress span{flex:none;font-variant-numeric:tabular-nums}
+.lead-progress i{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.lead-progress b{height:2px;background:#ffffff33;transition:background .3s}
+.lead-progress b[data-on]{background:#fff}
+.lead-done{display:grid;gap:18px;color:#fff}
+.lead-done-h{margin:0;font-size:36px;line-height:1.1;outline:none}
+.lead-done p:not(.lead-done-h){margin:0;font:16px/1.6 var(--font-sans);max-width:40ch;color:#ffffffd9}
+.lead-done-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;padding-top:6px}
+.lead-wa{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:6px;background:#ededed;color:#0a0a0a;font:500 15px var(--font-sans);transition:background .2s}
+.lead-wa:hover{background:#fff}
+.lead-again{min-height:44px;font:15px var(--font-sans);text-decoration:underline;text-underline-offset:4px}

@@ -1,5 +1,4 @@
 // Pointer-driven pieces, adapted from 21st.dev and restyled with the site's own fonts and colours:
-// - CursorLabel: https://21st.dev/@anasaran05/components/label-cursor
 // - Compare: https://21st.dev/@diceui/components/compare-slider with the switch of https://21st.dev/@ibrandify/components/before-after-comparison
 // - Tilt: https://21st.dev/@ibelick/components/tilt
 // - Lens: https://21st.dev/@jatin-yadav05/components/image-reveal
@@ -20,56 +19,7 @@ export function useFinePointer() {
   return fine
 }
 
-// A dot that follows the mouse and grows into a word over anything marked data-cursor="Word".
-// Mouse only, and off when the visitor asks for less motion.
-export function CursorLabel() {
-  const fine = useFinePointer()
-  const calm = useReducedMotion()
-  const on = fine && !calm
-  const [label, setLabel] = useState<string | null>(null)
-  const [shown, setShown] = useState(false)
-  const rx = useMotionValue(-100)
-  const ry = useMotionValue(-100)
-  const x = useSpring(rx, { stiffness: 520, damping: 40, mass: 0.5 })
-  const y = useSpring(ry, { stiffness: 520, damping: 40, mass: 0.5 })
-  const text = useRef('')
-
-  useEffect(() => {
-    if (!on) return
-    document.documentElement.classList.add('has-cursor-label')
-    const read = (under: Element | null) => {
-      const next = under?.closest?.<HTMLElement>('[data-cursor]')?.dataset.cursor || null
-      if (next) text.current = next
-      setLabel(next)
-    }
-    const move = (event: globalThis.PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      rx.set(event.clientX)
-      ry.set(event.clientY)
-      read(event.target as Element | null)
-      setShown(true)
-    }
-    // The page can slide under a still mouse, so look again at what is under it after a scroll.
-    const scrolled = () => read(document.elementFromPoint(rx.get(), ry.get()))
-    const leave = () => setShown(false)
-    addEventListener('pointermove', move, { passive: true })
-    addEventListener('scroll', scrolled, { passive: true })
-    document.addEventListener('pointerleave', leave)
-    return () => {
-      document.documentElement.classList.remove('has-cursor-label')
-      removeEventListener('pointermove', move)
-      removeEventListener('scroll', scrolled)
-      document.removeEventListener('pointerleave', leave)
-    }
-  }, [on, rx, ry])
-
-  if (!on) return null
-  return <motion.div aria-hidden="true" className="cursor-label" style={{ x, y }}
-    animate={{ opacity: shown && label ? 1 : 0, scale: label ? 1 : 0.2 }}
-    transition={{ type: 'spring', stiffness: 420, damping: 30 }}>
-    <span>{label ?? text.current}</span>
-  </motion.div>
-}
+// V23: the cursor label (OPEN, DRAG, ZOOM, Point, Look) is gone; the native cursor stays.
 
 // Two villas in one frame, split by a handle that stays where it is put.
 // Adapted from https://21st.dev/@diceui/components/compare-slider (drag handle, arrow keys, Home and End)
@@ -77,13 +27,13 @@ export function CursorLabel() {
 // The split never follows the mouse on its own: it moves only when dragged, tapped, or set by the switch or the keys.
 // With tilt, the frame leans towards the mouse like the 3D model card, and lies flat while the handle is dragged.
 type Side = { src: string; srcSet?: string; alt: string; label: string }
-export function Compare({ left, right, className, children, note, cursor = 'Drag', sizes, tilt, split: shared }: {
+export function Compare({ left, right, className, children, note, aside, sizes, tilt, split: shared }: {
   left: Side
   right: Side
   className?: string
   children?: ReactNode
   note?: ReactNode
-  cursor?: string
+  aside?: ReactNode
   sizes?: string
   tilt?: number
   split?: MotionValue<number>
@@ -133,7 +83,7 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
     run.current = animate(split, [50, 40, 58, 50], { duration: 1.8, ease: 'easeInOut', delay: 0.3 })
   }, [seen, calm, split])
 
-  const photo = <div ref={frame} className="rd-compare" data-cursor={cursor} data-dragging={dragging || undefined}
+  const photo = <div ref={frame} className="rd-compare" data-dragging={dragging || undefined}
       onPointerDown={event => {
         if (event.button !== 0) return
         const onHandle = (event.target as Element).closest('.rd-compare-handle') !== null
@@ -201,6 +151,7 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
       <button type="button" aria-pressed={preset === 'right'} onClick={() => glideTo(0)}>{right.label}</button>
       {note && <span className="rd-compare-note">{note}</span>}
     </div>
+    {aside}
   </div>
 }
 

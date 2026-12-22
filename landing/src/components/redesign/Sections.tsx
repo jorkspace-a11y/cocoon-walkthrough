@@ -2,12 +2,10 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useReducedMotion } from '../../useScrollRect'
 import type { StayProps } from '../../booking'
-import { estimate, example, pricePoints, projection } from '../../investment'
-import { dayWords, priceAt, schedule } from '../../quote'
-import PricePath from './PricePath'
+import InvestmentSimulator from './Simulator'
 import { property } from '../../property'
 import { faq } from '../../faq'
-import { eur, type usePrices } from '../Prices'
+import { type usePrices } from '../Prices'
 import { AnimateDigits, ScrollRevealImage } from './ui'
 import { Reveal, useGlide } from './modules'
 import { Drift, Lens, Tilt, useFinePointer, useSeen } from './interactive'
@@ -90,7 +88,7 @@ function MasterPlan() {
       onPointerLeave={event => event.pointerType === 'mouse' && setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
-      <div className="mp-map" data-cursor={fine ? 'Point' : undefined}>
+      <div className="mp-map">
         <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" decoding="async" />
         {/* What each number stands for, read out by screen readers and by crawlers that skip the hover card */}
         <ul className="sr-only">
@@ -148,7 +146,6 @@ const shot = (code: string) => {
 export function WellnessBrief() {
   const [active, select] = useState(0)
   const glide = useGlide<HTMLDivElement>()
-  const fine = useFinePointer()
   const calm = useReducedMotion()
   const [facts, seen] = useSeen<HTMLDListElement>()
   const [title, main, other, copy] = floors[active]
@@ -160,9 +157,9 @@ export function WellnessBrief() {
         <h3 className="mag-h mag-h-sub">The wellness{' '}<br />next door</h3>
         <Reveal text="On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort: four floors of pools, dining, recovery and treatment rooms." />
         <dl className="mag-facts" ref={facts}>
-          <div><dt>Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
+          <div><dt>Planned Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
           <div><dt>Hectares of resort</dt><dd><AnimateDigits value={seen ? '3.4' : '0.0'} /></dd></div>
-          <div><dt>Floors of wellness</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
+          <div><dt>Planned wellness floors</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
         </dl>
       </div>
       <div className="wb-floors">
@@ -170,7 +167,7 @@ export function WellnessBrief() {
           {floors.map(([label], i) => <button key={label} type="button" aria-pressed={i === active}
             onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>Level {i + 1}</button>)}
         </div>
-        <figure className="wb-photo" data-cursor={fine ? 'Look' : undefined}>
+        <figure className="wb-photo">
           <Lens src={back.src} alt={back.alt} active under={
             <AnimatePresence initial={false}>
               <motion.img key={front.src} src={front.src} alt={front.alt} loading="lazy" draggable={false}
@@ -221,118 +218,23 @@ export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof
         <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={18} />
       </figure>
     </div>
-    <InvestmentRedesign {...props} />
+    <InvestmentSimulator {...props} />
   </section>
 }
 
-const units = property.sale?.units ?? []
-function Money({ label, value, change, invalid }: { label: string; value: string; change: (v: string) => void; invalid: boolean }) {
-  const [editing, edit] = useState(false)
-  return <span className="rd-money">€<input aria-label={label + ' in euros'} inputMode="numeric" type="text" autoComplete="off"
-    aria-invalid={invalid}
-    value={editing || !value ? value : Number(value).toLocaleString('en-IE')}
-    onFocus={event => event.currentTarget.select()}
-    onBlur={() => edit(false)}
-    onChange={event => {
-      const text = event.target.value.replace(/[€ ,]/g, '')
-      if (/^\d{0,8}$/.test(text)) {
-        edit(true)
-        change(text)
-      }
-    }}
-    onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} /></span>
-}
-
-function InvestmentRedesign({ prices, stay, setStay }: StayProps & { prices: ReturnType<typeof usePrices> }) {
-  const [index, select] = useState(0)
-  const [chosen, choose] = useState<number | null>(null)
-  const [deposit, setDeposit] = useState(String(example.deposit))
-  const [resale, setResale] = useState(String(example.resale))
-  const glide = useGlide<HTMLDivElement>()
-  const unit = units[index]
-  if (!unit) return null
-  const quote = prices.data?.units[unit.name]
-  const { launch, delivery, price: now } = pricePoints(quote, unit)
-  const end = Math.round(schedule.length)
-  const today = quote && prices.data ? schedule.today(prices.data.at) : null
-  const ends = launch !== null && delivery !== null && delivery > launch ? { launch, delivery, price: now } : null
-  // Until someone picks a day the figures are today's, or launch's when there is no live price.
-  const day = chosen ?? today ?? 0
-  const price = !ends ? (day === 0 ? launch : null)
-    : today !== null && now !== null ? priceAt({ ...ends, price: now }, day, today)
-    : day === 0 ? launch : day === end ? delivery : null
-  const words = day === today ? (prices.state === 'ok' ? 'today' : 'last verified')
-    : day === 0 ? 'at launch' : day === end ? 'at delivery' : dayWords(day, today, end).toLowerCase()
-  const result = price !== null ? estimate(price, deposit ? Number(deposit) : NaN, resale ? Number(resale) : NaN) : null
-
-  return <div id="investment-schema" className="rd rd-mag">
-    <div className="rd-wrap">
-      <header className="rd-inv-head">
-        <h3 className="mag-h mag-h-sub">Investment scheme</h3>
-        <div role="radiogroup" aria-label="Villa" className="rd-switch" ref={glide}>
-          {units.map((villa, i) => <button key={villa.name} type="button" role="radio" aria-checked={i === index}
-            onClick={() => select(i)}>{villa.name}</button>)}
-        </div>
-      </header>
-      <div className="rd-inv">
-        <div className="rd-inv-left">
-          <PricePath prices={ends} today={today} day={day} pick={choose} status={prices.state === 'checking' ? 'Checking K-Club' : prices.state === 'ok' ? 'ok' : 'Prices unavailable'} />
-          <p className="rd-small">Prices rise each day between launch and delivery. Source: cocoon.kclububud.com{prices.data ? ', checked ' + new Date(prices.data.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Makassar', dateStyle: 'medium' }) : ''}.</p>
-        </div>
-
-        {price === null || !result ? <p>Ask K-Club for an updated price.</p> : <div className="rd-ledger">
-          <div className="rd-ledger-row rd-ledger-total">
-            <span>Purchase price, {words}</span>
-            <AnimateDigits value={eur(price)} />
-          </div>
-          <div className="rd-ledger-row">
-            <label htmlFor="rd-deposit">Down payment</label>
-            <Money label="Down payment" value={deposit} change={setDeposit} invalid={result.balance === null} />
-            <input id="rd-deposit" className="rd-range" type="range" min={0} max={price} step={1000}
-              value={Math.min(price, Number(deposit) || 0)} aria-valuetext={eur(Math.min(price, Number(deposit) || 0))}
-              onChange={event => setDeposit(event.target.value)} />
-          </div>
-          <div className="rd-ledger-row">
-            <span>Balance to pay</span>
-            {result.balance === null ? <span role="alert">Enter €0 to {eur(price)}</span> : <AnimateDigits value={eur(result.balance)} />}
-          </div>
-          <div className="rd-ledger-row">
-            <span>Annual return, K-Club projection of {projection.join('% to ')}%</span>
-            <span className="rd-num">{eur(result.annual[0])} to {eur(result.annual[1])}</span>
-          </div>
-          <div className="rd-ledger-row">
-            <label>Resale price</label>
-            <Money label="Resale price" value={resale} change={setResale} invalid={result.difference === null} />
-          </div>
-          <div className="rd-ledger-row">
-            <span>Difference before costs</span>
-            {result.difference === null ? <span role="alert">Enter a resale price</span> :
-              <AnimateDigits value={(result.difference > 0 ? '+' : '') + eur(result.difference)} />}
-          </div>
-          <p className="rd-small">K-Club’s example uses {eur(example.deposit)} down and a {eur(example.resale)} resale price. The return applies K-Club’s projection to the full purchase price and is not guaranteed. The difference excludes fees, taxes and financing costs. Resale value can fall.</p>
-          <div className="rd-actions">
-            <a className="rd-button" href="#reserve" onClick={() => setStay({ ...stay, unit: unit.name })}>Request the {unit.name} documents</a>
-          </div>
-        </div>}
-      </div>
-    </div>
-  </div>
-}
-
-export function TourChapter() {
+export function TourChapter({ unit, pick }: { unit?: string; pick?: (unit: string) => void }) {
   return <section id="tour" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Virtual{' '}<br />tour</h2>
     </div>
-    <Views embedded />
+    <Views embedded prefer={unit} onVilla={pick} />
     <ModelTour />
   </section>
 }
 
 function ModelTour() {
-  const fine = useFinePointer()
   return <div id="model-tour-section" className="rd rd-mag">
-    <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
+    <a id="model-tour" href="./model/">
       <div className="mt-text">
         <h3 className="mag-h mag-h-sub">Walk through{' '}<br />Elegant Cocoon{' '}<br />in 3D</h3>
         <span className="mag-link">Open the 3D model</span>

@@ -17,6 +17,11 @@ function Tour360({ villa, src }: { villa: string; src: string }) {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   const [live, setLive] = useState(false)
+  // When the villa changes, the tour on screen stays until the next one has loaded, then the new one replaces it.
+  const [frames, setFrames] = useState<{ src: string; villa: string; ready: boolean }[]>([])
+  useEffect(() => {
+    setFrames(now => now.some(f => f.src === src) ? now : [...now.filter(f => f.ready).slice(-1), { src, villa, ready: false }])
+  }, [src, villa])
   useEffect(() => {
     const el = box.current
     if (!el) return
@@ -26,11 +31,22 @@ function Tour360({ villa, src }: { villa: string; src: string }) {
     away.observe(el)
     return () => { load.disconnect(); away.disconnect() }
   }, [])
+  const wanted = useRef(src)
+  wanted.current = src
+  const loaded = (done: string) => setFrames(now => {
+    const marked = now.map(f => f.src === done ? { ...f, ready: true } : f)
+    const shown = marked.find(f => f.src === wanted.current)
+    return shown?.ready ? [shown] : marked
+  })
   return (
     <div ref={box} className="tour-frame" data-live={live || undefined}>
-      {near && <iframe key={src} src={src} title={`360 tour of the ${villa}, room by room`} allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowFullScreen />}
+      {near && frames.map(f => <iframe key={f.src} src={f.src} title={`360 tour of the ${f.villa}, room by room`}
+        data-waiting={f.src === src && !f.ready && frames.length > 1 ? '' : undefined}
+        aria-hidden={f.src !== src || undefined} tabIndex={f.src !== src ? -1 : undefined}
+        onLoad={() => loaded(f.src)}
+        allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowFullScreen />)}
       {!live && (
-        <button type="button" className="tour-start" data-cursor="Start" onClick={() => setLive(true)}>
+        <button type="button" className="tour-start" onClick={() => setLive(true)}>
           <span className="tour-start-ring" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 5.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
           </span>
@@ -45,7 +61,7 @@ const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors dura
 
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
 // Embedded in the tour chapter it drops its own title and shows the team's tour of each villa.
-export default function Views({ embedded = false }: { embedded?: boolean }) {
+export default function Views({ embedded = false, prefer, onVilla }: { embedded?: boolean; prefer?: string; onVilla?: (villa: string) => void }) {
   const [villa, setVilla] = useState(0)
   const glide = useGlide<HTMLDivElement>()
   const [room, setRoom] = useState(0)
@@ -56,6 +72,13 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<ReturnType<typeof sphere>>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
+
+  // The villa picked elsewhere on the page (compare, investment scheme, form) opens here too.
+  useEffect(() => {
+    const at = views.findIndex(v => v.villa === prefer)
+    if (at < 0) return
+    setVilla(now => { if (now !== at) setRoom(0); return at })
+  }, [prefer])
 
   useEffect(() => {
     if (!section.current) return
@@ -108,6 +131,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
               onClick={() => {
                 setVilla(i)
                 setRoom(0)
+                onVilla?.(v.villa)
               }}
               className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/75 hover:text-white/80'}`}
               style={embedded ? CONDENSED : SERIF}
@@ -124,7 +148,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
           <a className="tour-open" href={kuula.src.replace('&fs=0', '&fs=1')} target="_blank" rel="noreferrer">Open the {kuula.villa} tour full screen ↗</a>
         </>
       ) : (<>
-      <div data-cursor="Drag" className="relative mt-6 overflow-hidden rounded-md bg-white/5">
+      <div className="relative mt-6 overflow-hidden rounded-md bg-white/5">
         <canvas
           ref={canvas}
           tabIndex={0}

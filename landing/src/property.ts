@@ -7,10 +7,40 @@ export type Fact = { label: string; value: string }
 export type Room = { name: string; photo: string; alt: string; portrait?: boolean }
 // One type of villa for sale. Counts and prices are copied from the seller, so check them before each release.
 // facts: big figure and its word, shown under the price. srcSet: sharper copies of photo for large screens.
-export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][] }
+// Sizes come from K-Club's floor plans (Kokoon 158.4 m², Elegant Cocoon 161 m²); areas are the plan's own breakdown in m².
+export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][]; areas?: [string, string][]; rooms?: RoomPhoto[] }
+// One room of a villa as a still photo, shown against the same room of the other villa in the compare.
+export type RoomPhoto = { name: string; src: string; srcSet?: string; alt: string }
 // A 360 degree photo: one equirectangular image, twice as wide as it is tall.
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
+
+type HeroPlace = { corner: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'; x: number; y: number }
+export type HeroFilm = {
+  version: string
+  desktop: { src: string; poster: string }
+  mobile: { src: string; poster: string }
+  words: { intro: string; the: string; name: string; by: string; brand: string }
+  place: { desktop: HeroPlace; mobile: HeroPlace }
+  timing: { intro: number; title: number; signature: number; nav: number }
+}
+// The cinematic opening: the top-down aerial in 4K, then the camera's journey through the villa, driven by scrolling.
+export type Cinema = {
+  version: string
+  // The opening still: files are base-{width}.avif and .webp. Phones get an upright slice (base-m-{width}),
+  // cut around focus (0 left edge, 1 right edge) so it matches the film's first frame.
+  still: { base: string; widths: number[]; phone: number[]; focus: number; alt: string }
+  // Frames of the journey, in order: each segment is a folder of frame-0001.webp... (phones read the m/ copy).
+  // A generated bridge shot goes in as its own segment between two cuts of the film.
+  segments: { dir: string; from: number; to: number }[]
+  // Frame numbers (in the joined list, from 1) that end on a hard cut: scrolling dissolves across them.
+  cuts: number[]
+  // Frame ranges the source rushes through (a fast drone move): they get more scrolling, so they read slowly.
+  slow: [number, number][]
+  // Places the visitor can jump to. focus: the part of the frame kept in view when the screen is narrower than
+  // 16:9 (0 left edge, 1 right edge). The first chapter's focus must equal still.focus, or the still and film would not line up.
+  chapters: { frame: number; name: string; focus?: number }[]
+}
 
 type Property = {
   brand: string
@@ -19,6 +49,10 @@ type Property = {
   title?: string
   description: string
   film: { dir: string; count: number }
+  // The opening film, full screen. Without it, the page opens on the frame-by-frame film above.
+  heroFilm?: HeroFilm
+  cinema?: Cinema
+  shareImage?: string // picture for link previews (JPEG, 1200x630)
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
   stops: Stop[]
@@ -49,8 +83,43 @@ export const property: Property = {
   title: 'Cocoon Villas for Sale at K-Club Ubud, Bali',
   description: '19 one-bedroom Cocoon villas for sale inside K-Club Ubud, an open resort in Bali. Compare the two villas, see today\'s price and tour one in 3D.',
 
-  // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
+  // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
+  // HERO FILM. Placeholder: the Kokoon walkthrough above, upscaled to 4K, looped with a dissolve.
+  // Final footage from Han: drop the files into films/hero/ under the same four names and raise `version`
+  // (or point the paths at new names). Nothing else in the hero needs to change.
+  heroFilm: {
+    version: '1',
+    desktop: { src: './films/hero/desktop.mp4', poster: './films/hero/desktop.webp' }, // 1920x1080 or larger, 16:9
+    mobile: { src: './films/hero/mobile.mp4', poster: './films/hero/mobile.webp' }, // 1080x1920, 9:16, used up to 820 px wide
+    words: { intro: 'Introducing', the: 'THE', name: 'COCOON', by: 'by', brand: 'KClub Ubud' },
+    // Which corner the words sit in, and how far in from the two edges (x in vw, y in svh).
+    // Move them away from whatever the final footage frames in that corner.
+    place: { desktop: { corner: 'bottom-left', x: 4.2, y: 7 }, mobile: { corner: 'bottom-left', x: 5.5, y: 9 } },
+    // Seconds after the footage starts: each part of the words, then the menu.
+    timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
+  },
+  // CINEMATIC OPENING (brief of 22 Dec): the K-Club Kokoon film's first frame, upscaled to 3840 x 2160 and checked
+  // against the original (no shift, same layout). Uses the words, corner and timing of heroFilm above.
+  // When a bridge shot is approved, add it as a segment and move the frame numbers after it.
+  cinema: {
+    version: '1',
+    still: { base: './films/aerial/top', widths: [1280, 1920, 2560, 3840], phone: [810, 1215], focus: 0.58, alt: 'Cocoon villas at K-Club Ubud from above, between the paths and the jungle' },
+    segments: [{ dir: './aerial/hd', from: 1, to: 312 }],
+    cuts: [48, 85, 104, 133, 161, 200, 222, 251, 278],
+    slow: [[21, 37]],
+    chapters: [
+      { frame: 1, name: 'Aerial', focus: 0.58 },
+      { frame: 44, name: 'Villa', focus: 0.55 },
+      { frame: 70, name: 'Terrace', focus: 0.65 },
+      { frame: 120, name: 'Lounge', focus: 0.5 },
+      { frame: 147, name: 'Study', focus: 0.45 },
+      { frame: 183, name: 'Bedroom', focus: 0.35 },
+      { frame: 237, name: 'Bathroom', focus: 0.6 },
+      { frame: 296, name: 'Pool', focus: 0.4 },
+    ],
+  },
+  shareImage: './photos/cover/share.jpg',
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },
@@ -83,8 +152,18 @@ export const property: Property = {
     italic: 'the villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
-      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158', 'm²'], ['1', 'level'], ['1', 'bedroom']] },
-      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['165', 'm²'], ['2', 'levels'], ['1', 'bedroom']] },
+      { name: 'Kokoon', size: '158.4 m²', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158.4', 'm²'], ['1', 'level'], ['1', 'bedroom']], areas: [['Building', '108.2'], ['Decking', '50'], ['Jacuzzi and ice bath', '6']],
+        rooms: [
+          { name: 'Living', src: './photos/inside-kokoon-lounge.webp', alt: 'The Kokoon lounge and dining table, glass walls open to the trees' },
+          { name: 'Bedroom', src: './photos/inside-kokoon-bedroom.webp', alt: 'The Kokoon bedroom, its wardrobe and the doors to the terrace' },
+          { name: 'Bathroom', src: './photos/inside-kokoon-bathroom.webp', alt: 'The Kokoon bathroom, marble walls, a stone basin and a planted courtyard' },
+        ] },
+      { name: 'Elegant Cocoon', size: '161 m²', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['161', 'm²'], ['2', 'levels'], ['1', 'bedroom']], areas: [['Ground floor', '70'], ['First floor', '91']],
+        rooms: [
+          { name: 'Living', src: './photos/inside-elegant-lounge.webp', srcSet: './photos/inside-elegant-lounge.webp 1440w, ./photos/full/inside-elegant-lounge.webp 3840w', alt: 'The Elegant Cocoon lounge, the stairs rising to the bedroom' },
+          { name: 'Bedroom', src: './photos/inside-elegant-bedroom.webp', srcSet: './photos/inside-elegant-bedroom.webp 1440w, ./photos/full/inside-elegant-bedroom.webp 3840w', alt: 'The Elegant Cocoon bedroom on the first floor' },
+          { name: 'Bathroom', src: './photos/inside-elegant-bathroom.webp', srcSet: './photos/inside-elegant-bathroom.webp 1440w, ./photos/full/inside-elegant-bathroom.webp 3840w', alt: 'The Elegant Cocoon bathroom, two stone basins and a window onto the garden' },
+        ] },
     ],
   },
 

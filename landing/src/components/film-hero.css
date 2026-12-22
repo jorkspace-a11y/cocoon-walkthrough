@@ -1,0 +1,179 @@
+/* Hero film. Attributes set by FilmHero.tsx in order: data-intro, data-title, data-signature, data-nav.
+   --p: 0 to 1 over the first half screen of scrolling. --over: 0 to 1 as the page comes up over it.
+   --x / --y: distance of the words from their corner (property.heroFilm.place). */
+.cv-hero {
+  --p: 0; --over: 0;
+  --F: min(18.5vw, 30svh);            /* size of COCOON */
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Film: settles from a slight push-in as the words arrive, then eases in again with the scroll */
+.cv-film {
+  position: absolute; inset: 0; overflow: hidden;
+  transform: scale(1.045);
+  transition: transform 5s cubic-bezier(0.25, 0.6, 0.2, 1);
+  -webkit-touch-callout: none; touch-action: pan-y;
+}
+.cv-hero[data-title] .cv-film { transform: scale(1) }
+.cv-film video {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: 50% 45%;
+  transform: translate3d(0, calc(var(--p) * -1.5%), 0) scale(calc(1 + var(--p) * 0.07));
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Only as much shade as the menu and the words need */
+.cv-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 17%),
+    radial-gradient(85% 72% at 0% 100%, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0) 64%);
+}
+.cv-hero[data-corner='bottom-right'] .cv-shade { background: linear-gradient(to bottom, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 17%), radial-gradient(85% 72% at 100% 100%, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0) 64%) }
+.cv-hero[data-corner='top-left'] .cv-shade { background: radial-gradient(85% 80% at 0% 0%, rgb(0 0 0 / 0.46), rgb(0 0 0 / 0) 66%) }
+.cv-hero[data-corner='top-right'] .cv-shade { background: radial-gradient(85% 80% at 100% 0%, rgb(0 0 0 / 0.46), rgb(0 0 0 / 0) 66%) }
+
+/* ---- The words ---- */
+.cv-words {
+  position: absolute; z-index: 10; left: var(--x); bottom: var(--y);
+  display: grid; width: max-content;
+  color: #fff; pointer-events: none;
+  text-shadow: 0 0 34px rgb(0 0 0 / 0.2);
+}
+.cv-hero[data-corner$='right'] .cv-words { left: auto; right: var(--x); justify-items: end }
+.cv-hero[data-corner^='top'] .cv-words { bottom: auto; top: calc(var(--y) + 88px) }
+
+/* Introducing: italic serif, set in from the left so it starts over the first O */
+.cv-intro {
+  margin: 0 0 calc(var(--F) * 0.07) calc(var(--F) * 0.43);
+  font: italic 400 clamp(22px, 2.3vw, 42px) / 1 var(--font-display);
+  clip-path: inset(-30% 100% -30% 0);
+  transition: clip-path 1.4s var(--ease);
+}
+.cv-intro-in {
+  display: inline-block; letter-spacing: 0.09em;
+  transition: letter-spacing 1.9s var(--ease);
+  clip-path: inset(-30% calc(clamp(0, var(--p) * 2.6, 1) * 101%) -30% 0);
+}
+.cv-hero[data-intro] .cv-intro { clip-path: inset(-30% -6% -30% 0) }
+.cv-hero[data-intro] .cv-intro-in { letter-spacing: 0.005em }
+.cv-hero[data-corner$='right'] .cv-intro { margin-left: 0; margin-right: calc(var(--F) * 0.43) }
+
+/* THE: small capitals sitting on COCOON, rising out of a mask */
+.cv-the {
+  overflow: hidden; width: max-content;
+  margin-bottom: calc(var(--F) * -0.075);
+  font: 400 calc(var(--F) * 0.235) / 1 var(--font-condensed);
+  letter-spacing: 0.02em;
+}
+.cv-the-in {
+  display: block;
+  translate: 0 105%;
+  transform: translateY(calc(clamp(0, var(--p) * 2.2, 1) * 105%));
+  transition: translate 1.1s var(--ease) 0.05s;
+}
+.cv-hero[data-title] .cv-the-in { translate: 0 0 }
+
+/* COCOON: each letter is three slats of itself that slide together from alternate sides,
+   like the sliding panels of the villa closing. Scrolling then sinks the letters one by one. */
+.cv-name {
+  display: flex; margin: calc(var(--F) * -0.1) 0 calc(var(--F) * -0.2);
+  font: 400 var(--F) / 1 var(--font-condensed);
+  letter-spacing: -0.004em;
+}
+.cv-l { position: relative; display: block; overflow: hidden }
+.cv-l-in {
+  position: relative; display: block;
+  transform: translateY(calc(clamp(0, var(--p) * 1.9 - var(--i) * 0.13, 1) * 106%));
+}
+.cv-l-base { visibility: hidden }
+.cv-band {
+  position: absolute; inset: 0;
+  transition: transform 1.35s var(--ease) calc(var(--i) * 80ms + var(--b) * 70ms);
+}
+/* Slats overlap by a pixel so no seam shows once they meet */
+.cv-band-0 { --b: 0; clip-path: inset(0 0 calc(66.6% - 1px) 0); transform: translateX(-104%) }
+.cv-band-1 { --b: 1; clip-path: inset(calc(33.3% - 1px) 0 calc(43.4% - 1px) 0); transform: translateX(104%) }
+.cv-band-2 { --b: 2; clip-path: inset(calc(56.6% - 1px) 0 0 0); transform: translateX(-104%) }
+.cv-hero[data-title] .cv-band { transform: none }
+/* Once the slats have met, the solid letter replaces them: no clip edges left to draw hairlines at any zoom or pixel ratio */
+.cv-hero[data-whole] .cv-l-base { visibility: visible }
+.cv-hero[data-whole] .cv-band { display: none }
+
+/* by KClub Ubud: the signature under the last letters */
+.cv-sig {
+  justify-self: end; margin-top: calc(var(--F) * 0.07);
+  font: 500 clamp(14px, 1.2vw, 20px) / 1 var(--font-sans);
+  letter-spacing: 0.015em; color: rgb(255 255 255 / 0.92);
+  clip-path: inset(-40% 0 -40% 100%);
+  transition: clip-path 1.3s var(--ease);
+}
+.cv-sig em { font: italic 400 1.45em / 1 var(--font-display); margin-right: 0.1em }
+.cv-sig-in { text-shadow: 0 1px 14px rgb(0 0 0 / 0.45) }
+.cv-sig-in { display: inline-block; clip-path: inset(-40% 0 -40% calc(clamp(0, var(--p) * 2.6, 1) * 101%)) }
+.cv-hero[data-signature] .cv-sig { clip-path: inset(-40% -4% -40% -4%) }
+.cv-hero[data-corner$='right'] .cv-sig { justify-self: start }
+
+/* ---- Menu: arrives last, each group drops out of a mask from the top edge ---- */
+.cv-bar header { animation: none; opacity: 1 }
+.cv-bar nav > :is(a, div:nth-child(2), div:nth-child(3)) {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(-35%);
+  transition: clip-path 1s var(--ease), transform 1s var(--ease);
+}
+.cv-bar nav > div:nth-child(2) { transition-delay: 90ms }
+.cv-bar nav > div:nth-child(3) { transition-delay: 180ms }
+.cv-hero[data-nav] .cv-bar nav > :is(a, div:nth-child(2), div:nth-child(3)) { clip-path: inset(-14px); transform: none }
+/* Links underline from the left on hover */
+.cv-bar nav > div:nth-child(2) > :is(a, button), .cv-bar nav a[data-place] {
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat;
+  transition: color 0.2s, background-size 0.45s var(--ease);
+}
+.cv-bar nav > div:nth-child(2) > :is(a, button):is(:hover, :focus-visible), .cv-bar nav a[data-place]:is(:hover, :focus-visible) { background-size: 100% 1px }
+.cv-bar { opacity: calc(1 - var(--over) * 2.5) }
+.cv-hero[data-covered] .cv-bar { visibility: hidden }
+
+/* ---- Film controls: small text, bottom corner away from the words ---- */
+.cv-controls {
+  position: absolute; z-index: 40; right: 14px; bottom: 8px;
+  display: flex; gap: 4px;
+  opacity: 0; transition: opacity 0.8s ease 0.4s;
+}
+.cv-hero[data-corner$='right'] .cv-controls { right: auto; left: 14px }
+.cv-hero[data-nav] .cv-controls { opacity: 1 }
+.cv-controls button {
+  min-height: 44px; padding: 0 8px;
+  font: 500 12px / 1 var(--font-sans); letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 0.72);
+  background: linear-gradient(currentColor, currentColor) 8px calc(100% - 13px) / 0 1px no-repeat;
+  transition: color 0.2s, background-size 0.45s var(--ease);
+}
+.cv-controls button:is(:hover, :focus-visible) { color: #fff; background-size: calc(100% - 16px) 1px }
+
+/* Someone who scrolls or taps early gets the rest at once, quickly */
+.cv-hero[data-quick] :is(.cv-intro, .cv-intro-in, .cv-the-in, .cv-band, .cv-sig, .cv-film, .cv-controls),
+.cv-hero[data-quick] .cv-bar nav > :is(a, div:nth-child(2), div:nth-child(3)) { transition-duration: 0.7s; transition-delay: 0s }
+.cv-hero[data-instant] :is(.cv-intro, .cv-intro-in, .cv-the-in, .cv-band, .cv-sig, .cv-film, .cv-controls),
+.cv-hero[data-instant] .cv-bar nav > :is(a, div:nth-child(2), div:nth-child(3)) { transition: none }
+:root[data-reduced-motion] .cv-hero :is(.cv-l-in, .cv-the-in, .cv-film video) { transform: none }
+:root[data-reduced-motion] .cv-hero :is(.cv-intro-in, .cv-sig-in) { clip-path: none }
+
+/* ---- Phones and upright tablets: portrait film, bigger name, slats run the other way ---- */
+@media (max-width: 820px) {
+  .cv-hero { --F: 25.5vw }
+  .cv-intro { font-size: clamp(20px, 5.4vw, 30px); margin-left: calc(var(--F) * 0.43) }
+  .cv-sig { font-size: 14px }
+  .cv-shade {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.36), rgb(0 0 0 / 0) 15%),
+      linear-gradient(to top, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0) 42%);
+  }
+  /* Vertical slats that drop and rise into place */
+  .cv-band-0 { clip-path: inset(0 calc(66.6% - 1px) 0 0); transform: translateY(-104%) }
+  .cv-band-1 { clip-path: inset(0 calc(33.3% - 1px) 0 calc(33.3% - 1px)); transform: translateY(104%) }
+  .cv-band-2 { clip-path: inset(0 0 0 calc(66.6% - 1px)); transform: translateY(-104%) }
+  /* Scrolling slides the letters out to the left, one after another */
+  .cv-l-in { transform: translateX(calc(clamp(0, var(--p) * 1.9 - var(--i) * 0.13, 1) * -108%)) }
+  .cv-controls { right: 6px; bottom: 4px }
+}

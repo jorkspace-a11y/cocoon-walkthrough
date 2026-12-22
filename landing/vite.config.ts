@@ -3,11 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
 import { property } from './src/property.ts'
+import { STILL_ID, SLIM_QUERY, stillLeft, stillMarkup } from './src/cinema-still.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = `${property.film.dir}/frame-0001.webp`
-const shareImage = `${property.film.dir}/share.jpg` // link previews still want a JPEG
+const firstFrame = property.heroFilm?.desktop.poster ?? `${property.film.dir}/frame-0001.webp`
+const shareImage = property.shareImage ?? `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
 function shareTags() {
@@ -50,6 +51,40 @@ function shareTags() {
   ].join('\n    ')
 }
 
+// The opening picture starts downloading before any JS runs. The cinematic opening uses a 4K still in AVIF,
+// with an upright slice for phone screens; the older openings preload their first frame.
+function heroPreload() {
+  const c = property.cinema
+  if (!c) {
+    const small = property.heroFilm?.mobile.poster ?? `${property.film.dir}/m/frame-0001.webp`
+    return [
+      `<link rel="preload" as="image" href="${esc(firstFrame)}" media="(min-width: 821px)" fetchpriority="high" />`,
+      `<link rel="preload" as="image" href="${esc(small)}" media="(max-width: 820px)" fetchpriority="high" />`,
+    ].join('\n    ')
+  }
+  const set = (ws: number[], slim: boolean) => ws.map((w) => `${c.still.base}${slim ? '-m' : ''}-${w}.avif?v=${c.version} ${w}w`).join(', ')
+  return [
+    `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.widths, false))}" imagesizes="100vw" media="(min-aspect-ratio: 9/16)" fetchpriority="high" />`,
+    `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.phone, true))}" imagesizes="100vw" media="(max-aspect-ratio: 9/16)" fetchpriority="high" />`,
+  ].join('\n    ')
+}
+
+// The opening aerial as plain HTML at the top of <body>: it is the first and largest paint, with no wait for the app.
+// Fixed over the screen until CinemaHero moves it into the hero, placed in line with the canvas by the same sum.
+function heroStill() {
+  const c = property.cinema
+  if (!c) return ''
+  const focus = c.chapters[0].focus ?? 0.5
+  // Width from the picture itself (1px short of the screen): the root's clientWidth leaves out a reserved scrollbar gutter.
+  const place = `(function(){var i=document.querySelector('#${STILL_ID} img');if(!i)return;` +
+    `i.style.objectPosition=(${stillLeft.toString()})(i.clientWidth+1,i.clientHeight||innerHeight,${focus},matchMedia('${SLIM_QUERY}').matches).toFixed(2)+'px 50%'})()`
+  return [
+    `<style>html{scrollbar-gutter:stable}body>#${STILL_ID}>img{position:fixed;z-index:1;top:0;left:0;width:calc(100% - 1px);height:100vh;height:100svh;object-fit:cover;pointer-events:none}</style>`,
+    stillMarkup(c),
+    `<script>${place}</script>`,
+  ].join('\n    ')
+}
+
 // PREVIEW=1 builds a review copy (preview.html) whose enquiry form sends nothing and that search engines skip.
 const preview = process.env.PREVIEW === '1'
 
@@ -67,8 +102,8 @@ const slots: Record<string, string> = {
   brand: esc(property.brand),
   title: esc(property.title ?? property.brand),
   description: esc(property.description),
-  firstFrame: esc(firstFrame),
-  firstFrameSmall: esc(`${property.film.dir}/m/frame-0001.webp`),
+  heroPreload: heroPreload(),
+  heroStill: heroStill(),
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
   fonts: `<style>${fontFaces}</style>`,
   motion: motionSetting,
