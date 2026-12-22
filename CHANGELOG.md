@@ -17,10 +17,10 @@ performance, QA evidence, limits. "Researched" means looked at and not built.
   from earlier builds. 35 files remain, the ones used by `index.html`, `preview.html`, `preview-v21.html`,
   `preview-v22.html`, `404.html`, `elegant.html`, `model/` and `feel/`. Each of those pages was loaded before and
   after: no missing file, no script error. The files stay in Git history.
-- Branches: deleted six work branches already contained in `main`:
+- Branches: six old work branches are fully contained in `main` and can go once the client agrees:
   `a11y-psi` faefd5e, `codex/house-preview` 6a100bf, `geo-v6` cc3904a, `interactive-v4` 96eb13e,
-  `perf-agents` 50e571a, `preview-redesign` aff2216. Kept: `main` (production), `modules-v7` (V21 rollback),
-  `v22` (rejected V22, reference), `v23` (current source).
+  `perf-agents` 50e571a, `preview-redesign` aff2216. Not deleted yet. Kept in any case: `main` (production),
+  `modules-v7` (V21 rollback), `v22` (rejected V22, reference), `v23` (current source).
 - Docs: the five project docs now sit at the root of `main` as well as `v23`; AGENTS.md has a repository layout table.
 - Not touched: assets, photos, films, aerial frames, `model/`, `feel/`, the older walkthrough files at the root
   (still linked from the site).
