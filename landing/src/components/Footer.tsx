@@ -19,7 +19,7 @@ export default function Footer() {
             <ul className="mt-2">
               {stops.map((s) => (
                 <li key={s.name}>
-                  <a className={LINK} href={property.reel ? '#tour' : `#${roomId(s.name)}`}>{s.name}</a>
+                  <a className={LINK} href={property.cover ? '#tour' : `#${roomId(s.name)}`}>{s.name}</a>
                 </li>
               ))}
             </ul>

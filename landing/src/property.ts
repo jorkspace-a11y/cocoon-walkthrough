@@ -19,8 +19,9 @@ type Property = {
   title?: string
   description: string
   film: { dir: string; count: number }
-  // The opening film as one video: a window on it opens to full screen as you scroll. Without it, the page opens on the frame-by-frame film above.
-  reel?: { src: string; srcSmall: string; poster: string; posterSmall: string; place: string }
+  // The opening picture: one still of the villa, full screen. Without it, the page opens on the frame-by-frame film above.
+  // wide = landscape screens, tall = phones and tablets held upright (both srcset strings); first = the file preloaded for each.
+  cover?: { wide: string; wideFirst: string; tall: string; tallFirst: string; tallRatio: number; alt: string; place: string }
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
   stops: Stop[]
@@ -53,8 +54,16 @@ export const property: Property = {
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
-  // The same walkthrough as a 13 s loop: 1920 wide, and a portrait cut for phones.
-  reel: { src: './films/cocoon-film.mp4', srcSmall: './films/cocoon-film-m.mp4', poster: './films/cocoon-film.webp', posterSmall: './films/cocoon-film-m.webp', place: 'K-Club Ubud' },
+  // Kokoon exterior render from the shared Drive (Cocoon one floor, 6x upscale), cut 16:9 and upright.
+  cover: {
+    wide: './photos/cover/kokoon-1600.webp 1600w, ./photos/cover/kokoon-2560.webp 2560w, ./photos/cover/kokoon-3840.webp 3840w',
+    wideFirst: './photos/cover/kokoon-2560.webp',
+    tall: './photos/cover/kokoon-tall-720.webp 720w, ./photos/cover/kokoon-tall-1080.webp 1080w, ./photos/cover/kokoon-tall-1440.webp 1440w',
+    tallFirst: './photos/cover/kokoon-tall-1080.webp',
+    tallRatio: 3700 / 5322,
+    alt: 'Kokoon villa on its pillars above the lawn, palms behind, at K-Club Ubud',
+    place: 'K-Club Ubud',
+  },
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },
