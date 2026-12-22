@@ -97,6 +97,9 @@
 .cv-band-1 { --b: 1; clip-path: inset(calc(33.3% - 1px) 0 calc(43.4% - 1px) 0); transform: translateX(104%) }
 .cv-band-2 { --b: 2; clip-path: inset(calc(56.6% - 1px) 0 0 0); transform: translateX(-104%) }
 .cv-hero[data-title] .cv-band { transform: none }
+/* Once the slats have met, the solid letter replaces them: no clip edges left to draw hairlines at any zoom or pixel ratio */
+.cv-hero[data-whole] .cv-l-base { visibility: visible }
+.cv-hero[data-whole] .cv-band { display: none }
 
 /* by KClub Ubud: the signature under the last letters */
 .cv-sig {

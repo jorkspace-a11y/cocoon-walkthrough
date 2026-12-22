@@ -89,6 +89,36 @@ export default function FilmHero({ children }: { children: ReactNode }) {
     }
   }, [film.timing])
 
+  // COCOON is built from three clipped slats per letter. Once every slat has landed, the solid letter takes their place,
+  // so no clip edge is left to show as a hairline at any zoom level or pixel ratio.
+  useEffect(() => {
+    const stage = stageRef.current!
+    let frame = 0
+    let waiting = false
+    const whole = () => { if (stage.hasAttribute('data-title')) stage.toggleAttribute('data-whole', true) }
+    const check = () => {
+      if (waiting || stage.hasAttribute('data-whole') || !stage.hasAttribute('data-title')) return
+      waiting = true
+      // Two frames so the slats' transitions exist before they are collected.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const bands = [...stage.querySelectorAll<HTMLElement>('.cv-band')]
+          if (!bands.length || typeof bands[0].getAnimations !== 'function') { window.setTimeout(whole, 2600); return }
+          const running = bands.flatMap((band) => band.getAnimations())
+          Promise.allSettled(running.map((a) => a.finished)).then(() => {
+            // A transition that was replaced mid-way leaves a new one running: wait for that one too.
+            if (bands.some((band) => band.getAnimations().some((a) => a.playState === 'running'))) { waiting = false; check(); return }
+            whole()
+          })
+        })
+      })
+    }
+    const watch = new MutationObserver(check)
+    watch.observe(stage, { attributes: true, attributeFilter: ['data-title', 'data-quick', 'data-instant'] })
+    check()
+    return () => { watch.disconnect(); cancelAnimationFrame(frame) }
+  }, [])
+
   // Scroll position, playback while visible, sound track detection.
   useEffect(() => {
     const wrap = wrapRef.current!
