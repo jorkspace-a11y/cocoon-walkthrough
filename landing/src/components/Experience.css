@@ -1,14 +1,14 @@
 .after-film{position:relative;z-index:30;background:#0b0c0b;color:#fcfbf6;isolation:isolate}
-.after-film :is(#units,#views,#inside,#reserve,#contact){background:#0b0c0b}
-.after-film #units,.after-film #views{padding:clamp(54px,7vw,130px) 5vw}
-#units article{border:none;padding-top:0}
-#units article>div:first-child img{aspect-ratio:16/10;object-fit:cover}
-#units article dl{gap:0 20px}
-#units article dl>div{border-top:1px solid #ffffff38;padding:16px 0;justify-content:end;flex-direction:column}
-#units dt{margin:0 0 5px;color:#c4c7c0;font-size:14px}
-#units dd{font-size:clamp(21px,2.2vw,37px);font-variant-numeric:tabular-nums}
-#units article>div:last-child{gap:8px 18px}
-#units article>div:last-child a{display:inline-flex;align-items:center}
+.after-film :is(#units:not(.v22),#views,#inside,#reserve,#contact){background:#0b0c0b}
+.after-film #units:not(.v22),.after-film #views{padding:clamp(54px,7vw,130px) 5vw}
+#units:not(.v22) article{border:none;padding-top:0}
+#units:not(.v22) article>div:first-child img{aspect-ratio:16/10;object-fit:cover}
+#units:not(.v22) article dl{gap:0 20px}
+#units:not(.v22) article dl>div{border-top:1px solid #ffffff38;padding:16px 0;justify-content:end;flex-direction:column}
+#units:not(.v22) dt{margin:0 0 5px;color:#c4c7c0;font-size:14px}
+#units:not(.v22) dd{font-size:clamp(21px,2.2vw,37px);font-variant-numeric:tabular-nums}
+#units:not(.v22) article>div:last-child{gap:8px 18px}
+#units:not(.v22) article>div:last-child a{display:inline-flex;align-items:center}
 #prices{margin:38px 0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-block:1px solid #ffffff40;padding:8px 0;scroll-margin:20px}
 #prices p{font-size:14px;color:#c4c7c0}
 #prices a{color:white;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff80}
@@ -19,9 +19,9 @@
 .villa-price strong{font-weight:500;font-size:clamp(22px,2vw,34px);font-variant-numeric:tabular-nums}
 .villa-price span{font-size:15px;color:#dbddd5}
 .villa-price span:last-child{margin-left:auto}
-#units article{position:relative}
-#units article>div:first-child{margin-bottom:20px}
-#wellness :focus-visible,#plot-map :focus-visible{outline:2px solid #344d31}
+#units:not(.v22) article{position:relative}
+#units:not(.v22) article>div:first-child{margin-bottom:20px}
+#wellness:not(.v22) :focus-visible,#plot-map:not(.v22) :focus-visible{outline:2px solid #344d31}
 #inside [aria-roledescription]{height:clamp(310px,42vw,680px)}
 #inside figure{background:#111}
 #inside figure img{border-radius:0}

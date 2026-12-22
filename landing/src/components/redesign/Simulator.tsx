@@ -373,7 +373,11 @@ function Timeline({ lines, shown, today, verified, day, choose, stops, live }: {
 }
 
 export default function InvestmentSimulator({ prices, stay, setStay }: StayProps & { prices: ReturnType<typeof usePrices> }) {
-  const [tab, setTab] = useState(0)
+  // The villa picked anywhere on the page opens here too; picking one here carries on to the form.
+  const picked = units.findIndex(u => u.name === stay.unit)
+  const [tab, pickTab] = useState(Math.max(0, picked))
+  useEffect(() => { if (picked >= 0) pickTab(t => (t === units.length ? t : picked)) }, [picked])
+  const setTab = (i: number) => { pickTab(i); if (i < units.length && units[i].name !== stay.unit) setStay({ ...stay, unit: units[i].name }) }
   const [plans, setPlans] = useState<Scenario[]>(() => units.map(fresh))
   const [shared, setShared] = useState<number | null>(null)
   const [live, setLive] = useState(false)
@@ -411,6 +415,7 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
   const checked = prices.data ? new Date(prices.data.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Makassar', dateStyle: 'medium' }) : null
 
   return <div id="investment-schema" className="rd rd-mag sim">
+    <span id="prices" className="sim-anchor" aria-hidden="true" />
     <div className="rd-wrap">
       <header className="sim-head">
         <h3 className="mag-h mag-h-sub">Investment scheme</h3>
@@ -457,6 +462,14 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
               </div>)}
             </div>}
         </NumberFlowGroup>
+      </div>
+
+      <div className="sim-costs">
+        <h4>Not in these figures</h4>
+        <ul>
+          {['Notary and legal fees', 'Purchase taxes', 'Furniture and fit-out', 'K-Club’s management fee and the owner’s share of rental income', 'Maintenance once the villa is running'].map(c => <li key={c}>{c}</li>)}
+        </ul>
+        <p>Ask K-Club which of these the price covers, and get the answer in writing with the documents.</p>
       </div>
 
       <footer className="sim-foot">
