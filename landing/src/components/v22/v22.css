@@ -86,6 +86,8 @@
   display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 4px 0 0;
   color: #fff; font-size: 13px; line-height: 1; white-space: nowrap;
 }
+.gr-pin::before { content: ''; position: absolute; left: -16px; top: 50%; width: 44px; height: 44px; translate: 0 -50% }
+.gr-pin[data-side='left']::before { left: auto; right: -16px }
 .gr-pin[data-side='left'] { flex-direction: row-reverse; transform-origin: calc(100% - 6px) 50%; translate: calc(-100% + 6px) -50%; padding: 0 0 0 4px }
 .gr-pin span { padding: 5px 7px; background: #0b0c0bcc; border-radius: 2px; transition: background var(--fast), color var(--fast) }
 .gr-pin:hover span, .gr-pin[aria-pressed='true'] span { background: #f4f1e8; color: #0b0c0b }
@@ -151,7 +153,7 @@
 .vl-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px clamp(24px, 4vw, 64px); margin-bottom: clamp(20px, 2.4vw, 36px) }
 .vl-switch { display: grid; justify-items: start }
 .vl-switch button {
-  font: 400 clamp(52px, 8.4vw, 156px)/.86 var(--font-condensed); text-transform: uppercase; text-align: left;
+  font: 400 clamp(52px, 8.4vw, 156px)/.94 var(--font-condensed); text-transform: uppercase; text-align: left;
   color: #f4f1e838; transition: color .3s var(--ease); min-height: 44px
 }
 .vl-switch button:hover { color: #f4f1e88c }
@@ -160,6 +162,8 @@
 .vl-facts div { display: grid; gap: 4px; min-width: 0 }
 .vl-facts dt { font-size: 14px; color: var(--muted) }
 .vl-facts dd { margin: 0; font: 400 clamp(30px, 2.6vw, 44px)/1 var(--font-condensed); white-space: nowrap }
+.vl-roll { display: inline-grid; overflow: hidden; vertical-align: bottom; padding-block: .06em }
+.vl-roll > span { grid-area: 1 / 1; white-space: nowrap }
 .vl-facts small { font: 400 .55em/1 var(--font-sans); color: var(--muted) }
 .vl-stage {
   position: relative; margin-inline: calc(var(--edge) * -1); aspect-ratio: 16 / 8.2; max-height: 88svh; min-height: 420px;

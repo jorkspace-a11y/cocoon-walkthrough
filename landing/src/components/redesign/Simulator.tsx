@@ -4,7 +4,7 @@
 // - Slider: https://21st.dev/@kuratlielia/components/slider (1:1 drag, rubber band past the ends, spring settle, full keyboard)
 // - Number Flow: https://21st.dev/@barvian/components/number-flow (rolling digits with currency formatting)
 // - Underline Tabs: https://21st.dev/@cnippet-dev/components/v-tabs-2 (one line that slides under the chosen tab)
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, startTransition, useDeferredValue } from 'react'
 import { animate, motion, useInView, useMotionValue, useReducedMotion as useSystemReduced } from 'motion/react'
 import NumberFlow, { NumberFlowGroup } from '@number-flow/react'
 import type { StayProps } from '../../booking'
@@ -377,13 +377,15 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
   const picked = units.findIndex(u => u.name === stay.unit)
   const [tab, pickTab] = useState(Math.max(0, picked))
   useEffect(() => { if (picked >= 0) pickTab(t => (t === units.length ? t : picked)) }, [picked])
-  const setTab = (i: number) => { pickTab(i); if (i < units.length && units[i].name !== stay.unit) setStay({ ...stay, unit: units[i].name }) }
+  const setTab = (i: number) => { pickTab(i); if (i < units.length && units[i].name !== stay.unit) startTransition(() => setStay({ ...stay, unit: units[i].name })) }
   const [plans, setPlans] = useState<Scenario[]>(() => units.map(fresh))
   const [shared, setShared] = useState<number | null>(null)
   const [live, setLive] = useState(false)
   const tabs = useGlide<HTMLDivElement>()
   const stopRow = useGlide<HTMLDivElement>()
-  const compare = tab === units.length
+  // The tab underline moves at once; the figures below follow in a low-priority render so the tap paints first.
+  const view = useDeferredValue(tab)
+  const compare = view === units.length
   const verified = prices.state === 'ok'
   const today = prices.data ? schedule.today(prices.data.at) : null
   const lines: Line[] = units.map(unit => {
@@ -394,11 +396,11 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
   const stops = stopsFor(today, verified)
   const allowed = (d: number) => today !== null ? clamp(d, 0, end) : d < end / 2 ? 0 : end
   const dayOf = (s: Scenario) => s.day ?? today ?? 0
-  const active = compare ? null : tab
-  const day = compare ? shared ?? today ?? 0 : dayOf(plans[tab])
-  const shown = lines.map((_, i) => compare || i === tab)
+  const active = compare ? null : view
+  const day = compare ? shared ?? today ?? 0 : dayOf(plans[view])
+  const shown = lines.map((_, i) => compare || i === view)
   const edit = (i: number, change: Partial<Scenario>) => setPlans(all => all.map((s, j) => j === i ? { ...s, ...change } : s))
-  const choose = (d: number) => compare ? setShared(allowed(d)) : edit(tab, { day: allowed(d) })
+  const choose = (d: number) => compare ? setShared(allowed(d)) : edit(view, { day: allowed(d) })
   const results = lines.map((line, i) => {
     const s = plans[i]
     const d = compare ? day : dayOf(s)
@@ -409,9 +411,9 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
   })
   const reset = () => {
     if (compare) { setShared(null); setPlans(units.map(fresh)) }
-    else setPlans(all => all.map((s, j) => j === tab ? fresh() : s))
+    else setPlans(all => all.map((s, j) => j === view ? fresh() : s))
   }
-  const untouched = compare ? shared === null && plans.every(pristine) : pristine(plans[tab])
+  const untouched = compare ? shared === null && plans.every(pristine) : pristine(plans[view])
   const checked = prices.data ? new Date(prices.data.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Makassar', dateStyle: 'medium' }) : null
 
   return <div id="investment-schema" className="rd rd-mag sim">
@@ -421,7 +423,7 @@ export default function InvestmentSimulator({ prices, stay, setStay }: StayProps
         <h3 className="mag-h mag-h-sub">Investment scheme</h3>
         <div role="radiogroup" aria-label="Villa" className="sim-tabs" ref={tabs}>
           {units.map((villa, i) => <button key={villa.name} type="button" role="radio" aria-checked={tab === i} onClick={() => setTab(i)}>{villa.name}</button>)}
-          <button type="button" role="radio" aria-checked={compare} onClick={() => setTab(units.length)}>Compare</button>
+          <button type="button" role="radio" aria-checked={tab === units.length} onClick={() => setTab(units.length)}>Compare</button>
         </div>
       </header>
 

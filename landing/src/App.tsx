@@ -1,5 +1,5 @@
 import './components/Experience.css'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
@@ -23,6 +23,14 @@ const savedVilla = () => {
   try { const v = localStorage.getItem(VILLA); return v === 'Kokoon' || v === 'Elegant Cocoon' || v === 'Both' ? v : undefined } catch { return undefined }
 }
 import Footer from './components/Footer'
+
+// Sections that do not read the villa choice render once, so picking a villa only redraws what shows it.
+const Nav = memo(EstateNav)
+const Story = memo(Story22)
+const Grounds = memo(Grounds22)
+const Wellness = memo(Wellness22)
+const Faq = memo(Faq22)
+const Foot = memo(Footer)
 
 function App() {
   const prices = usePrices()
@@ -50,16 +58,16 @@ function App() {
 
   const page = (
     <>
-      <div className="estate"><EstateNav /></div>
-      <Story22 />
-      <Grounds22 />
-      <Wellness22 />
+      <div className="estate"><Nav /></div>
+      <Story />
+      <Grounds />
+      <Wellness />
       <Villas22 prices={prices} stay={stay} setStay={setStay} />
       <Tour22 stay={stay} setStay={setStay} />
       <Ownership22 prices={prices} stay={stay} setStay={setStay} />
-      <Faq22 />
+      <Faq />
       <Reserve prices={prices} stay={stay} setStay={setStay} />
-      <Footer />
+      <Foot />
     </>
   )
 

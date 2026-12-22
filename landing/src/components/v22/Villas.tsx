@@ -2,9 +2,8 @@
 // and kept for the next visit. Techniques from 21st.dev, in the site's own type:
 // - Slideshow (@youcefbnm, id 25998): pictures change with a clip-path wipe, here driven by the room names.
 // - Number Flow (@barvian): figures roll to the other villa's values when the villa changes.
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import NumberFlow from '@number-flow/react'
 import type { StayProps } from '../../booking'
 import { property } from '../../property'
 import { sphere } from '../../sphere'
@@ -29,10 +28,31 @@ function Switch({ v, choose, size = 'big' }: { v: number; choose: (i: number) =>
   </div>
 }
 
+// The section that was clicked answers at once; the other sections follow the shared choice in a
+// low-priority render, so a tap never waits for the tour, the scheme and the form to redraw.
+// A figure that rolls to its new value: the old one leaves upward as the new one rises into the same cell.
+// Transforms only, nothing is measured, so a tap on a slow phone still answers within a frame or two.
+const one = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const euros = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+function Roll({ value, calm }: { value: string; calm: boolean }) {
+  return <span className="vl-roll">
+    <AnimatePresence initial={false}>
+      <motion.span key={value} initial={{ y: '105%' }} animate={{ y: '0%' }} exit={{ y: '-105%' }} transition={{ duration: calm ? 0 : 0.55, ease: EASE }}>{value}</motion.span>
+    </AnimatePresence>
+  </span>
+}
+
+function useVilla({ stay, setStay }: StayProps) {
+  const [v, setV] = useState(villaIndex(stay.unit))
+  useEffect(() => setV(villaIndex(stay.unit)), [stay.unit])
+  const pick = (i: number) => { setV(i); startTransition(() => setStay({ ...stay, unit: villas[i].name })) }
+  return [v, pick] as const
+}
+
 export function Villas22({ prices, stay, setStay }: StayProps & { prices: ReturnType<typeof usePrices> }) {
   const calm = useReducedMotion()
   const fine = useFinePointer()
-  const v = villaIndex(stay.unit)
+  const [v, pick] = useVilla({ stay, setStay })
   const villa = villas[v]
   const unit = property.sale!.units[v]
   const [roomName, setRoomName] = useState('Outside')
@@ -41,7 +61,7 @@ export function Villas22({ prices, stay, setStay }: StayProps & { prices: Return
   const rooms = villa.rooms
   const ri = Math.max(0, rooms.findIndex(r => r.name === roomName))
   const room = rooms[ri]
-  const choose = (i: number) => { setDir(i > v ? 1 : -1); setStay({ ...stay, unit: villas[i].name }) }
+  const choose = (i: number) => { setDir(i > v ? 1 : -1); pick(i) }
   const show = (i: number) => { setDir(i >= ri ? 1 : -1); setRoomName(rooms[(i + rooms.length) % rooms.length].name) }
   const quote = prices.data?.units[villa.name]
   const total = quote?.total ?? unit.total
@@ -54,11 +74,11 @@ export function Villas22({ prices, stay, setStay }: StayProps & { prices: Return
     <div className="vl-top">
       <Switch v={v} choose={choose} />
       <dl className="vl-facts">
-        <div><dt>Total area</dt><dd><NumberFlow value={villa.total} format={{ maximumFractionDigits: 1 }} suffix=" m²" /></dd></div>
-        <div><dt>{villa.levels === 1 ? 'Level' : 'Levels'}</dt><dd><NumberFlow value={villa.levels} /></dd></div>
-        {villa.areas.map(([label, value]) => <div key={villa.name + label}><dt>{label}</dt><dd><NumberFlow value={value} format={{ maximumFractionDigits: 1 }} suffix=" m²" /></dd></div>)}
-        <div><dt>Available</dt><dd>{left > 0 ? <><NumberFlow value={left} /> <small>of {total}</small></> : 'Sold out'}</dd></div>
-        {quote?.price ? <div><dt>{prices.state === 'ok' ? 'Price today' : `Price on ${checked}`}</dt><dd><NumberFlow value={quote.price} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} locales="en-IE" /></dd></div>
+        <div><dt>Total area</dt><dd><Roll calm={calm} value={one.format(villa.total) + ' m²'} /></dd></div>
+        <div><dt>{villa.levels === 1 ? 'Level' : 'Levels'}</dt><dd><Roll calm={calm} value={String(villa.levels)} /></dd></div>
+        {villa.areas.map(([label, value], i) => <div key={i}><dt>{label}</dt><dd><Roll calm={calm} value={one.format(value) + ' m²'} /></dd></div>)}
+        <div><dt>Available</dt><dd>{left > 0 ? <><Roll calm={calm} value={String(left)} /> <small>of {total}</small></> : 'Sold out'}</dd></div>
+        {quote?.price ? <div><dt>{prices.state === 'ok' ? 'Price today' : `Price on ${checked}`}</dt><dd><Roll calm={calm} value={euros.format(quote.price)} /></dd></div>
           : <div><dt>Launch price</dt><dd>{unit.launch}</dd></div>}
       </dl>
     </div>
@@ -102,7 +122,7 @@ export function Villas22({ prices, stay, setStay }: StayProps & { prices: Return
 export function Tour22({ stay, setStay }: StayProps) {
   const views = property.views ?? []
   const tours = property.tours ?? []
-  const v = villaIndex(stay.unit)
+  const [v, pick] = useVilla({ stay, setStay })
   const view = views[v]
   const [roomName, setRoomName] = useState(view.rooms[0].name)
   const room = view.rooms.find(r => r.name === roomName) ?? view.rooms[0]
@@ -145,7 +165,7 @@ export function Tour22({ stay, setStay }: StayProps) {
     else box.current?.requestFullscreen?.().catch(() => {})
   }
   const choose = (i: number) => {
-    setStay({ ...stay, unit: views[i].villa })
+    pick(i)
     if (!views[i].rooms.some(r => r.name === roomName)) setRoomName(views[i].rooms[0].name)
   }
 
