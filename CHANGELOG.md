@@ -3,6 +3,28 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## Release and repository cleanup, 22 Dec 2026
+
+### Production release
+- V23c went live on https://k-club-cocoon.pages.dev/ and the GitHub Pages copy with `main` commit `f1f982a`
+  (merge of `v23` at `5be1588`). Home bundle `opening/app-ES1Lw-9X.js`, preview bundle `opening/app-CnyV8MPn.js`.
+- "Publish Cocoon" run 51023751032: tests, build, Cloudflare deploy, revision check and enquiry handler preflight all passed.
+- Hero unchanged from V23b while Han's new footage is awaited.
+- Rollback: push `main` back to `94453aa` (V21 home page and the V23b preview), or rebuild `modules-v7`.
+
+### Repository cleanup
+- `opening/`: 78 old build files no page used (18.6 MB) removed: 31 bundles and stylesheets of earlier builds and
+  their source maps. 35 files remain, the ones used by `index.html`, `preview.html`, `preview-v21.html`,
+  `preview-v22.html`, `404.html`, `elegant.html`, `model/` and `feel/`. Each of those pages was loaded before and
+  after: no missing file, no script error. The files stay in Git history.
+- Branches: deleted six work branches already contained in `main`:
+  `a11y-psi` faefd5e, `codex/house-preview` 6a100bf, `geo-v6` cc3904a, `interactive-v4` 96eb13e,
+  `perf-agents` 50e571a, `preview-redesign` aff2216. Kept: `main` (production), `modules-v7` (V21 rollback),
+  `v22` (rejected V22, reference), `v23` (current source).
+- Docs: the five project docs now sit at the root of `main` as well as `v23`; AGENTS.md has a repository layout table.
+- Not touched: assets, photos, films, aerial frames, `model/`, `feel/`, the older walkthrough files at the root
+  (still linked from the site).
+
 ## V23c, 22 Dec 2026: resort master plan restored, then released to production
 
 Client instruction (22 Dec, 17:14 Makassar time): the V23b master plan was wrong. Restore the original interactive

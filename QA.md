@@ -17,6 +17,16 @@ the checks below say what each one does so they can be rebuilt.
 | Real browser | Open the preview on the client's Windows machine | Same as above, by eye |
 | Comparison with the original | Section screenshots of the live site and the preview at 1440×900 and 390×844 | Same art direction section for section |
 
+## Results, production release V23c (22 Dec 2026)
+
+- `npm test` (booking, prices, lead worker with mocked requests): pass. `tsc -b`: pass.
+- Production build at 360, 390, 430, 844×390, 768, 1024, 1366, 1440, 1920, 2560 and 3840: no horizontal overflow, no overlapping text, layout shift 0.000 on load and scroll, no script errors (the K-Club price feed and viewin360 are blocked in the test container only).
+- Hero at 390 and 1440: eight chapters, Play, Skip.
+- Master plan on the production build: same results as below (1440 mouse, 390 and 1024 touch).
+- Live check in the client's Windows browser after deploy: `revision.txt` = `f1f982a74c5c2b9f48eeed2a2ed9fa74731cd82c`, bundle `app-ES1Lw-9X.js`, no robots noindex, `/api/investment-details` preflight 204, eight pins, floating card over the aerial on hover (Mekar Jungle Spa from the pin, Invisible Villa from the index, 64 px inside the map), no cursor badge; at 390 px the card sits under the map. GitHub Pages serves the same bundle.
+- Enquiry: no test lead was sent to production. The production bundle posts to `/api/investment-details` (GitHub Pages copy posts to `https://k-club-cocoon.pages.dev/api/investment-details`); the preview bundle posts to `https://preview.invalid`.
+- After the `opening/` cleanup, all ten pages load with no missing file and no script error.
+
 ## Results, V23c master plan (22 Dec 2026)
 
 Production copy (`main` 19d7025) and the corrected build were run through the same scripts.
