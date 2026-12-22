@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from 'react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
 import FilmHero from './components/FilmHero'
+import CinemaHero from './components/CinemaHero'
 import { property } from './property'
 import Units from './components/Units'
 import { usePrices } from './components/Prices'
@@ -47,7 +48,13 @@ function App() {
 
   return (
     <main className="relative bg-[#0a0a0a]">
-      {property.heroFilm ? <FilmHero>{page}</FilmHero> : <Scrollymation stay={stay} setStay={setStay}>{page}</Scrollymation>}
+      {property.cinema && property.heroFilm ? (
+        <CinemaHero>{page}</CinemaHero>
+      ) : property.heroFilm ? (
+        <FilmHero>{page}</FilmHero>
+      ) : (
+        <Scrollymation stay={stay} setStay={setStay}>{page}</Scrollymation>
+      )}
       <CursorLabel />
     </main>
   )

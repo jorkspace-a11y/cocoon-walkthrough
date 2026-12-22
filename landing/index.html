@@ -10,8 +10,7 @@
     <link rel="preload" as="font" type="font/woff2" href="./aerial/fonts/1.woff2" crossorigin />
     <!-- The logo and first frame start downloading before any JS runs (the logo can be the largest early paint on phones) -->
     <link rel="preload" as="image" href="./assets/project/logo-128.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="{{firstFrame}}" media="(min-width: 821px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="{{firstFrameSmall}}" media="(max-width: 820px)" fetchpriority="high" />
+    {{heroPreload}}
     <meta name="theme-color" content="#0a0a0a" />
     <!-- With JavaScript the app draws the page, so the plain text copy inside #root stays hidden until React replaces it -->
     <script>document.documentElement.classList.add('js')</script>
@@ -26,6 +25,7 @@
 {{share}}
   </head>
   <body>
+    {{heroStill}}
     <div id="root">{{seo}}</div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -21,6 +21,23 @@ export type HeroFilm = {
   place: { desktop: HeroPlace; mobile: HeroPlace }
   timing: { intro: number; title: number; signature: number; nav: number }
 }
+// The cinematic opening: the top-down aerial in 4K, then the camera's journey through the villa, driven by scrolling.
+export type Cinema = {
+  version: string
+  // The opening still: files are base-{width}.avif and .webp. Phones get an upright slice (base-m-{width}),
+  // cut around focus (0 left edge, 1 right edge) so it matches the film's first frame.
+  still: { base: string; widths: number[]; phone: number[]; focus: number; alt: string }
+  // Frames of the journey, in order: each segment is a folder of frame-0001.webp... (phones read the m/ copy).
+  // A generated bridge shot goes in as its own segment between two cuts of the film.
+  segments: { dir: string; from: number; to: number }[]
+  // Frame numbers (in the joined list, from 1) that end on a hard cut: scrolling dissolves across them.
+  cuts: number[]
+  // Frame ranges the source rushes through (a fast drone move): they get more scrolling, so they read slowly.
+  slow: [number, number][]
+  // Places the visitor can jump to. focus: the part of the frame kept in view when the screen is narrower than
+  // 16:9 (0 left edge, 1 right edge). The first chapter's focus must equal still.focus, or the still and film would not line up.
+  chapters: { frame: number; name: string; focus?: number }[]
+}
 
 type Property = {
   brand: string
@@ -31,6 +48,7 @@ type Property = {
   film: { dir: string; count: number }
   // The opening film, full screen. Without it, the page opens on the frame-by-frame film above.
   heroFilm?: HeroFilm
+  cinema?: Cinema
   shareImage?: string // picture for link previews (JPEG, 1200x630)
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
@@ -77,6 +95,26 @@ export const property: Property = {
     place: { desktop: { corner: 'bottom-left', x: 4.2, y: 7 }, mobile: { corner: 'bottom-left', x: 5.5, y: 9 } },
     // Seconds after the footage starts: each part of the words, then the menu.
     timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
+  },
+  // CINEMATIC OPENING (brief of 22 Dec): the K-Club Kokoon film's first frame, upscaled to 3840 x 2160 and checked
+  // against the original (no shift, same layout). Uses the words, corner and timing of heroFilm above.
+  // When a bridge shot is approved, add it as a segment and move the frame numbers after it.
+  cinema: {
+    version: '1',
+    still: { base: './films/aerial/top', widths: [1280, 1920, 2560, 3840], phone: [810, 1215], focus: 0.58, alt: 'Cocoon villas at K-Club Ubud from above, between the paths and the jungle' },
+    segments: [{ dir: './aerial/hd', from: 1, to: 312 }],
+    cuts: [48, 85, 104, 133, 161, 200, 222, 251, 278],
+    slow: [[21, 37]],
+    chapters: [
+      { frame: 1, name: 'Aerial', focus: 0.58 },
+      { frame: 44, name: 'Villa', focus: 0.55 },
+      { frame: 70, name: 'Terrace', focus: 0.65 },
+      { frame: 120, name: 'Lounge', focus: 0.5 },
+      { frame: 147, name: 'Study', focus: 0.45 },
+      { frame: 183, name: 'Bedroom', focus: 0.35 },
+      { frame: 237, name: 'Bathroom', focus: 0.6 },
+      { frame: 296, name: 'Pool', focus: 0.4 },
+    ],
   },
   shareImage: './photos/cover/share.jpg',
 
