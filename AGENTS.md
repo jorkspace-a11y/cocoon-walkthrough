@@ -47,8 +47,8 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
 | `v23` | Current work: original sections plus the technical gains of V22. Live since 22 Dec 2026 (V23c). | Work here, merge into `main` to release. |
 
-Old work branches already merged into `main` were deleted on 22 Dec 2026 (see CHANGELOG.md, "Repository cleanup").
-Any of them can be restored with `git push origin <sha>:refs/heads/<name>`.
+Six old work branches (`a11y-psi`, `codex/house-preview`, `geo-v6`, `interactive-v4`, `perf-agents`,
+`preview-redesign`) are fully merged into `main`; see CHANGELOG.md, "Repository cleanup", for their commits.
 
 ## Hard rules from the client
 
