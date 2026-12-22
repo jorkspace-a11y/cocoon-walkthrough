@@ -54,7 +54,6 @@ export default function Footer() {
           <img src="./assets/project/logo-128.webp" alt={brand} width="97" height="128" className="h-16 w-auto" />
         </a>
         <p className="text-[13px] text-white/60 text-right">
-          {property.sale && <>Villa and wellness images are concept renders.<br /></>}
           &copy; {new Date().getFullYear()} {brand}
         </p>
       </div>
