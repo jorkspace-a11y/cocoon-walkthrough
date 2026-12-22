@@ -172,16 +172,6 @@ html[data-reduced-motion] .rd-digit > [aria-hidden] { display: none; }
 
 /* ---- Interactive pass (v4) ---- */
 
-/* Cursor label: a small word beside the mouse over anything you can point at, drag or open */
-.cursor-label { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; transform-origin: 0 0; }
-.cursor-label span {
-  position: absolute; left: 16px; top: 16px;
-  display: grid; place-items: center; min-width: 58px; height: 34px; padding: 0 14px;
-  border-radius: 999px; background: #f4f1e8; color: #0b0c0b;
-  font: 400 17px/1 var(--font-condensed); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
-  box-shadow: 0 10px 30px #00000059;
-}
-
 /* Section titles outside the photo sections, same capitals as the rest */
 .focus-h { margin: 0; font: 400 clamp(64px, 9.5vw, 184px)/.86 var(--font-condensed); letter-spacing: -.005em; text-transform: uppercase; color: #f4f1e8; }
 .focus-h.focus-h-fit { font-size: clamp(64px, 22cqw, 200px); }
@@ -456,6 +446,7 @@ html[data-reduced-motion] .faq-row::before, html[data-reduced-motion] .faq-row h
 /* viewin360 tours: a cover to click first, so scrolling past the frame never turns the view */
 .tour-frame { position: relative; margin-top: 24px; height: min(78svh, 56.25vw); min-height: 420px; background: #000; overflow: hidden; }
 .tour-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.tour-frame iframe[data-waiting] { opacity: 0; pointer-events: none; }
 .tour-start {
   position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px;
   background: #0b0c0b8c; color: #fff; text-align: center; transition: background .35s;
@@ -567,3 +558,52 @@ html[data-reduced-motion] #units.rd :is(.pc-villa, .pc-line line, .pc-line text)
   #ownership.rd .own .mag-term h3 { font-size: clamp(34px, 10vw, 48px); }
 }
 @media (min-width: 1101px) { #units.rd .vs-compare { position: sticky; top: 92px; } }
+
+/* V23: the room row under the villa compare (Outside, Living, Bedroom, Bathroom) in the story's small labels,
+   on the same line as the villa switch. The floor plans already print their measured areas, so nothing is added there. */
+#units.rd .vs-compare { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 24px; }
+#units.rd .vs-compare > .rd-compare-tilt, #units.rd .vs-compare > .rd-compare { grid-column: 1 / -1; }
+#units.rd .vs-rooms { padding-top: 14px; justify-content: flex-end; }
+@media (max-width: 820px) {
+  #units.rd .vs-compare { grid-template-columns: minmax(0, 1fr); }
+  #units.rd .vs-rooms { display: flex; justify-content: flex-start; gap: 0 16px; padding: 4px var(--edge) 0; }
+  #units.rd .vs-rooms button { letter-spacing: .12em; }
+}
+/* V23: Kokoon's 158.4 m² made the three villa figures wrap on phones; they stay on one line. */
+@media (max-width: 820px) {
+  #units.rd .vs-facts { flex-wrap: nowrap; gap: 6px 10px; }
+  #units.rd .vs-facts dt { letter-spacing: .06em; }
+}
+@media (max-width: 400px) {
+  #units.rd .vs-facts dd { font-size: 24px; }
+  #units.rd .vs-facts dt { font-size: 9px; }
+}
+/* The site's own Reduce motion switch stops the pulse on the chosen pin too. */
+html[data-reduced-motion] .mag-pins [aria-pressed=true]::after { animation: none; opacity: 0; }
+
+/* V23 master plan: the preview of the chosen place lives in the side column under the index, so the aerial stays clear.
+   Below 1100 px the map takes the full width and the preview sits right under it, with Prev and Next. */
+#plot-map .mp-card-text h4 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#plot-map .mp-card-n { font: 12px/1 var(--font-sans); letter-spacing: .12em; color: var(--muted); }
+#plot-map .mp-card-text h4 em { font: normal 10px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 4px 6px; align-self: center; }
+@media (min-width: 1101px) {
+  #plot-map .mp-side { align-self: stretch; display: flex; flex-direction: column; }
+  #plot-map .mp-card-static { display: block; padding: 0; margin-top: 28px; background: none; }
+  #plot-map .mp-card-static > img { width: 100%; height: auto; aspect-ratio: 3 / 2; }
+  #plot-map .mp-card-static .mp-card-text { padding: 14px 0 0; }
+  #plot-map .mp-card-static .mag-arrows { display: none; }
+}
+@media (max-width: 1100px) {
+  #plot-map.rd .mp-stage { display: block; padding-bottom: 64px; }
+  #plot-map .mp-map { width: 100%; }
+  #plot-map .mp-side { margin-top: 12px; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  #plot-map .mp-card-static { grid-template-columns: 220px minmax(0, 1fr); max-width: 720px; }
+}
+#plot-map .mp-shots { display: grid; overflow: hidden; background: #111; }
+#plot-map .mp-shot { grid-area: 1 / 1; min-width: 0; }
+#plot-map .mp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#plot-map .mp-card-static > .mp-shots { aspect-ratio: 1; height: 100%; }
+@media (min-width: 1101px) { #plot-map .mp-card-static > .mp-shots { aspect-ratio: 3 / 2; height: auto; } }
+#units.rd .vs-source a { display: inline-block; padding: 4px 0; }

@@ -8,7 +8,9 @@ export type Room = { name: string; photo: string; alt: string; portrait?: boolea
 // One type of villa for sale. Counts and prices are copied from the seller, so check them before each release.
 // facts: big figure and its word, shown under the price. srcSet: sharper copies of photo for large screens.
 // Sizes come from K-Club's floor plans (Kokoon 158.4 m², Elegant Cocoon 161 m²); areas are the plan's own breakdown in m².
-export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][]; areas?: [string, string][] }
+export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][]; areas?: [string, string][]; rooms?: RoomPhoto[] }
+// One room of a villa as a still photo, shown against the same room of the other villa in the compare.
+export type RoomPhoto = { name: string; src: string; srcSet?: string; alt: string }
 // A 360 degree photo: one equirectangular image, twice as wide as it is tall.
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
@@ -150,8 +152,18 @@ export const property: Property = {
     italic: 'the villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
-      { name: 'Kokoon', size: '158.4 m²', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158.4', 'm²'], ['1', 'level'], ['1', 'bedroom']], areas: [['Building', '108.2'], ['Decking', '50'], ['Jacuzzi and ice bath', '6']] },
-      { name: 'Elegant Cocoon', size: '161 m²', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['161', 'm²'], ['2', 'levels'], ['1', 'bedroom']], areas: [['Ground floor', '70'], ['First floor', '91']] },
+      { name: 'Kokoon', size: '158.4 m²', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158.4', 'm²'], ['1', 'level'], ['1', 'bedroom']], areas: [['Building', '108.2'], ['Decking', '50'], ['Jacuzzi and ice bath', '6']],
+        rooms: [
+          { name: 'Living', src: './photos/inside-kokoon-lounge.webp', alt: 'The Kokoon lounge and dining table, glass walls open to the trees' },
+          { name: 'Bedroom', src: './photos/inside-kokoon-bedroom.webp', alt: 'The Kokoon bedroom, its wardrobe and the doors to the terrace' },
+          { name: 'Bathroom', src: './photos/inside-kokoon-bathroom.webp', alt: 'The Kokoon bathroom, marble walls, a stone basin and a planted courtyard' },
+        ] },
+      { name: 'Elegant Cocoon', size: '161 m²', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['161', 'm²'], ['2', 'levels'], ['1', 'bedroom']], areas: [['Ground floor', '70'], ['First floor', '91']],
+        rooms: [
+          { name: 'Living', src: './photos/inside-elegant-lounge.webp', srcSet: './photos/inside-elegant-lounge.webp 1440w, ./photos/full/inside-elegant-lounge.webp 3840w', alt: 'The Elegant Cocoon lounge, the stairs rising to the bedroom' },
+          { name: 'Bedroom', src: './photos/inside-elegant-bedroom.webp', srcSet: './photos/inside-elegant-bedroom.webp 1440w, ./photos/full/inside-elegant-bedroom.webp 3840w', alt: 'The Elegant Cocoon bedroom on the first floor' },
+          { name: 'Bathroom', src: './photos/inside-elegant-bathroom.webp', srcSet: './photos/inside-elegant-bathroom.webp 1440w, ./photos/full/inside-elegant-bathroom.webp 3840w', alt: 'The Elegant Cocoon bathroom, two stone basins and a window onto the garden' },
+        ] },
     ],
   },
 

@@ -93,10 +93,10 @@
 
 /* Slider: a hairline rail, a filled part and a round thumb */
 .sim-track { position: relative; padding: 20px 0; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.sim-rail { position: relative; height: 2px; margin: 0 11px; background: #f4f1e829; }
+.sim-rail { position: relative; height: 2px; margin: 0 12px; background: #f4f1e829; }
 .sim-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width .45s var(--ease); }
 .sim-thumb {
-  position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
   background: var(--ink); box-shadow: 0 0 0 6px var(--bg); outline: none;
   transition: left .45s var(--ease), scale .25s var(--ease);
 }

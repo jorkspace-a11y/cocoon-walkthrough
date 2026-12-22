@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useReducedMotion } from '../../useScrollRect'
 import type { StayProps } from '../../booking'
@@ -8,7 +8,7 @@ import { faq } from '../../faq'
 import { type usePrices } from '../Prices'
 import { AnimateDigits, ScrollRevealImage } from './ui'
 import { Reveal, useGlide } from './modules'
-import { Drift, Lens, Tilt, useFinePointer, useSeen } from './interactive'
+import { Drift, Lens, Tilt, useSeen } from './interactive'
 import Views from '../Views'
 import './redesign.css'
 
@@ -57,56 +57,46 @@ const places = [
   ['Invisible Villa', 8, 90, 'invisible', 'Mirrored walls reflect the foliage around the villa.', false],
 ] as const
 
+// V23: the preview of the chosen place sits in the side column under the index (under the map below 1100 px),
+// so the aerial photo stays clear. Before, a card floated beside the pin and hid the pins around it.
 function MasterPlan() {
-  const [active, select] = useState(0)
-  // The card only shows while the mouse or keyboard is on the map or the list, so no pin stays hidden behind it.
-  const [open, setOpen] = useState(false)
-  const fine = useFinePointer()
+  const [active, setActive] = useState(0)
   const calm = useReducedMotion()
-  const [name, x, y, photo, description] = places[active]
+  const warm = useRef(false)
+  // The place shown before, kept under the new photo while it wipes in.
+  const [last, setLast] = useState(-1)
+  const [name, , , , description, planned] = places[active]
+  // The eight place photos load once the map is first used, so changing place never shows an empty frame.
+  const preload = () => {
+    if (warm.current) return
+    warm.current = true
+    places.forEach(([, , , file]) => { const img = new Image(); img.src = './assets/project/' + file + '.webp' })
+  }
+  const select = (i: number) => {
+    preload()
+    if (i === active) return
+    setLast(active)
+    setActive(i)
+  }
   const step = (by: number) => select((active + by + places.length) % places.length)
-  // The card sits beside the pin, on whichever side has more room, and never leaves the map.
-  const side = x < 56 ? 'right' : 'left'
-  const shift = y < 34 ? '0%' : y > 66 ? '-100%' : '-50%'
-  const card = <>
-    <AnimatePresence initial={false} mode="popLayout">
-      <motion.img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name} loading="lazy" decoding="async"
-        initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-        transition={{ duration: calm ? 0 : 0.45, ease: [0.2, 0.75, 0.22, 1] }} />
-    </AnimatePresence>
-    <div className="mp-card-text">
-      <h4>{name}</h4>
-      <p>{description}</p>
-    </div>
-  </>
   return <div id="plot-map" className="rd rd-mag">
     <div className="mag-head">
       <h3 className="mag-h mag-h-sub">Resort{' '}<br />master plan</h3>
     </div>
-    <div className="mp-stage"
-      onPointerEnter={event => event.pointerType === 'mouse' && setOpen(true)}
-      onPointerLeave={event => event.pointerType === 'mouse' && setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
+    <div className="mp-stage" onPointerEnter={preload} onFocus={preload}>
       <div className="mp-map">
         <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" decoding="async" />
-        {/* What each number stands for, read out by screen readers and by crawlers that skip the hover card */}
+        {/* What each number stands for, read out by screen readers and by crawlers that skip the preview */}
         <ul className="sr-only">
           {places.map(([label, , , , text, isPlanned]) => <li key={label}>{label}{isPlanned ? ' (planned)' : ''}: {text}</li>)}
         </ul>
         <div className="mag-pins" role="group" aria-label="Places on the map">
           {places.map(([label, px, py, , , isPlanned], i) =>
-            <button key={label} type="button" style={{ left: px + '%', top: py + '%' }} aria-label={label}
+            <button key={label} type="button" style={{ left: px + '%', top: py + '%' }} aria-label={label + (isPlanned ? ', planned' : '')}
               aria-pressed={i === active} data-planned={isPlanned || undefined}
               onPointerEnter={event => event.pointerType === 'mouse' && select(i)}
               onFocus={() => select(i)} onClick={() => select(i)}><span>{i + 1}</span></button>)}
         </div>
-        {fine && <motion.div className="mp-card" data-side={side} aria-hidden="true"
-          initial={false}
-          animate={{ left: x + '%', top: y + '%', y: shift, x: side === 'right' ? '0%' : '-100%', opacity: open ? 1 : 0, scale: open ? 1 : 0.96 }}
-          transition={calm ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 24, opacity: { duration: 0.25 } }}>
-          {card}
-        </motion.div>}
       </div>
       <div className="mp-side">
         <ol className="mp-list">
@@ -116,13 +106,27 @@ function MasterPlan() {
               <span>{String(i + 1).padStart(2, '0')}</span>{label}{isPlanned && <em>Planned</em>}
             </button></li>)}
         </ol>
-        {!fine && <div className="mp-card mp-card-static" aria-live="polite">
-          {card}
+        <div className="mp-card mp-card-static" aria-live="polite">
+          {/* Every place photo is stacked here. The chosen one wipes down over the last one, which stays until it has covered it
+              (the clip-path wipe of https://21st.dev/@youcefbnm/components/slideshow). */}
+          <div className="mp-shots">
+            {places.map(([label, , , file], i) => <motion.div key={file} className="mp-shot" aria-hidden={i !== active || undefined}
+              style={{ zIndex: i === active ? 2 : i === last ? 1 : 0 }}
+              initial={false}
+              animate={{ clipPath: i === active || i === last ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }}
+              transition={i === active && !calm ? { duration: 0.8, ease: [0.33, 1, 0.68, 1] } : { duration: 0 }}>
+              <img src={'./assets/project/' + file + '.webp'} alt={i === active ? label : ''} loading="lazy" decoding="async" />
+            </motion.div>)}
+          </div>
+          <div className="mp-card-text">
+            <h4><span className="mp-card-n">{String(active + 1).padStart(2, '0')}</span>{name}{planned && <em>Planned</em>}</h4>
+            <p>{description}</p>
+          </div>
           <div className="mag-arrows">
             <button type="button" aria-label="Previous place" onClick={() => step(-1)}>Prev</button>
             <button type="button" aria-label="Next place" onClick={() => step(1)}>Next</button>
           </div>
-        </div>}
+        </div>
       </div>
     </div>
   </div>
@@ -157,9 +161,9 @@ export function WellnessBrief() {
         <h3 className="mag-h mag-h-sub">The wellness{' '}<br />next door</h3>
         <Reveal text="On the edge of the rice fields, K-Club plans to add 19 one-bedroom villas and the wellness to its 3.4-hectare resort: four floors of pools, dining, recovery and treatment rooms." />
         <dl className="mag-facts" ref={facts}>
-          <div><dt>Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
+          <div><dt>Planned Cocoon villas</dt><dd><AnimateDigits value={seen ? '19' : '00'} /></dd></div>
           <div><dt>Hectares of resort</dt><dd><AnimateDigits value={seen ? '3.4' : '0.0'} /></dd></div>
-          <div><dt>Floors of wellness</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
+          <div><dt>Planned wellness floors</dt><dd><AnimateDigits value={seen ? '4' : '0'} /></dd></div>
         </dl>
       </div>
       <div className="wb-floors">
@@ -222,12 +226,12 @@ export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof
   </section>
 }
 
-export function TourChapter() {
+export function TourChapter({ unit, pick }: { unit?: string; pick?: (unit: string) => void }) {
   return <section id="tour" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Virtual{' '}<br />tour</h2>
     </div>
-    <Views embedded />
+    <Views embedded prefer={unit} onVilla={pick} />
     <ModelTour />
   </section>
 }

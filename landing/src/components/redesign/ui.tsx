@@ -16,20 +16,26 @@ export function ScrollRevealImage({ src, alt, height = '78vh', fromWidth = '62%'
   const ref = useRef<HTMLDivElement>(null)
   const calm = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.18'] })
-  const width = useSpring(useTransform(scrollYProgress, [0, 1], [fromWidth, toWidth]), { stiffness: 120, damping: 40 })
-  const scale = useSpring(useTransform(scrollYProgress, [0, 1], [fromScale, 1]), { stiffness: 120, damping: 40 })
+  // The box keeps its full width and the photo opens with a clip, so the text over it never rewraps while scrolling
+  // (a width animation moved the story text and cost a layout on every frame).
+  const side = (100 - parseFloat(fromWidth) / parseFloat(toWidth) * 100) / 2
+  const open = useSpring(scrollYProgress, { stiffness: 120, damping: 40 })
+  const clip = useTransform(open, v => `inset(0 ${(side * (1 - Math.min(1, v))).toFixed(2)}%)`)
+  const scale = useTransform(open, [0, 1], [fromScale, 1])
   const [shown, setShown] = useState(src)
   return <motion.div ref={ref} className={cx('rd-reveal', className)}
-    style={{ width: calm ? toWidth : width, height, position: 'relative', overflow: 'hidden', margin: '0 auto' }}>
-    <motion.div style={{ position: 'absolute', inset: 0, scale: calm ? 1 : scale }}>
-      <AnimatePresence initial={false}>
-        <motion.img key={shown} src={shown} alt={alt} draggable={false} loading="lazy" decoding="async"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          transition={{ duration: calm ? 0 : 0.7, ease: [0.2, 0.75, 0.22, 1] }}
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-      </AnimatePresence>
-      {/* Preload the next photo so the crossfade never shows a blank frame */}
-      {src !== shown && <img src={src} alt="" hidden onLoad={() => setShown(src)} />}
+    style={{ width: toWidth, height, position: 'relative', overflow: 'hidden', margin: '0 auto' }}>
+    <motion.div style={{ position: 'absolute', inset: 0, clipPath: calm ? 'none' : clip }}>
+      <motion.div style={{ position: 'absolute', inset: 0, scale: calm ? 1 : scale }}>
+        <AnimatePresence initial={false}>
+          <motion.img key={shown} src={shown} alt={alt} draggable={false} loading="lazy" decoding="async"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: calm ? 0 : 0.7, ease: [0.2, 0.75, 0.22, 1] }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        </AnimatePresence>
+        {/* Preload the next photo so the crossfade never shows a blank frame */}
+        {src !== shown && <img src={src} alt="" hidden onLoad={() => setShown(src)} />}
+      </motion.div>
     </motion.div>
     {children}
   </motion.div>

@@ -1,5 +1,5 @@
 import './components/Experience.css'
-import { memo, useEffect, useLayoutEffect, useState } from 'react'
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
@@ -31,6 +31,8 @@ function App() {
   useEffect(() => {
     try { if (stay.unit) localStorage.setItem(VILLA, stay.unit) } catch { /* private mode */ }
   }, [stay.unit])
+  // The tour's villa tabs read and set the same choice.
+  const pickVilla = useCallback((unit: string) => startTransition(() => setStay(now => ({ ...now, unit }))), [])
   const calm = useReducedMotion()
   // A shared fragment can arrive before React has rendered its destination.
   // Leave normal visits and browser-restored scroll positions alone.
@@ -54,7 +56,7 @@ function App() {
       <div className="estate"><Nav /></div>
       <Story />
       <Units prices={prices} stay={stay} setStay={setStay} />
-      <Tour />
+      <Tour unit={stay.unit} pick={pickVilla} />
       <OwnershipRedesign prices={prices} stay={stay} setStay={setStay} />
       <Faq />
       <Reserve prices={prices} stay={stay} setStay={setStay} />
