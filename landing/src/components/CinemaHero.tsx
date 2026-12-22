@@ -16,7 +16,6 @@ const cinema = property.cinema!
 const words = property.heroFilm!.words
 const SMALL = '(max-width: 820px)'
 const SLIM = SLIM_QUERY
-const OS_CALM = '(prefers-reduced-motion: reduce)'
 const SEEN = 'cocoon-hero-seen'
 const EASE = 0.16 // share of the gap to the scroll target closed per animation frame
 const TITLE = 40 // svh of scrolling that sinks the words
@@ -44,8 +43,8 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
   const spacerRef = useRef<HTMLDivElement>(null)
   const [small, setSmall] = useState(() => media(SMALL))
   const [slim, setSlim] = useState(() => media(SLIM))
-  const [osCalm, setOsCalm] = useState(() => media(OS_CALM))
-  const quiet = useReducedMotion() || osCalm
+  // Same rule as the rest of the site: the Reduce motion button decides (it is always in the controls).
+  const quiet = useReducedMotion()
   const [playing, setPlaying] = useState(false)
   const [started, setStarted] = useState(false) // past the opening: offer to start again
   const [atEnd, setAtEnd] = useState(false)
@@ -69,7 +68,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const qs = [[SMALL, setSmall], [SLIM, setSlim], [OS_CALM, setOsCalm]] as const
+    const qs = [[SMALL, setSmall], [SLIM, setSlim]] as const
     const offs = qs.map(([q, set]) => {
       const m = matchMedia(q)
       const on = () => set(m.matches)
@@ -111,7 +110,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     }
     // Reduce motion switched on during the opening: the words go straight to their place.
     const calmed = () => { if (calm()) finish() }
-    if (calm() || media(OS_CALM) || scrollY > 40) {
+    if (calm() || scrollY > 40) {
       stage.toggleAttribute('data-instant', true)
       finish()
       return
@@ -173,7 +172,6 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     const chapterButtons = parts('chapter')
     const rail = parts('rail')[0]
     const nowName = parts('now')[0]
-    const calmNow = () => calm() || media(OS_CALM)
 
     let current = 0
     let snap = true
@@ -302,7 +300,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       stage.style.setProperty('--over', over.toFixed(3))
       stage.toggleAttribute('data-covered', over > 0.4)
 
-      const quiet = calmNow()
+      const quiet = calm()
       let target = frameAt(J, pos)
       // Reduced motion: no flying. Each chapter shows one still frame, and the picture changes as a cut.
       const chapter = J.chapters[chapterAt(J, pos)]
@@ -377,7 +375,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       playRaf = requestAnimationFrame(step)
     }
     const play = () => {
-      if (playRaf || calmNow()) return
+      if (playRaf || calm()) return
       const end = wrap.offsetTop + spacer.offsetHeight
       if (window.scrollY >= end - 1) window.scrollTo({ top: wrap.offsetTop, behavior: 'instant' })
       stage.toggleAttribute('data-quick', true)
