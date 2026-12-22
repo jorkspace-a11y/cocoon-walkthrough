@@ -15,7 +15,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: 'What is the difference between Kokoon and Elegant Cocoon?',
-    a: 'Kokoon is about 158 m² on one level, and its bedroom opens onto the terrace. Elegant Cocoon is listed at 165 m² over two levels, with a private bedroom above the lounge. Both have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck.',
+    a: 'Kokoon is 158.4 m² on one level, and its bedroom opens onto the terrace. Elegant Cocoon is 161 m² over two levels, with a private bedroom above the lounge. Both have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck.',
   },
   {
     q: 'How much does a Cocoon villa cost?',

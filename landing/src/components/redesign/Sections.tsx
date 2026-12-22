@@ -88,7 +88,7 @@ function MasterPlan() {
       onPointerLeave={event => event.pointerType === 'mouse' && setOpen(false)}
       onFocus={() => setOpen(true)}
       onBlur={event => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOpen(false)}>
-      <div className="mp-map" data-cursor={fine ? 'Point' : undefined}>
+      <div className="mp-map">
         <img width="1371" height="1028" src="./assets/project/map.webp" alt="Aerial plan of the resort" loading="lazy" decoding="async" />
         {/* What each number stands for, read out by screen readers and by crawlers that skip the hover card */}
         <ul className="sr-only">
@@ -146,7 +146,6 @@ const shot = (code: string) => {
 export function WellnessBrief() {
   const [active, select] = useState(0)
   const glide = useGlide<HTMLDivElement>()
-  const fine = useFinePointer()
   const calm = useReducedMotion()
   const [facts, seen] = useSeen<HTMLDListElement>()
   const [title, main, other, copy] = floors[active]
@@ -168,7 +167,7 @@ export function WellnessBrief() {
           {floors.map(([label], i) => <button key={label} type="button" aria-pressed={i === active}
             onPointerEnter={event => event.pointerType === 'mouse' && select(i)} onFocus={() => select(i)} onClick={() => select(i)}>Level {i + 1}</button>)}
         </div>
-        <figure className="wb-photo" data-cursor={fine ? 'Look' : undefined}>
+        <figure className="wb-photo">
           <Lens src={back.src} alt={back.alt} active under={
             <AnimatePresence initial={false}>
               <motion.img key={front.src} src={front.src} alt={front.alt} loading="lazy" draggable={false}
@@ -234,9 +233,8 @@ export function TourChapter() {
 }
 
 function ModelTour() {
-  const fine = useFinePointer()
   return <div id="model-tour-section" className="rd rd-mag">
-    <a id="model-tour" href="./model/" data-cursor={fine ? 'Open 3D' : undefined}>
+    <a id="model-tour" href="./model/">
       <div className="mt-text">
         <h3 className="mag-h mag-h-sub">Walk through{' '}<br />Elegant Cocoon{' '}<br />in 3D</h3>
         <span className="mag-link">Open the 3D model</span>

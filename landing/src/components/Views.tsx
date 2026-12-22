@@ -30,7 +30,7 @@ function Tour360({ villa, src }: { villa: string; src: string }) {
     <div ref={box} className="tour-frame" data-live={live || undefined}>
       {near && <iframe key={src} src={src} title={`360 tour of the ${villa}, room by room`} allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowFullScreen />}
       {!live && (
-        <button type="button" className="tour-start" data-cursor="Start" onClick={() => setLive(true)}>
+        <button type="button" className="tour-start" onClick={() => setLive(true)}>
           <span className="tour-start-ring" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 5.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
           </span>
@@ -124,7 +124,7 @@ export default function Views({ embedded = false }: { embedded?: boolean }) {
           <a className="tour-open" href={kuula.src.replace('&fs=0', '&fs=1')} target="_blank" rel="noreferrer">Open the {kuula.villa} tour full screen ↗</a>
         </>
       ) : (<>
-      <div data-cursor="Drag" className="relative mt-6 overflow-hidden rounded-md bg-white/5">
+      <div className="relative mt-6 overflow-hidden rounded-md bg-white/5">
         <canvas
           ref={canvas}
           tabIndex={0}

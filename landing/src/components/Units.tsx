@@ -38,7 +38,7 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
       </div>
       <div className="vs">
         {a?.photo && b?.photo &&
-          <Compare className="vs-compare" cursor="Drag" tilt={5} split={split} sizes="(max-width: 820px) 100vw, 62vw"
+          <Compare className="vs-compare" tilt={5} split={split} sizes="(max-width: 820px) 100vw, 62vw"
             left={{ src: a.photo, srcSet: a.srcSet, alt: a.alt ?? a.name, label: a.name }}
             right={{ src: b.photo, srcSet: b.srcSet, alt: b.alt ?? b.name, label: b.name }} />}
         <div className="vs-panel">

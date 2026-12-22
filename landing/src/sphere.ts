@@ -53,18 +53,36 @@ export function sphere(canvas: HTMLCanvasElement) {
     },
     async load(src: string) {
       const token = ++request
-      let image: TexImageSource = new Image()
-      image.src = src
-      await image.decode()
-      if (token !== request) return
-      // Phones can hold smaller textures than the photo, so shrink it first.
-      if (image.width > max) {
-        const fit = document.createElement('canvas')
-        Object.assign(fit, { width: max, height: max / 2 })
-        fit.getContext('2d')!.drawImage(image, 0, 0, max, max / 2)
-        image = fit
+      let image: TexImageSource
+      if ('createImageBitmap' in window) {
+        // Decode (and shrink for phones with small textures) off the main thread, so the upload below is a plain copy.
+        const blob = await (await fetch(src)).blob()
+        if (token !== request) return
+        let bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+        if (bitmap.width > max) {
+          const big = bitmap
+          bitmap = await createImageBitmap(big, { resizeWidth: max, resizeHeight: max / 2, resizeQuality: 'high' })
+          big.close()
+        }
+        if (token !== request) { bitmap.close(); return }
+        image = bitmap
+      } else {
+        const element = new Image()
+        element.src = src
+        await element.decode()
+        if (token !== request) return
+        image = element
+        // Phones can hold smaller textures than the photo, so shrink it first.
+        if (element.width > max) {
+          const fit = document.createElement('canvas')
+          Object.assign(fit, { width: max, height: max / 2 })
+          fit.getContext('2d')!.drawImage(element, 0, 0, max, max / 2)
+          image = fit
+        }
       }
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+      if (image instanceof ImageBitmap) image.close()
       yaw = pitch = 0
       zoom = 1
       loaded = true

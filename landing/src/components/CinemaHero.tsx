@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { calm, useReducedMotion } from '../useScrollRect'
 import { property } from '../property'
-import { chapterAt, focusAt, frameAt, framePaths, journey } from '../cinema'
+import { chapterAt, frameAt, framePaths, journey, type FrameSet } from '../cinema'
 import { SLIM_QUERY, STILL_ID, stillLeft as placeStill, stillMarkup } from '../cinema-still'
 import Navbar from './Navbar'
 import MotionToggle from './MotionToggle'
@@ -10,20 +10,23 @@ import './cinema-hero.css'
 
 // The opening: the resort from straight above in 4K, the words arrive (Introducing, THE COCOON, the
 // signature), then scrolling flies the camera down to the villa, through its rooms and out to the pool.
-// Native scrolling drives everything; the film only eases toward where the page is.
+// Native scrolling drives everything: the frame follows the scroll position directly.
 // Settings (still, frames, cuts, chapters) are in property.cinema; words, corner and timing in property.heroFilm.
 const cinema = property.cinema!
 const words = property.heroFilm!.words
 const SMALL = '(max-width: 820px)'
 const SLIM = SLIM_QUERY
 const SEEN = 'cocoon-hero-seen'
-const EASE = 0.16 // share of the gap to the scroll target closed per animation frame
 const TITLE = 40 // svh of scrolling that sinks the words
-const AHEAD = 36 // frames kept ready ahead of the camera
-const BEHIND = 10
-const KEEP = 70 // frames further than this are let go (memory), except the coarse set
-const COARSE = 12 // every 12th frame stays, so a fast jump always has something close to show
-const PARALLEL = 6
+const AHEAD = 10 // frames decoded ahead of the camera, in the direction it moves
+const BACK = 4 // and behind it, so turning back is instant
+const FETCH_AHEAD = 36 // compressed frames fetched ahead
+const FETCH_BACK = 16
+const KEEP = 90 // compressed frames further than this are let go, except the coarse set
+const NEAR = 24 // what stays while the page covers the film
+const COARSE = 12 // every 12th frame stays, so a jump always lands near something
+const FETCHES = 6
+const DECODES = 3
 const PLAY_SECONDS = 75 // the whole journey when it plays by itself
 
 const J = journey(cinema)
@@ -42,7 +45,6 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
   const stillRef = useRef<HTMLImageElement | null>(null)
   const spacerRef = useRef<HTMLDivElement>(null)
   const [small, setSmall] = useState(() => media(SMALL))
-  const [slim, setSlim] = useState(() => media(SLIM))
   // Same rule as the rest of the site: the Reduce motion button decides (it is always in the controls).
   const quiet = useReducedMotion()
   const [playing, setPlaying] = useState(false)
@@ -68,7 +70,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const qs = [[SMALL, setSmall], [SLIM, setSlim]] as const
+    const qs = [[SMALL, setSmall]] as const
     const offs = qs.map(([q, set]) => {
       const m = matchMedia(q)
       const on = () => set(m.matches)
@@ -154,7 +156,10 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     return () => { watch.disconnect(); cancelAnimationFrame(frame) }
   }, [])
 
-  // The film: scroll position -> frame, frames streamed around the camera, drawn with a dissolve between neighbours.
+  // The film. Scroll position -> one whole frame, drawn the moment the scroll moves (no easing, no blending).
+  // Frames are fetched around the camera and decoded off the main thread (createImageBitmap) a few frames ahead in
+  // the direction of travel, so drawing never waits on a decode. Decoded frames are capped, and released when the
+  // film is covered by the page.
   useEffect(() => {
     const wrap = wrapRef.current!
     const stage = stageRef.current!
@@ -162,94 +167,140 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     const img = stillRef.current!
     const spacer = spacerRef.current!
     const ctx = canvas.getContext('2d', { alpha: false })!
-    const paths = framePaths(cinema, small)
-    const N = paths.length
-    const images: (HTMLImageElement | undefined)[] = new Array(N)
-    const loaded = new Uint8Array(N)
-    const inflight = new Set<number>()
+    const N = J.count
     const parts = (name: string) => [...stage.querySelectorAll<HTMLElement>(`[data-part=${name}]`)]
     const fills = parts('fill')
     const chapterButtons = parts('chapter')
     const rail = parts('rail')[0]
     const nowName = parts('now')[0]
+    const probe = /[?&]probe\b/.test(location.search)
+    // Data saver or a very slow connection: fetch only the frames just ahead.
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    const lean = !!net && (!!net.saveData || /(^|-)2g$/.test(net.effectiveType ?? ''))
 
-    let current = 0
-    let snap = true
+    let set: FrameSet | '' = ''
+    let paths: string[] = []
+    let blobs: (Blob | undefined)[] = new Array(N)
+    let bitmaps: (ImageBitmap | undefined)[] = new Array(N)
+    const fetching = new Set<number>()
+    const decoding = new Set<number>()
+    let generation = 0 // bumped when the frame set changes, so late arrivals from the old set are dropped
+    let decodeSize: { resizeWidth: number; resizeHeight: number } | null = null
+
+    let target = 0
+    let dir = 1
+    let shown = -1
+    let shownKey = ''
     let raf = 0
-    let dest = { dw: 0, dh: 0, dy: 0 }
+    let ready = false // frames start after the page has loaded
+    let covered = false
+    let dest = { dw: 0, dh: 0, dy: 0, aspect: 16 / 9 }
     let stillLeft = 0
-    let drawnKey = ''
-    let lastCenter = -999
-    let pumpAllowed = false
     let wasStarted = false
     let wasEnd = false
 
     const coarse = (i: number) => i % COARSE === 0 || i === N - 1
-    const nearest = (i: number) => {
-      for (let d = 0; d < N; d++) {
-        if (i - d >= 0 && loaded[i - d]) return i - d
-        if (i + d < N && loaded[i + d]) return i + d
-      }
-      return -1
+    const span = () => (dir > 0 ? [target - BACK, target + AHEAD] : [target - AHEAD, target + BACK])
+    const inWindow = (i: number) => { const [a, b] = span(); return i >= a && i <= b }
+
+    const fetchFrame = (i: number) => {
+      const g = generation
+      fetching.add(i)
+      fetch(paths[i], { priority: Math.abs(i - target) < 3 ? 'high' : 'auto' } as RequestInit)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+        .then((b) => { if (g === generation) blobs[i] = b })
+        .catch(() => {})
+        .finally(() => { if (g === generation) { fetching.delete(i); pump() } })
     }
-    const request = (i: number) => {
-      if (images[i] || inflight.has(i)) return
-      const im = new Image()
-      im.decoding = 'async'
-      inflight.add(i)
-      im.onload = () => {
-        inflight.delete(i)
-        loaded[i] = 1
-        pump()
-        schedule()
-      }
-      im.onerror = () => { inflight.delete(i); pump() }
-      im.src = paths[i]
-      images[i] = im
+    const decodeFrame = (i: number) => {
+      const g = generation
+      decoding.add(i)
+      const blob = blobs[i]!
+      ;(decodeSize ? createImageBitmap(blob, { ...decodeSize, resizeQuality: 'high' }) : createImageBitmap(blob))
+        .then((bm) => {
+          if (g !== generation || covered || !inWindow(i) || bitmaps[i]) { bm.close(); return }
+          bitmaps[i] = bm
+          if (Math.abs(i - target) <= 12) schedule()
+        })
+        .catch(() => { blobs[i] = undefined })
+        .finally(() => { if (g === generation) { decoding.delete(i); pump() } })
     }
-    // Ahead of the camera first, then just behind it, then the coarse set further out.
-    const order = (c: number) => {
+    // What to fetch, nearest first along the direction of travel; then every 12th frame, so a jump lands near something.
+    const fetchOrder = () => {
       const list: number[] = []
-      for (let d = 0; d <= AHEAD; d++) {
-        if (c + d < N) list.push(c + d)
-        if (d <= BEHIND && d && c - d >= 0) list.push(c - d)
+      const ahead = dir > 0 ? 1 : -1
+      const reach = lean ? 12 : FETCH_AHEAD
+      for (let d = 0; d <= reach; d++) {
+        const a = target + ahead * d
+        if (a >= 0 && a < N) list.push(a)
+        const b = target - ahead * d
+        if (d && d <= FETCH_BACK && b >= 0 && b < N) list.push(b)
       }
+      // Before the first move, only what is just ahead: a visitor who never scrolls the film downloads little.
+      if (target > 0 && !lean)
       for (let d = COARSE; d < N; d += COARSE) {
-        const a = Math.round(c / COARSE) * COARSE
-        if (a + d < N) list.push(a + d)
-        if (a - d >= 0) list.push(a - d)
+        const c = Math.round(target / COARSE) * COARSE
+        if (c + d < N) list.push(c + d)
+        if (c - d >= 0) list.push(c - d)
       }
-      return list.filter((i) => !images[i])
+      return list
     }
-    let queue: number[] = []
     const pump = () => {
-      if (!pumpAllowed) return
-      while (inflight.size < PARALLEL && queue.length) request(queue.shift()!)
-    }
-    const recenter = (c: number) => {
-      if (Math.abs(c - lastCenter) < 3) return
-      lastCenter = c
-      for (let i = 0; i < N; i++) {
-        const im = images[i]
-        if (im && loaded[i] && !coarse(i) && Math.abs(i - c) > KEEP) {
-          im.onload = im.onerror = null
-          im.removeAttribute('src')
-          images[i] = undefined
-          loaded[i] = 0
+      if (!ready || covered) return
+      const [a, b] = span()
+      // Decode the window, the frame under the camera first, then outward along the direction of travel.
+      for (let d = 0; decoding.size < DECODES && d <= AHEAD; d++) {
+        for (const i of [target + (dir > 0 ? d : -d), target - (dir > 0 ? d : -d)]) {
+          if (i < a || i > b || i < 0 || i >= N || decoding.size >= DECODES) continue
+          if (!bitmaps[i] && !decoding.has(i) && blobs[i]) decodeFrame(i)
         }
       }
-      queue = order(c)
-      pump()
+      if (fetching.size >= FETCHES) return
+      for (const i of fetchOrder()) {
+        if (fetching.size >= FETCHES) break
+        if (!blobs[i] && !fetching.has(i)) fetchFrame(i)
+      }
+    }
+    // Let go of what the camera has left behind: decoded frames outside the window, compressed ones far away.
+    const release = (all = false) => {
+      for (let i = 0; i < N; i++) {
+        if (bitmaps[i] && (all || !inWindow(i))) { bitmaps[i]!.close(); bitmaps[i] = undefined }
+        if (blobs[i] && !coarse(i) && Math.abs(i - target) > (all ? NEAR : KEEP)) blobs[i] = undefined
+      }
+    }
+    const changeSet = (next: FrameSet) => {
+      if (next === set) return
+      generation++
+      release(true)
+      blobs = new Array(N)
+      bitmaps = new Array(N)
+      fetching.clear()
+      decoding.clear()
+      set = next
+      paths = framePaths(cinema, next)
+      shownKey = ''
     }
 
     const fit = () => {
       const w = canvas.clientWidth
       const h = canvas.clientHeight
-      const r = 16 / 9
-      dest = w / h > r ? { dw: w, dh: w / r, dy: (h - w / r) / 2 } : { dw: h * r, dh: h, dy: 0 }
-      // The full still sits exactly where the first frame will be drawn, so the hand-over shows no jump.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const slimScreen = media(SLIM)
+      // Phones in portrait read the upright slices; other screens the 1600 or 2560 frames, whichever covers the canvas.
+      const wideW = w / h > 16 / 9 ? w : (h * 16) / 9
+      const next: FrameSet = slimScreen ? 's' : wideW * dpr <= 1700 ? 'm' : 'hd'
+      changeSet(next)
+      const aspect = next === 's' ? 864 / 1440 : 16 / 9
+      dest = w / h > aspect
+        ? { dw: w, dh: w / aspect, dy: (h - w / aspect) / 2, aspect }
+        : { dw: h * aspect, dh: h, dy: 0, aspect }
+      // Large frames are decoded straight to the size they are drawn at: less memory, same sharpness.
+      const natural = next === 'hd' ? 2560 : next === 'm' ? 1600 : 864
+      const need = Math.round(dest.dw * dpr)
+      decodeSize = need < natural * 0.85 ? { resizeWidth: need, resizeHeight: Math.round(need / aspect) } : null
+      // The still sits exactly where the first frame is drawn, so the hand-over shows no jump.
       // Placed in pixels, not percent: the still is 1px narrower than the canvas, so a percent would land half a pixel off.
-      stillLeft = placeStill(w, h, J.chapters[0].focus, media(SLIM))
+      stillLeft = placeStill(w, h, J.chapters[0].focus, slimScreen)
       img.style.objectPosition = `${stillLeft.toFixed(2)}px 50%`
     }
     // Until a frame arrives the canvas holds the still itself, so the 1px the still leaves free shows the same picture.
@@ -258,35 +309,34 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       const w = canvas.clientWidth
       const h = canvas.clientHeight
       const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
-      const dw = img.naturalWidth * s
-      const dh = img.naturalHeight * s
-      const x = stillLeft
-      const key = `still|${img.currentSrc}|${Math.round(x)}|${Math.round(dw)}`
-      if (key === drawnKey) return
-      drawnKey = key
-      ctx.globalAlpha = 1
-      ctx.drawImage(img, x, (h - dh) / 2, dw, dh)
+      const key = `still|${img.currentSrc}|${Math.round(stillLeft)}|${w}x${h}`
+      if (key === shownKey) return
+      shownKey = key
+      ctx.drawImage(img, stillLeft, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s)
     }
-    const draw = (f: number, focus: number) => {
-      const i = Math.floor(f)
-      const t = f - i
-      const a = loaded[i] ? i : nearest(i)
-      if (a < 0) { drawStill(); return false }
-      const w = canvas.clientWidth
-      const x = Math.min(0, Math.max(w - dest.dw, w / 2 - dest.dw * focus))
-      const b = t > 0.002 && i + 1 < N && loaded[i + 1] && a === i ? i + 1 : -1
-      const alpha = b < 0 ? 0 : J.cut[i] ? t * t * (3 - 2 * t) : t
-      const key = `${a}|${b}|${alpha.toFixed(3)}|${Math.round(x)}`
-      if (key === drawnKey) return true
-      drawnKey = key
-      ctx.globalAlpha = 1
-      ctx.drawImage(images[a]!, x, dest.dy, dest.dw, dest.dh)
-      if (b >= 0 && alpha > 0.004) {
-        ctx.globalAlpha = alpha
-        ctx.drawImage(images[b]!, x, dest.dy, dest.dw, dest.dh)
-        ctx.globalAlpha = 1
+    // The frame under the camera, or while it decodes the nearest decoded frame of the same shot, never one from
+    // across a cut. With neither, the picture already on screen stays.
+    const pick = () => {
+      if (bitmaps[target]) return target
+      for (let d = 1; d <= 12; d++) {
+        for (const i of [target - dir * d, target + dir * d]) {
+          if (i >= 0 && i < N && bitmaps[i] && J.shot[i] === J.shot[target]) return i
+        }
       }
-      return true
+      return -1
+    }
+    const draw = () => {
+      const i = pick()
+      if (i < 0) { if (shown < 0) drawStill(); return }
+      const w = canvas.clientWidth
+      const x = set === 's'
+        ? (w - dest.dw) / 2
+        : Math.min(0, Math.max(w - dest.dw, w / 2 - dest.dw * J.focus[i]))
+      const key = `${set}|${i}|${Math.round(x)}|${Math.round(dest.dw)}`
+      if (key === shownKey) return
+      shownKey = key
+      shown = i
+      ctx.drawImage(bitmaps[i]!, x, dest.dy, dest.dw, dest.dh)
     }
 
     const tick = () => {
@@ -300,26 +350,32 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       stage.style.setProperty('--over', over.toFixed(3))
       stage.toggleAttribute('data-covered', over > 0.4)
 
-      const quiet = calm()
-      let target = frameAt(J, pos)
-      // Reduced motion: no flying. Each chapter shows one still frame, and the picture changes as a cut.
-      const chapter = J.chapters[chapterAt(J, pos)]
-      if (quiet) target = chapter.frame
-      current = quiet || snap ? target : current + (target - current) * EASE
-      snap = false
-      if (Math.abs(target - current) < 0.002) current = target
-      recenter(Math.round(current))
-      // Reduced motion also keeps the framing still: the chapter's own pan, no drift between chapters.
-      const shown = draw(current, quiet ? chapter.focus : focusAt(J, pos))
-      // The 4K still covers the film until the camera sets off and the frames around it have arrived.
-      const lift = shown ? ramp(current, 0.15, 1.6) : 0
-      img.style.opacity = String(1 - lift)
+      // Fully under the page: stop decoding and give the memory back.
+      const isCovered = over >= 1
+      if (isCovered !== covered) {
+        covered = isCovered
+        if (covered) release(true)
+        else { shownKey = ''; pump() }
+      }
+
+      const now = chapterAt(J, pos)
+      // Reduced motion: no flying. Each chapter shows its own frame, and the picture changes as a cut.
+      const t = calm() ? J.chapters[now].frame : frameAt(J, pos)
+      if (t !== target) {
+        dir = t > target ? 1 : -1
+        target = t
+        release()
+        pump()
+      }
+      if (!covered) draw()
+      // The 4K still is the first frame: it shows while the camera is there, and steps aside once the film is drawn.
+      img.style.opacity = target === 0 || shown < 1 ? '1' : '0'
+      if (probe) Object.assign(window, { __cine: { t: target, d: shown, set }, __drawn: shown })
 
       // The signature has gone at 0.39 of TITLE: the controls move up after it, and the chapters show after them.
       stage.style.setProperty('--lift', ramp(pos, TITLE * 0.4, TITLE * 0.65).toFixed(3))
       rail.style.opacity = String(ramp(pos, TITLE * 0.7, TITLE) * (1 - ramp(over, 0, 0.35)))
       rail.style.visibility = pos > TITLE * 0.7 && over < 0.35 ? 'visible' : 'hidden'
-      const now = chapterAt(J, pos)
       chapterButtons.forEach((c, i) => c.setAttribute('aria-current', String(i === now)))
       if (nowName && nowName.textContent !== J.chapters[now].name) nowName.textContent = J.chapters[now].name
       fills.forEach((fill, i) => {
@@ -331,7 +387,6 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       const isEnd = pos >= J.length - 2
       if (isStarted !== wasStarted) { wasStarted = isStarted; setStarted(isStarted) }
       if (isEnd !== wasEnd) { wasEnd = isEnd; setAtEnd(isEnd) }
-      if (current !== target) schedule()
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(tick)
@@ -343,7 +398,11 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.imageSmoothingQuality = 'high'
       fit()
-      drawnKey = ''
+      shownKey = ''
+      shown = Math.min(shown, 0)
+      // Decoded sizes follow the canvas: decode the window again at the new size.
+      for (let i = 0; i < N; i++) if (bitmaps[i]) { bitmaps[i]!.close(); bitmaps[i] = undefined }
+      pump()
       schedule()
     }
 
@@ -390,12 +449,12 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     stopRef.current = stop
 
     // The first frames wait for the page to finish loading, so the still, the app and the fonts come first.
-    const begin = () => { pumpAllowed = true; lastCenter = -999; recenter(Math.round(current)) }
-    if (document.readyState === 'complete') begin()
-    else window.addEventListener('load', begin, { once: true })
-    const stillIn = () => { drawnKey = ''; schedule() }
+    const begin = () => { ready = true; pump() }
+    const stillIn = () => { if (shown < 0) shownKey = ''; schedule() }
     img.addEventListener('load', stillIn)
     resize()
+    if (document.readyState === 'complete') begin()
+    else window.addEventListener('load', begin, { once: true })
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
     window.addEventListener('scroll', schedule, { passive: true })
@@ -404,13 +463,14 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       stop()
       cancelAnimationFrame(raf)
       ro.disconnect()
+      generation++
       window.removeEventListener('load', begin)
       img.removeEventListener('load', stillIn)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('cocoon-motion', schedule)
-      for (const im of images) if (im) { im.onload = im.onerror = null; im.src = '' }
+      for (const bm of bitmaps) bm?.close()
     }
-  }, [small, slim])
+  }, [])
 
   useEffect(() => {
     const on = () => setFull(!!document.fullscreenElement)

@@ -77,13 +77,12 @@ export function CursorLabel() {
 // The split never follows the mouse on its own: it moves only when dragged, tapped, or set by the switch or the keys.
 // With tilt, the frame leans towards the mouse like the 3D model card, and lies flat while the handle is dragged.
 type Side = { src: string; srcSet?: string; alt: string; label: string }
-export function Compare({ left, right, className, children, note, cursor = 'Drag', sizes, tilt, split: shared }: {
+export function Compare({ left, right, className, children, note, sizes, tilt, split: shared }: {
   left: Side
   right: Side
   className?: string
   children?: ReactNode
   note?: ReactNode
-  cursor?: string
   sizes?: string
   tilt?: number
   split?: MotionValue<number>
@@ -133,7 +132,7 @@ export function Compare({ left, right, className, children, note, cursor = 'Drag
     run.current = animate(split, [50, 40, 58, 50], { duration: 1.8, ease: 'easeInOut', delay: 0.3 })
   }, [seen, calm, split])
 
-  const photo = <div ref={frame} className="rd-compare" data-cursor={cursor} data-dragging={dragging || undefined}
+  const photo = <div ref={frame} className="rd-compare" data-dragging={dragging || undefined}
       onPointerDown={event => {
         if (event.button !== 0) return
         const onHandle = (event.target as Element).closest('.rd-compare-handle') !== null
