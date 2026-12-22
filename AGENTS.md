@@ -24,6 +24,20 @@ Do not introduce new visual concepts. Every change from the original must solve 
 (a measurement, a screenshot, a wrong figure). Record the problem in CHANGELOG.md before you call the change done.
 The protected design register is in DESIGN_SYSTEM.md.
 
+## Repository layout (on `main`)
+
+| Path | What it is |
+| --- | --- |
+| `landing/` | Source of the home page (Vite, React). Cloudflare rebuilds it on every push to `main`. |
+| `index.html`, `opening/` | Built home page and its bundles, served by GitHub Pages. `opening/` keeps only the bundles a page uses. |
+| `preview.html`, `preview-v21.html`, `preview-v22.html` | Review copies (no index, enquiry form disabled). |
+| `aerial/` | Hero film frames (`hd/`, `m/`, phone slices `hd/s/`). |
+| `films/` | Hero stills and films (`aerial/top-*`, `hero/`). |
+| `assets/`, `photos/`, `views/` | Photos, plans, panoramas used by the pages. |
+| `model/`, `elegant.html` and the root `*.js` / `*.css` | The 3D model page and the older walkthrough pages. Still linked from the site. |
+| `feel/` | The FEEL by K-Club page (separate project, shares the repository). |
+| `AGENTS.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `CHANGELOG.md`, `QA.md` | Project docs. Read before any change. |
+
 ## Branches
 
 | Branch | What it holds | Rule |
@@ -32,6 +46,9 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `modules-v7` | V21 source: the original sections, the v19 investment simulator, the v20/v21 cinema hero | Rollback. Do not move it. |
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
 | `v23` | Current work: original sections plus the technical gains of V22. Live since 22 Dec 2026 (V23c). | Work here, merge into `main` to release. |
+
+Old work branches already merged into `main` were deleted on 22 Dec 2026 (see CHANGELOG.md, "Repository cleanup").
+Any of them can be restored with `git push origin <sha>:refs/heads/<name>`.
 
 ## Hard rules from the client
 
