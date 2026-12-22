@@ -10,8 +10,8 @@
     <link rel="preload" as="font" type="font/woff2" href="./aerial/fonts/1.woff2" crossorigin />
     <!-- The logo and first frame start downloading before any JS runs (the logo can be the largest early paint on phones) -->
     <link rel="preload" as="image" href="./assets/project/logo-128.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="./films/hero/desktop.webp" media="(min-width: 821px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="./films/hero/mobile.webp" media="(max-width: 820px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="./films/aerial/top-1280.avif?v=1 1280w, ./films/aerial/top-1920.avif?v=1 1920w, ./films/aerial/top-2560.avif?v=1 2560w, ./films/aerial/top-3840.avif?v=1 3840w" imagesizes="100vw" media="(min-aspect-ratio: 9/16)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="./films/aerial/top-m-810.avif?v=1 810w, ./films/aerial/top-m-1215.avif?v=1 1215w" imagesizes="100vw" media="(max-aspect-ratio: 9/16)" fetchpriority="high" />
     <meta name="theme-color" content="#0a0a0a" />
     <!-- With JavaScript the app draws the page, so the plain text copy inside #root stays hidden until React replaces it -->
     <script>document.documentElement.classList.add('js')</script>
@@ -28,10 +28,17 @@
     <noscript><link rel="stylesheet" href="./model-view-v12.css" /></noscript>
     <script defer data-model-route src="./model-view-v12.js"></script>
 <meta name="robots" content="noindex, nofollow" />
-    <script type="module" crossorigin src="./opening/app-DkXi8Y4D.js"></script>
-    <link rel="stylesheet" crossorigin href="./opening/index-COIjpECL.css">
+    <script type="module" crossorigin src="./opening/app-Bz03Q-9y.js"></script>
+    <link rel="stylesheet" crossorigin href="./opening/index-B8Zyi6_1.css">
   </head>
   <body>
+    <style>html{scrollbar-gutter:stable}body>#hero-still>img{position:fixed;z-index:1;top:0;left:0;width:calc(100% - 1px);height:100vh;height:100svh;object-fit:cover;pointer-events:none}</style>
+    <picture id="hero-still"><source media="(max-aspect-ratio: 9/16)" type="image/avif" srcset="./films/aerial/top-m-810.avif?v=1 810w, ./films/aerial/top-m-1215.avif?v=1 1215w" sizes="100vw"><source media="(max-aspect-ratio: 9/16)" type="image/webp" srcset="./films/aerial/top-m-810.webp?v=1 810w, ./films/aerial/top-m-1215.webp?v=1 1215w" sizes="100vw"><source type="image/avif" srcset="./films/aerial/top-1280.avif?v=1 1280w, ./films/aerial/top-1920.avif?v=1 1920w, ./films/aerial/top-2560.avif?v=1 2560w, ./films/aerial/top-3840.avif?v=1 3840w" sizes="100vw"><img class="ch-still" srcset="./films/aerial/top-1280.webp?v=1 1280w, ./films/aerial/top-1920.webp?v=1 1920w, ./films/aerial/top-2560.webp?v=1 2560w, ./films/aerial/top-3840.webp?v=1 3840w" sizes="100vw" src="./films/aerial/top-1920.webp?v=1" alt="Cocoon villas at K-Club Ubud from above, between the paths and the jungle" fetchpriority="high" decoding="async"></picture>
+    <script>(function(){var i=document.querySelector('#hero-still img');if(!i)return;i.style.objectPosition=(function stillLeft(w, h, focus, slim) {
+	const dw = w / h > 16 / 9 ? w : h * 16 / 9;
+	const x = Math.min(0, Math.max(w - dw, w / 2 - dw * focus));
+	return slim ? x + dw * (focus - 81 / 512) : x;
+})(i.clientWidth+1,i.clientHeight||innerHeight,0.58,matchMedia('(max-aspect-ratio: 9/16)').matches).toFixed(2)+'px 50%'})()</script>
     <div id="root"><div class="seo-text">
 <main>
 <h1>Cocoon Villas for Sale at K-Club Ubud, Bali</h1>
