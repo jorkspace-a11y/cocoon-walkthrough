@@ -6,8 +6,8 @@ import { property } from './src/property.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = property.cover?.wideFirst ?? `${property.film.dir}/frame-0001.webp`
-const shareImage = property.cover ? './photos/cover/share.jpg' : `${property.film.dir}/share.jpg` // link previews still want a JPEG
+const firstFrame = property.heroFilm?.desktop.poster ?? `${property.film.dir}/frame-0001.webp`
+const shareImage = property.shareImage ?? `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
 function shareTags() {
@@ -68,9 +68,7 @@ const slots: Record<string, string> = {
   title: esc(property.title ?? property.brand),
   description: esc(property.description),
   firstFrame: esc(firstFrame),
-  firstFrameSmall: esc(property.cover?.tallFirst ?? `${property.film.dir}/m/frame-0001.webp`),
-  firstFrameSet: esc(property.cover?.wide ?? firstFrame),
-  firstFrameSmallSet: esc(property.cover?.tall ?? `${property.film.dir}/m/frame-0001.webp`),
+  firstFrameSmall: esc(property.heroFilm?.mobile.poster ?? `${property.film.dir}/m/frame-0001.webp`),
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
   fonts: `<style>${fontFaces}</style>`,
   motion: motionSetting,

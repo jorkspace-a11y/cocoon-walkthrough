@@ -12,6 +12,16 @@ export type Unit = { name: string; size: string; layout: string; total: number; 
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
 
+type HeroPlace = { corner: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'; x: number; y: number }
+export type HeroFilm = {
+  version: string
+  desktop: { src: string; poster: string }
+  mobile: { src: string; poster: string }
+  words: { intro: string; the: string; name: string; by: string; brand: string }
+  place: { desktop: HeroPlace; mobile: HeroPlace }
+  timing: { intro: number; title: number; signature: number; nav: number }
+}
+
 type Property = {
   brand: string
   villa: string
@@ -19,9 +29,9 @@ type Property = {
   title?: string
   description: string
   film: { dir: string; count: number }
-  // The opening picture: one still of the villa, full screen. Without it, the page opens on the frame-by-frame film above.
-  // wide = landscape screens, tall = phones and tablets held upright (both srcset strings); first = the file preloaded for each.
-  cover?: { wide: string; wideFirst: string; tall: string; tallFirst: string; tallRatio: number; alt: string; place: string }
+  // The opening film, full screen. Without it, the page opens on the frame-by-frame film above.
+  heroFilm?: HeroFilm
+  shareImage?: string // picture for link previews (JPEG, 1200x630)
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
   stops: Stop[]
@@ -54,16 +64,21 @@ export const property: Property = {
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
-  // Kokoon exterior render from the shared Drive (Cocoon one floor, 6x upscale), cut 16:9 and upright.
-  cover: {
-    wide: './photos/cover/kokoon-1600.webp 1600w, ./photos/cover/kokoon-2560.webp 2560w, ./photos/cover/kokoon-3840.webp 3840w',
-    wideFirst: './photos/cover/kokoon-2560.webp',
-    tall: './photos/cover/kokoon-tall-720.webp 720w, ./photos/cover/kokoon-tall-1080.webp 1080w, ./photos/cover/kokoon-tall-1440.webp 1440w',
-    tallFirst: './photos/cover/kokoon-tall-1080.webp',
-    tallRatio: 3700 / 5322,
-    alt: 'Kokoon villa on its pillars above the lawn, palms behind, at K-Club Ubud',
-    place: 'K-Club Ubud',
+  // HERO FILM. Placeholder: the Kokoon walkthrough above, upscaled to 4K, looped with a dissolve.
+  // Final footage from Han: drop the files into films/hero/ under the same four names and raise `version`
+  // (or point the paths at new names). Nothing else in the hero needs to change.
+  heroFilm: {
+    version: '1',
+    desktop: { src: './films/hero/desktop.mp4', poster: './films/hero/desktop.webp' }, // 1920x1080 or larger, 16:9
+    mobile: { src: './films/hero/mobile.mp4', poster: './films/hero/mobile.webp' }, // 1080x1920, 9:16, used up to 820 px wide
+    words: { intro: 'Introducing', the: 'THE', name: 'COCOON', by: 'by', brand: 'KClub Ubud' },
+    // Which corner the words sit in, and how far in from the two edges (x in vw, y in svh).
+    // Move them away from whatever the final footage frames in that corner.
+    place: { desktop: { corner: 'bottom-left', x: 4.2, y: 7 }, mobile: { corner: 'bottom-left', x: 5.5, y: 9 } },
+    // Seconds after the footage starts: each part of the words, then the menu.
+    timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
   },
+  shareImage: './photos/cover/share.jpg',
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },
