@@ -1,9 +1,10 @@
 import { roomId } from '../film'
 import { property } from '../property'
+import { whatsappHref } from '../contact'
 import MotionToggle from './MotionToggle'
 import { stops } from '../sample'
 
-const { brand, booking } = property
+const { brand } = property
 const HEAD = 'text-[13px] text-white/60'
 const LINK = 'inline-flex items-center min-h-11 md:min-h-8 text-[15px] text-white/90 hover:text-white underline-offset-4 hover:underline transition-colors duration-200'
 
@@ -26,11 +27,12 @@ export default function Footer() {
         )}
         <nav aria-label="Project">
           <p className={HEAD}>K-Club Ubud</p>
-          <a href="#story">Our story</a>
+          <a href="#story">The K-Club story</a>
           <a href="#plot-map">Resort master plan</a>
           <a href="#wellness">The wellness</a>
-          <a href="#units">Villas</a>
+          <a href="#units">Compare the villas</a>
           <a href="#prices">Future prices</a>
+          <a href="#tour">Virtual tour</a>
           <a href="#ownership">Ownership</a>
           <a href="#investment-schema">Investment scheme</a>
           <a href="#faq">Questions</a>
@@ -39,7 +41,7 @@ export default function Footer() {
         <address className="col-span-2 md:col-span-1">
           <p className={HEAD}>Contact</p>
           <a href="#reserve">Investment enquiry</a>
-          <a href={`https://wa.me/${booking.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp · Kibarer Property</a>
+          <a href={whatsappHref} data-place="footer" target="_blank" rel="noreferrer">WhatsApp · Kibarer Property</a>
           <a href="mailto:reservations@kclububud.com">Resort reservations</a>
           <a href="https://instagram.com/kclububud" target="_blank" rel="noreferrer">Instagram ↗</a>
           <a href="https://facebook.com/Kclub.Hotel.Ubud" target="_blank" rel="noreferrer">Facebook ↗</a>
@@ -51,7 +53,10 @@ export default function Footer() {
         <a href="#villa" className="inline-flex items-center min-h-11 text-white text-[21px] leading-none" style={{ fontFamily: 'var(--font-display)' }}>
           <img src="./assets/project/logo-128.webp" alt={brand} width="97" height="128" className="h-16 w-auto" />
         </a>
-        <p className="text-[13px] text-white/60">&copy; {new Date().getFullYear()} {brand}</p>
+        <p className="text-[13px] text-white/60 text-right">
+          {property.sale && <>Villa and wellness images are concept renders.<br /></>}
+          &copy; {new Date().getFullYear()} {brand}
+        </p>
       </div>
     </footer>
   )

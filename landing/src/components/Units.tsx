@@ -1,79 +1,57 @@
-import {type usePrices,Prices,eur,terms} from './Prices'
 import { useEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'motion/react'
+import type { usePrices } from './Prices'
 import type { StayProps } from '../booking'
 import { property, type Unit } from '../property'
-import { Compare, useFinePointer } from './redesign/interactive'
+import type { Quote } from '../quote'
+import { Compare } from './redesign/interactive'
+import { Reveal } from './redesign/modules'
+import PriceChart from './PriceChart'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
-const MORE = 'min-h-11 text-[14px] text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors duration-200'
 type Open = { unit: Unit; kind: 'plan' | 'film' } | null
 
-// Sale pages only: each villa type with its size, what is left and its prices. Picking one fills the enquiry form.
+// Sale pages only: the two villas in one photo split by a handle, and beside it both villas' prices on K-Club's
+// schedule as a chart, what is left and their size. The villa the handle uncovers stays lit in the chart and the
+// columns, the other one fades. Picking one fills the enquiry form.
 export default function Units({ stay, setStay, prices }: StayProps & { prices: ReturnType<typeof usePrices> }) {
-  const [term,choose]=useState(0)
   const { sale } = property
   const [open, setOpen] = useState<Open>(null)
-  const fine = useFinePointer()
+  // Kokoon is the left of the photo. Its column fades as the handle moves left, and Elegant Cocoon's as it moves right.
+  const split = useMotionValue(50)
+  const shade = [useTransform(split, [8, 50], [0.3, 1]), useTransform(split, [50, 92], [1, 0.3])]
+  const [side, setSide] = useState<0 | 1 | null>(null)
+  useMotionValueEvent(split, 'change', v => setSide(v > 58 ? 0 : v < 42 ? 1 : null))
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (open) dialog.current?.showModal()
   }, [open])
   if (!sale?.units.length) return null
+  const [a, b] = sale.units
+  const { data, state } = prices
+  const lines = sale.units.flatMap(u => data?.units[u.name] ? [{ name: u.name, q: data.units[u.name] }] : [])
   return (
     <section id="units" className="rd rd-mag">
       <div className="mag-head">
-        <h2 className="mag-h">{sale.heading}<br />{sale.italic}</h2>
-        <p>Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge.</p>
+        <h2 className="mag-h">{sale.heading}{' '}<br />{sale.italic}</h2>
+        <Reveal text="Both villas have a lounge, kitchen, dining space and bathroom, with a Jacuzzi and ice bath on the deck. In Kokoon, the bedroom opens onto the terrace. In Elegant Cocoon, the stairs lead to a private bedroom above the lounge." />
       </div>
-      {sale.units.length === 2 && sale.units[0].photo && sale.units[1].photo &&
-        <Compare cursor={fine ? 'Move' : 'Slide'}
-          left={{ src: sale.units[0].photo, alt: sale.units[0].alt ?? sale.units[0].name, label: sale.units[0].name }}
-          right={{ src: sale.units[1].photo, alt: sale.units[1].alt ?? sale.units[1].name, label: sale.units[1].name }}>
-          <span className="rd-compare-hint">{fine ? 'Move the mouse across the photo' : 'Slide your finger across the photo'}. Renders.</span>
-        </Compare>}
-      <div className="units-body">
-      <Prices {...prices} term={term} choose={choose} />
-      <div className="unit-grid grid gap-x-10 gap-y-16 md:grid-cols-2">
-        {sale.units.map((u) => {
-          const q = prices.data?.units[u.name]
-          return (
-            <article key={u.name} className="border-t border-white/25 pt-6">
-              <h3 className="unit-name">{u.name}</h3>
-              {q&&<div className="villa-price" aria-live="polite">
-                <strong>{eur(term?q.future[term-1]:q.price)}</strong>
-                <span>{term?terms[term-1]:prices.state==='ok'?'Today':'Last verified'}</span>
-                <span>{q.left ? q.left+' of '+q.total+' available':'Sold out'}</span>
-              </div>}
-              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-white">
-                <Item label="Size" value={u.size} />
-                <Item label="Layout" value={u.layout} />
-                {q && <>
-                  <Item label="Daily price increase" value={'+'+eur(q.step)} />
-                  <Item label="Delivery price" value={eur(q.delivery)} />
-                  <Item label="Launch price" value={eur(q.launch)} />
-                  <Item label="Sold" value={String(q.sold)} />
-                </>}
-              </dl>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {(!q || q.left > 0) && (
-                  <a
-                    href="#reserve"
-                    onClick={() => setStay({ ...stay, unit: u.name })}
-                    className="inline-flex items-center min-h-11 px-5 rounded-md border border-white/40 hover:border-white text-[14px] text-white transition-colors duration-200"
-                  >
-                    {q ? 'Ask about ' : 'Check availability for '}{u.name}
-                  </a>
-                )}
-                {u.film && <><a className={MORE} href="./elegant.html">Walkthrough</a><a className={MORE} href="./model/">3D model</a></>}
-                {u.plan && <button type="button" className={MORE} onClick={() => setOpen({ unit: u, kind: 'plan' })}>Floor plan</button>}
-                {u.film && <button type="button" className={MORE} onClick={() => setOpen({ unit: u, kind: 'film' })}>Watch the film</button>}
-              </div>
-            </article>
-          )
-        })}
-      </div>
-
-      <p className="mt-8 text-sm text-white/75">Elegant Cocoon is listed at 165 m². Its floor plan totals 161 m². Confirm the final area with K-Club.</p>
+      <div className="vs">
+        {a?.photo && b?.photo &&
+          <Compare className="vs-compare" cursor="Drag" tilt={5} split={split} sizes="(max-width: 820px) 100vw, 62vw"
+            left={{ src: a.photo, srcSet: a.srcSet, alt: a.alt ?? a.name, label: a.name }}
+            right={{ src: b.photo, srcSet: b.srcSet, alt: b.alt ?? b.name, label: b.name }} />}
+        <div className="vs-panel">
+          {data && lines.length === 2 && <PriceChart lines={lines} at={data.at} shown={side} />}
+          {sale.units.map((u, i) =>
+            <Villa key={u.name} unit={u} quote={data?.units[u.name]} opacity={shade[i]}
+              ask={() => setStay({ ...stay, unit: u.name })} show={kind => setOpen({ unit: u, kind })} />)}
+          <p role="status" className="vs-source">
+            {state === 'checking' ? 'Checking K-Club… ' : state === 'offline' ? 'Live prices unavailable. ' : ''}
+            <a href="https://cocoon.kclububud.com/#collection" target="_blank" rel="noreferrer">K-Club ↗</a>
+            {data && (state === 'ok' ? ' · Updated ' : ' · Last verified ') + new Date(data.at).toLocaleString('en-GB', { timeZone: 'Asia/Makassar', dateStyle: 'medium', timeStyle: 'short' }) + ' Bali time'}
+          </p>
+        </div>
       </div>
       <dialog
         ref={dialog}
@@ -102,11 +80,25 @@ export default function Units({ stay, setStay, prices }: StayProps & { prices: R
   )
 }
 
-function Item({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col-reverse">
-      <dt className="mt-1 text-[13px] text-white/70">{label}</dt>
-      <dd className="text-[22px] leading-tight" style={SERIF}>{value}</dd>
+// One villa: the units left, its size and the ways to ask about it.
+function Villa({ unit, quote, opacity, ask, show }: {
+  unit: Unit; quote?: Quote; opacity: MotionValue<number>
+  ask: () => void; show: (kind: 'plan' | 'film') => void
+}) {
+  const total = quote?.total ?? unit.total
+  const sold = quote?.sold ?? unit.sold
+  const left = total - sold
+  return <motion.article className="vs-villa" style={{ opacity }}>
+    <h3 className="vs-name">{unit.name}</h3>
+    <div className="vs-stock">
+      <span className="vs-units" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} data-sold={i < sold || undefined} />)}</span>
+      <span>{left ? `${left} of ${total} available` : 'Sold out'}</span>
     </div>
-  )
+    {unit.facts && <dl className="vs-facts">{unit.facts.map(([n, word]) => <div key={word}><dt>{word}</dt><dd>{n}</dd></div>)}</dl>}
+    <div className="vs-actions">
+      {left > 0 && <a className="vs-ask" href="#reserve" onClick={ask}>Ask about {unit.name}</a>}
+      {unit.plan && <button type="button" onClick={() => show('plan')}>Floor plan</button>}
+      {unit.film && <button type="button" onClick={() => show('film')}>Film</button>}
+    </div>
+  </motion.article>
 }

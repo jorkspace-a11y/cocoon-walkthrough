@@ -3,6 +3,8 @@ import type { CountryCode } from 'libphonenumber-js/min'
 import type { StayProps } from '../booking'
 import { countries, currencies, leadEndpoint, phoneDetails, timelines } from '../enquiry'
 import { property } from '../property'
+import { whatsappHref } from '../contact'
+import { track } from '../track'
 import { eur, type usePrices } from './Prices'
 import Focus from './Focus'
 import Choice from './Choice'
@@ -63,6 +65,7 @@ export default function Reserve({ stay, setStay, prices, heading = closing }: Pr
       setStay({ checkIn: '', checkOut: '', guests: '2' })
       setCountry('ID')
       setStatus('sent')
+      track('generate_lead', { villa: body.type, timeline: body.timeline })
     } catch {
       setStatus('error')
     } finally {
@@ -126,6 +129,9 @@ export default function Reserve({ stay, setStay, prices, heading = closing }: Pr
                 className="w-full min-h-14 rounded-md bg-[#ededed] hover:bg-white active:bg-white/80 disabled:opacity-60 text-[15px] font-medium text-[#0a0a0a] transition-colors">
                 {status === 'sending' ? 'Sending' : 'Request investment details'}
               </button>
+              <p className="mt-4 text-[14px] leading-5 text-white/80">
+                Rather talk first? <a href={whatsappHref} data-place="form" target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">WhatsApp Kibarer Property</a>
+              </p>
               <p role="status" className="mt-4 min-h-6 text-[14px] leading-6 text-white/90">
                 {status === 'timeline' && 'Choose your investment timeline.'}
                 {status === 'error' && <>We couldn’t confirm your enquiry. Try again or use <a href="https://cocoon.kclububud.com/#form" className="underline underline-offset-4" target="_blank" rel="noreferrer">K-Club’s form</a>.</>}

@@ -6,7 +6,8 @@ import type { Stop } from './film'
 export type Fact = { label: string; value: string }
 export type Room = { name: string; photo: string; alt: string; portrait?: boolean }
 // One type of villa for sale. Counts and prices are copied from the seller, so check them before each release.
-export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; alt?: string; plan?: string; film?: string }
+// facts: big figure and its word, shown under the price. srcSet: sharper copies of photo for large screens.
+export type Unit = { name: string; size: string; layout: string; total: number; sold: number; launch?: string; delivery?: string; photo?: string; srcSet?: string; alt?: string; plan?: string; film?: string; facts?: [string, string][] }
 // A 360 degree photo: one equirectangular image, twice as wide as it is tall.
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
@@ -25,8 +26,12 @@ type Property = {
   rooms?: Room[]
   closing: { line: string; italic: string; glass?: string } // glass: picture shown behind reeded glass under the form
   booking: { whatsapp: string }
+  // Google Analytics 4 measurement ID (G-...) and Meta Pixel ID. Leave empty and the page loads no tracking at all.
+  analytics?: { ga4?: string; pixel?: string }
   sale?: { heading: string; italic: string; note?: string; units: Unit[] }
   views?: { villa: string; rooms: View[] }[]
+  // Room-by-room 360 tours made by the team on viewin360 (Kuula), shown in the virtual tour instead of the single photos above.
+  tours?: { villa: string; src: string }[]
   // Pictures round a ring the visitor stands inside, turned by scrolling and dragging.
   ring?: { heading: string; italic: string; shots: Shot[] }
   // Pictures stacked into fog, one scroll step each, with a rail that jumps between groups. Label names it in the menu.
@@ -45,7 +50,7 @@ export const property: Property = {
   description: '19 one-bedroom Cocoon villas for sale inside K-Club Ubud, an open resort in Bali. Compare the two villas, see today\'s price and tour one in 3D.',
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, 1440 wide.
-  film: { dir: './aerial', count: 312 },
+  film: { dir: './aerial/hd', count: 312 },
 
   hero: { line: 'at K-Club Ubud.' },
   inside: { frame: 97, title: 'Step inside' },
@@ -65,19 +70,21 @@ export const property: Property = {
     { label: 'Management', value: 'Full' },
   ],
 
-  closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/frame-0312.jpg' },
+  closing: { line: 'Investment', italic: 'enquiries', glass: './aerial/hd/frame-0312.webp' },
 
   booking: {
     whatsapp: '6287700151000',
   },
+
+  analytics: { ga4: '', pixel: '' },
 
   sale: {
     heading: 'Compare',
     italic: 'the villas',
     note: 'Prices rise each day between launch and delivery. Ask for today\'s price. Prices and availability from cocoon.kclububud.com, 17 December 2026.',
     units: [
-      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/kokoon.jpg', alt: 'Two Kokoon villas with plunge pools in the jungle', plan: './photos/kokoon-plan.webp' },
-      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/elegant-cocoon.jpg', alt: 'An Elegant Cocoon among the palms at dusk', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4' },
+      { name: 'Kokoon', size: 'About 158 sqm', layout: 'One bedroom, one level', total: 8, sold: 2, launch: '€349,000', delivery: '€389,000', photo: './photos/compare/kokoon-1200.webp', srcSet: './photos/compare/kokoon-1200.webp 1200w, ./photos/compare/kokoon-2000.webp 2000w, ./photos/compare/kokoon-3000.webp 3000w', alt: 'Two Kokoon villas with plunge pools on the deck, jungle hills behind at sunset', plan: './photos/kokoon-plan.webp', facts: [['158', 'm²'], ['1', 'level'], ['1', 'bedroom']] },
+      { name: 'Elegant Cocoon', size: 'About 165 sqm', layout: 'One bedroom, two levels', total: 11, sold: 3, launch: '€369,000', delivery: '€419,000', photo: './photos/compare/elegant-1200.webp', srcSet: './photos/compare/elegant-1200.webp 1200w, ./photos/compare/elegant-2000.webp 2000w, ./photos/compare/elegant-3000.webp 3000w', alt: 'Elegant Cocoon at dusk, two floors of glass under a shingled dome, palms around the deck', plan: './photos/elegant-plan.webp', film: './films/elegant-cocoon.mp4', facts: [['165', 'm²'], ['2', 'levels'], ['1', 'bedroom']] },
     ],
   },
 
@@ -91,6 +98,11 @@ export const property: Property = {
       villa: 'Elegant Cocoon',
       rooms: ['Garden', 'Bedroom', 'Lounge', 'Bathroom'].map((name) => ({ name, src: `./photos/full/elegant-${name.toLowerCase()}.webp` })),
     },
+  ],
+
+  tours: [
+    { villa: 'Kokoon', src: 'https://chris75.viewin360.co/share/collection/7d87x?logo=-1&info=0&fs=0&vr=0&sd=1&gyro=0&theme=000000ff&thumbs=0&inst=0&keys=0' },
+    { villa: 'Elegant Cocoon', src: 'https://chris75.viewin360.co/share/collection/7d876?logo=-1&info=0&fs=0&vr=0&sd=1&gyro=0&theme=000000ff&thumbs=0&inst=0&keys=0' },
   ],
 
   ring: {

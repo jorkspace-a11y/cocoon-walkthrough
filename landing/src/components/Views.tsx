@@ -2,14 +2,52 @@ import { useEffect, useRef, useState } from 'react'
 import { property } from '../property'
 import { sphere } from '../sphere'
 import Focus from './Focus'
+import { useGlide } from './redesign/modules'
 
 const SERIF = { fontFamily: 'var(--font-display)' }
+// Inside the tour chapter the villa names use the page's condensed capitals.
+const CONDENSED = { fontFamily: 'var(--font-condensed)', textTransform: 'uppercase' as const, fontSize: 'clamp(2rem, 3.4vw, 3.25rem)' }
 const views = property.views ?? []
+const tours = property.tours ?? []
+
+// A tour made on viewin360 (Kuula). It loads when the section comes close. A cover over it has to be clicked
+// first, so a wheel or a finger passing over the frame still scrolls the page instead of turning the view.
+// The cover comes back once the frame leaves the screen.
+function Tour360({ villa, src }: { villa: string; src: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const load = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '900px 0px' })
+    const away = new IntersectionObserver(([e]) => !e.isIntersecting && setLive(false))
+    load.observe(el)
+    away.observe(el)
+    return () => { load.disconnect(); away.disconnect() }
+  }, [])
+  return (
+    <div ref={box} className="tour-frame" data-live={live || undefined}>
+      {near && <iframe key={src} src={src} title={`360 tour of the ${villa}, room by room`} allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen" allowFullScreen />}
+      {!live && (
+        <button type="button" className="tour-start" data-cursor="Start" onClick={() => setLive(true)}>
+          <span className="tour-start-ring" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 5.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
+          </span>
+          <span className="tour-start-label">Start the {villa} tour</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
 const TAB = 'min-h-11 border-t pt-2 text-left text-[14px] transition-colors duration-200'
 
 // 360 degree photos of each villa. Nothing loads until the section is close, then one photo per room picked.
-export default function Views() {
+// Embedded in the tour chapter it drops its own title and shows the team's tour of each villa.
+export default function Views({ embedded = false }: { embedded?: boolean }) {
   const [villa, setVilla] = useState(0)
+  const glide = useGlide<HTMLDivElement>()
   const [room, setRoom] = useState(0)
   const [near, setNear] = useState(false)
   const [status, setStatus] = useState('')
@@ -53,13 +91,15 @@ export default function Views() {
     setMoved(true)
   }
   const rooms = views[villa].rooms
+  const kuula = embedded ? tours.find((t) => t.villa === views[villa].villa) : undefined
+  const Tag = embedded ? 'div' : 'section'
 
   return (
-    <section id="views" ref={section} className="relative z-20 px-6 md:px-10 pt-28 pb-12">
-      <Focus line="360°" italic="tour" />
+    <Tag id="views" ref={section as never} className={`relative z-20 px-6 md:px-10 ${embedded ? 'pt-10' : 'pt-28'} pb-12`}>
+      {!embedded && <Focus line="360°" italic="tour" />}
 
       {views.length > 1 && (
-        <div className="mt-12 flex gap-8" role="group" aria-label="Villa">
+        <div className={`${embedded ? 'mt-0' : 'mt-12'} flex gap-8`} role="group" aria-label="Villa" ref={glide}>
           {views.map((v, i) => (
             <button
               key={v.villa}
@@ -70,7 +110,7 @@ export default function Views() {
                 setRoom(0)
               }}
               className={`min-h-11 text-[clamp(1.75rem,3vw,2.5rem)] leading-none transition-colors duration-200 ${i === villa ? 'text-white' : 'text-white/75 hover:text-white/80'}`}
-              style={SERIF}
+              style={embedded ? CONDENSED : SERIF}
             >
               {v.villa}
             </button>
@@ -78,6 +118,12 @@ export default function Views() {
         </div>
       )}
 
+      {kuula ? (
+        <>
+          <Tour360 villa={kuula.villa} src={kuula.src} />
+          <a className="tour-open" href={kuula.src.replace('&fs=0', '&fs=1')} target="_blank" rel="noreferrer">Open the {kuula.villa} tour full screen ↗</a>
+        </>
+      ) : (<>
       <div data-cursor="Drag" className="relative mt-6 overflow-hidden rounded-md bg-white/5">
         <canvas
           ref={canvas}
@@ -137,6 +183,8 @@ export default function Views() {
           </button>
         ))}
       </div>
-    </section>
+      </>)}
+
+    </Tag>
   )
 }

@@ -18,11 +18,9 @@ const [doorLeft, ...doorRight] = inside?.title.split(' ') ?? []
 const READY_STRIDE = 16 // preloader waits for every 16th frame only (~35 frames); the rest stream in behind it
 const EASE = 0.2 // share of the gap to the scroll target closed per animation frame; 1 = no smoothing
 
-// Phones get a lighter copy of the film (1280 px WebP, about a third lighter). index.html preloads the matching first frame.
+// Phones get a lighter copy of the film (1920 px instead of 2560). index.html preloads the matching first frame.
 const small = typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches
-const framePath = (i: number) => small
-  ? `${film.dir}/m/frame-${String(i).padStart(4, '0')}.webp`
-  : `${film.dir}/frame-${String(i).padStart(4, '0')}.jpg`
+const framePath = (i: number) => `${film.dir}/${small ? 'm/' : ''}frame-${String(i).padStart(4, '0')}.webp`
 
 // 0 to 1 as x goes from a to b, easing at both ends.
 function ramp(x: number, a: number, b: number) {
@@ -158,11 +156,11 @@ export default function Scrollymation({ children, ...stay }: StayProps & { child
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2) // Retina screens draw at full sharpness
       canvas.width = Math.round(canvas.clientWidth * dpr)
       canvas.height = Math.round(canvas.clientHeight * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0) // resizing a canvas resets its context state
-      ctx.imageSmoothingQuality = 'medium'
+      ctx.imageSmoothingQuality = 'high'
       computeRect()
       drawn = -1
       schedule()

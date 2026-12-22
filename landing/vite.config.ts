@@ -6,14 +6,15 @@ import { property } from './src/property.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = `${property.film.dir}/frame-0001.jpg`
+const firstFrame = `${property.film.dir}/frame-0001.webp`
+const shareImage = `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
 function shareTags() {
   const { url, brand, villa, description } = property
   if (!url) return ''
   const site = url.replace(/\/$/, '')
-  const image = site + firstFrame.replace(/^\./, '')
+  const image = site + shareImage.replace(/^\./, '')
   const title = property.title ?? `${villa}, ${brand}`
   // One graph: the page, the resort it is about, and the questions shown on the page.
   const data = {
@@ -77,7 +78,11 @@ const slots: Record<string, string> = {
 }
 const propertyHead: Plugin = {
   name: 'property-head',
-  transformIndexHtml: (html) => html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key]),
+  transformIndexHtml: (html) => {
+    const filled = html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => slots[key])
+    // The preview opens the next version of the 3D viewer, so the live one stays as it is until it ships.
+    return preview ? filled.replaceAll('./model-view.js', './model-view-v12.js').replaceAll('./model-view.css', './model-view-v12.css') : filled
+  },
 }
 
 export default defineConfig({
