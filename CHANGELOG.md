@@ -3,6 +3,56 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V24, 23 Dec 2026: every device (responsive, touch and usability corrections, not a redesign)
+
+Client brief "Universal responsive design and device compatibility" (23 Dec, 11:20 Makassar time). Production stays on
+V23c until the client says go. Source on branch `v24`; preview at `preview.html?v=24` (main `75bb746`, bundle
+`opening/app-CgV4t1o2.js`). Evidence: `/mnt/project-files/cocoon-v24/` (before and after boards, recordings).
+
+Each issue: device and browser, size, problem, correction, evidence, result, limits. "Emulated" = Chrome with phone or
+tablet emulation (touch events, coarse pointer); "mouse" = Chrome at that window size with a mouse (the client's
+devtools check); "real" = the client's own Windows browser.
+
+1. Master plan, 360×780, mouse (client report). The floating card ran up to 164 px outside the map and the description
+   was cut. Correction: on screens up to 1100 px and on touch screens the card is sized to the map and placed beside,
+   above or below the pin where it fits. Evidence: `before-after-360x780-2.jpg`, `master-plan-360-mouse-live-vs-v24.mp4`.
+   Result: 0 px outside the map for all eight places. Limit: none found.
+2. Master plan, 390×844, mouse (client report). The card covered most of the photo (up to 177 px outside the map).
+   Same correction; the card now covers 20 to 35 % of the map. Evidence: `before-after-390x844-0.jpg`.
+3. Master plan, 768×1024, mouse and touch (client report). Numbered pins sat on the card's text (pins were drawn above
+   the card). Correction: on these screens the card is drawn above the pins, the chosen pin above the card.
+   Evidence: `before-after-768x1024-0.jpg`, `-5.jpg`, `v24-tablet.mp4`. Result: no pin on the text at any size.
+4. Master plan, 320×568, emulated touch. A tap on The wellness opened Akar Restaurant: the two pins' 40 px square tap
+   areas overlapped. Correction: pins up to 820 px are 44 px round tap circles. Evidence: `before-after-320x568-1-touch.jpg`.
+   Result: each pin opens its own place at 320 px.
+5. Master plan, phones and touch tablets. The card sat under the map (V23c phone layout), away from the aerial.
+   Correction: the floating card over the aerial, as on desktop, with a close button, Prev and Next (maps 480 px and
+   wider), Escape, tap on the bare photo or off the map to close, and a scroll that brings the whole card on screen
+   after a tap. Evidence: `master-plan-phone-390-live-vs-v24.mp4`. Result: all eight places pass at 16 touch sizes
+   and 7 mouse sizes (QA.md). Limit: on maps under 480 px the card can hang up to 48 px below the photo for
+   The wellness, into the empty space under the map; Prev and Next are hidden there to keep the card small.
+6. Touch targets, every phone and tablet, emulated touch. 28 targets were under 44 px: hero Skip (42 px wide), the
+   section links and footer links (40 px tall), Reduce motion in the footer (32 px), the villa Film button (32 px wide),
+   the K-Club price link (27 px) and the WhatsApp link in the form (18 px). Correction: 44 px on touch screens only,
+   links in sentences grow without moving the text. Result: 0 targets under 44 px at 17 touch sizes. Limit: the
+   calculator handles stay 24 px to the eye; their whole 48 px track takes the touch.
+7. Master plan, phones and tablets, real browser (768, mouse). The first card opened on an empty dark frame while
+   its photo loaded (full photos, 87 to 540 KB each, 1.7 MB for the eight). Correction: phones and tablets load
+   copies with a 420 px short side (`assets/project/m/`, 430 KB for the eight), fetched as the map comes within
+   600 px. Desktop keeps the full photos. Result: all eight photos are in before the first tap.
+8. Desktop above 1100 px with a mouse. Unchanged: card size and place match production for all eight pins at 1280,
+   1440 and 1920. Limit: as in production, a pin can sit on the desktop card's text for some places (for example
+   Mekar Jungle Spa at 1920); left as approved, since the brief says to keep desktop exactly.
+
+Checked and found right, nothing changed: hero (title whole, Play, Skip, Full screen on screen and uncovered at
+13 sizes from 320×568 to 3440×1440, Skip and scroll back), compare drag and calculator slider by touch (vertical swipes
+still scroll the page), the 3D model (works, and shows its own message without WebGL), the form (inputs 20 px, every
+field and the send button reachable with the keyboard open, mocked send only), no sideways scroll and no layout shift
+at any size, 200 % zoom (640×360, 720×450, 960×540).
+
+Files: `landing/src/components/redesign/Sections.tsx` (MasterPlan), `redesign/interactive.tsx` (`useMedia`),
+`redesign/redesign.css` (V24 blocks at the end; unused `.mp-card-static` rules removed), `assets/project/m/` (eight photos).
+
 ## Release and repository cleanup, 22 Dec 2026
 
 ### Production release
@@ -19,8 +69,9 @@ performance, QA evidence, limits. "Researched" means looked at and not built.
   after: no missing file, no script error. The files stay in Git history.
 - Branches: six old work branches are fully contained in `main` and can go once the client agrees:
   `a11y-psi` faefd5e, `codex/house-preview` 6a100bf, `geo-v6` cc3904a, `interactive-v4` 96eb13e,
-  `perf-agents` 50e571a, `preview-redesign` aff2216. Not deleted yet. Kept in any case: `main` (production),
-  `modules-v7` (V21 rollback), `v22` (rejected V22, reference), `v23` (current source).
+  `perf-agents` 50e571a, `preview-redesign` aff2216. The client deleted five of them on 23 Dec 2026;
+  `codex/house-preview` was still there at the last check. Kept in any case: `main` (production),
+  `modules-v7` (V21 rollback), `v22` (rejected V22, reference), `v23` (V23c source), `v24` (current work).
 - Docs: the five project docs now sit at the root of `main` as well as `v23`; AGENTS.md has a repository layout table.
 - Not touched: assets, photos, films, aerial frames, `model/`, `feel/`, the older walkthrough files at the root
   (still linked from the site).

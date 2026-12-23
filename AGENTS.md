@@ -18,7 +18,9 @@ The original production site is the design benchmark: branch `modules-v7` at com
 (the original sections plus the approved V23 fixes) went live from branch `v23`.
 
 The Resort master plan is locked, with its floating photo preview over the aerial. The client rejected a version
-that moved the preview beside the index. Read "Resort master plan (locked)" in DESIGN_SYSTEM.md before touching it.
+that moved the preview beside the index. On 23 Dec 2026 the client asked for the phone and tablet behaviour to be
+fixed (V24): the same floating card, fitted to the map. Read "Resort master plan (locked)" in DESIGN_SYSTEM.md before
+touching it, and run its QA.md check for all eight places by mouse and by touch.
 
 Do not introduce new visual concepts. Every change from the original must solve a specific problem you can show
 (a measurement, a screenshot, a wrong figure). Record the problem in CHANGELOG.md before you call the change done.
@@ -45,10 +47,15 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `main` | Production: `landing/` source, the built `index.html`, previews, bundles in `opening/`, assets | Every push rebuilds Cloudflare from `landing/` here, so only validated source goes on `main`. |
 | `modules-v7` | V21 source: the original sections, the v19 investment simulator, the v20/v21 cinema hero | Rollback. Do not move it. |
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
-| `v23` | Current work: original sections plus the technical gains of V22. Live since 22 Dec 2026 (V23c). | Work here, merge into `main` to release. |
+| `v23` | V23c: original sections plus the technical gains of V22. Live since 22 Dec 2026. | Source of what is live. Do not move it. |
+| `v24` | Current work: V23c plus the V24 device corrections (master plan on phones and tablets, 44 px touch targets). Preview only, not live. | Work here, merge into `main` to release once the client says go. |
 
-Six old work branches (`a11y-psi`, `codex/house-preview`, `geo-v6`, `interactive-v4`, `perf-agents`,
-`preview-redesign`) are fully merged into `main`; see CHANGELOG.md, "Repository cleanup", for their commits.
+Six old work branches were fully merged into `main`. The client deleted `a11y-psi`, `geo-v6`, `interactive-v4`,
+`perf-agents` and `preview-redesign` on 23 Dec 2026; `codex/house-preview` (6a100bf) was still there at the last
+check and can go too. The container's GitHub access cannot delete branches; the client deletes them on github.com.
+
+A preview goes on `main` as `preview.html` plus its new files in `opening/` only (never `landing/`), from a worktree
+of `origin/main`, so production keeps building from the same source.
 
 ## Hard rules from the client
 
@@ -78,8 +85,8 @@ a preview-only push republishes the same production page, so never push unreleas
 
 ## Going live (only on the client's go)
 
-1. On `v23`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
-2. Merge `v23` into `main` (a worktree of `origin/main` keeps your branch untouched).
+1. On `v24`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
+2. Merge `v24` into `main` (a worktree of `origin/main` keeps your branch untouched).
 3. `npm run build`, copy `dist/index.html` to `index.html` and `dist/opening/*` to `opening/`, serve the repo root,
    run `CHROME=/usr/bin/google-chrome node prerender.mjs http://localhost:8765/index.html` (it rewrites
    `landing/seo-text.html`), then build and copy again.

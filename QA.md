@@ -16,6 +16,49 @@ the checks below say what each one does so they can be rebuilt.
 | Tour | Pick a villa in the compare, look at the tour tabs | The tour opens on the same villa |
 | Real browser | Open the preview on the client's Windows machine | Same as above, by eye |
 | Comparison with the original | Section screenshots of the live site and the preview at 1440×900 and 390×844 | Same art direction section for section |
+| Devices (V24) | Playwright at the 18 sizes of the V24 brief (320×568 to 3840×2160) plus landscape phones and tablets (568×320, 844×390, 915×412, 932×430, 1024×768, 1180×820, 1366×1024) and 200 % zoom (640×360, 720×450, 960×540); phones and tablets with touch emulation | No overflow, no overlap, no layout shift, no errors, every touch target 44 px or more |
+| Map on phones and tablets (V24) | All eight places at 320 to 1366 px, by tap and by mouse: card inside the map (48 px allowance below on maps under 480 px), not off screen, no other pin on its text, chosen pin not under the card, description not cut, photo loaded; close, Escape, Prev, Next, tap on the bare photo and off the map; rotation keeps the place; a swipe over the map scrolls the page | All pass |
+| Keyboard open (V24) | Screen height cut by 40 %, focus each field and the send button | Each one shows whole and uncovered, inputs 16 px or more |
+| Gestures (V24) | Touch drag on the villa compare and the calculator slider, vertical swipe over both and over the chart | Drags move the line and the value; swipes scroll the page |
+| 3D model (V24) | `/model/` with and without WebGL at 390×844, 844×390, 1440×900 | Model turns with WebGL; without it the panel says so and the floor plans stay reachable |
+
+## Results, V24 preview (23 Dec 2026)
+
+How each result was obtained: E = Chrome device emulation in the test container (touch events and coarse pointer for
+phones and tablets), M = Chrome at that window size with a mouse, R = the client's own Windows browser (Chromium
+pane of the Claude app). Nothing was tested on a physical phone or tablet, on Safari, Firefox, Samsung Internet or an
+in-app browser (Instagram, Facebook, WhatsApp); those are listed as not tested, not as passed.
+
+| Size | Device class | How | Layout | Master plan (8 places) | Hero | Touch targets |
+| --- | --- | --- | --- | --- | --- | --- |
+| 320×568 | small phone (iPhone SE 1st gen size) | E, M | pass | pass (card hangs 34 px below the map for The wellness) | pass | pass |
+| 360×780 | Android phone | E, M, R | pass | pass | pass | pass |
+| 375×812 | iPhone mini / X size | E | pass | pass | not run | pass |
+| 390×844 | iPhone standard | E, M | pass | pass | pass | pass |
+| 393×852 | iPhone Pro | E | pass | pass | not run | pass |
+| 412×915 | Samsung / Pixel | E | pass | pass | not run | pass |
+| 430×932 | iPhone Pro Max | E, M | pass | pass | pass | pass |
+| 568×320, 844×390, 915×412, 932×430 | phones in landscape | E | pass (568×320: story labels close to the title, as in production) | pass | pass (568, 844) | pass |
+| 768×1024, 820×1180, 1024×1366 | iPad, iPad Air, iPad Pro portrait | E, M | pass | pass | pass (768, 1024) | pass |
+| 1024×768, 1180×820, 1366×1024 | tablets in landscape | E | pass | pass | pass (1024) | pass |
+| 1280×720, 1366×768, 1440×900, 1536×864 | laptops | M | pass | pass, same as production | pass (1280, 1440) | mouse sizes unchanged |
+| 1920×1080, 2560×1440, 3440×1440, 3840×2160 | monitors, ultrawide, 4K | M | pass | pass at 1920, same as production | pass (1920, 3440) | mouse sizes unchanged |
+| 640×360, 720×450, 960×540 | 200 % zoom | M | pass | pass | not run | not run |
+
+- Layout: no horizontal scroll, no text wider than its box, layout shift 0.000 on load and while scrolling, no script
+  error, at every size above. The one overlap flagged (568×320, 640×360, 683×384, 720×450: "Mekar Jungle Spa" label
+  and the story title) is line boxes touching with a gap between the letters, the same in production.
+- Form at 320, 390, 768 and 1440: messages, focus on the first problem, "x of 5 filled", mocked send, confirmation.
+  Keyboard open: every field and the send button whole and uncovered. Inputs 20 px.
+- Gestures at 320, 390 and 768: villa compare drag and calculator slider work; vertical swipes over them, the chart
+  and the map scroll the page.
+- 3D model: loads and turns with WebGL at three sizes; without WebGL the panel shows its message and floor plans.
+- Speed (Lighthouse, simulated slow 4G and 4x CPU for the phone run, local server): phone 96 to 97, LCP 2.4 s
+  (production 2.6 s), TBT 110 to 130 ms; desktop 100, LCP 0.7 s; CLS 0 on both. One phone run read LCP 7.0 s and
+  did not repeat in two more runs.
+- Response with the CPU 4 times slower: slowest tap 128 ms (390, touch) and 136 ms (1440, mouse), both on the
+  calculator slider, same as production.
+- Real browser (client's Windows machine, 23 Dec): preview at 360 px, The wellness opens a fitted card over the aerial.
 
 ## Results, production release V23c (22 Dec 2026)
 
@@ -54,7 +97,8 @@ Production copy (`main` 19d7025) and the corrected build were run through the sa
 
 ## Known limits
 
-- Safari and Firefox are not available here; Chrome only, plus the client's own Windows browser.
+- Safari (macOS and iOS), Firefox, Edge, Samsung Internet and the Instagram, Facebook and WhatsApp in-app browsers are not available here and were not tested; Chrome only, plus the client's own Windows browser. No physical phone or tablet was used.
+- The iOS Safari address bar and the real phone keyboard cannot be reproduced in Chrome emulation: the hero uses `svh` units and the form was checked with a shortened screen instead.
 - The viewin360 tours and the live K-Club price feed are blocked from the test container, so they are checked only in the real browser.
 - Kokoon room stills exist only at 1440 px wide.
 - Elegant Cocoon size waits on the client: 161 m² (floor plan) or 165 m² (K-Club sales page).

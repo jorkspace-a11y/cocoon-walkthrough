@@ -19,7 +19,7 @@ read and set it, and it is kept in `localStorage` under `cocoon-villa`.
 | CinemaHero | `components/CinemaHero.tsx`, `cinema.ts` | Aerial still, then the Kokoon film as whole frames decoded off the main thread (`createImageBitmap`). Frame sets: `hd` 2560, `m` 1600, `s` 864×1440 upright phone slices in `aerial/hd/s/`. `?probe` exposes `window.__cine`. |
 | StoryRedesign | `components/redesign/Sections.tsx` | Full-width aerial with the story set into it. |
 | ScrollRevealImage | `components/redesign/ui.tsx` | Opens the story photo from 88% to full width while scrolling, with a clip (V23), so the text never rewraps. |
-| MasterPlan (locked) | `components/redesign/Sections.tsx`, `redesign/redesign.css` (`.mp-*`, `.mag-pins`) | Production code from `b6c5487`, unchanged. Pins, index and the floating photo card over the aerial (mouse: hover or focus; touch: the same card under the map with Prev and Next). `useFinePointer` picks the mode. |
+| MasterPlan (locked on desktop) | `components/redesign/Sections.tsx`, `redesign/redesign.css` (`.mp-*`, `.mag-pins`) | Pins, index and the floating photo card over the aerial. Desktop with a mouse above 1100 px: production code from `b6c5487`, unchanged (`.mp-card`). Phones, tablets and touch screens (V24): `.mp-card-fit`, sized to the map and placed by `place()` in a layout effect (ResizeObserver on the map and the card, so rotation re-places it), close button, Prev and Next on maps 480 px and wider (container query on `.mp-map`). `desktop = useFinePointer() && useMedia('(min-width: 1101px)')` picks the mode. |
 | WellnessBrief | `components/redesign/Sections.tsx` | Floors, lens, three figures. |
 | Units + Compare | `components/Units.tsx`, `components/redesign/interactive.tsx` | Split photo, room row, price chart, villa columns, plan and film dialog. |
 | PriceChart | `components/PriceChart.tsx` | Both villas' prices from launch to delivery, today marked. |
@@ -44,3 +44,5 @@ read and set it, and it is kept in `localStorage` under `cocoon-villa`.
 | Figures that count up | https://21st.dev/@unlumen/components/animate-digits | Existing, kept | none | | Same |
 | Shared element gallery | https://21st.dev/@jahed/components/shared-element-gallery | Researched, not used | The page has no photo grid that opens to full screen; adding one would be a new visual concept | | |
 | Cursor label | https://21st.dev/@anasaran05/components/label-cursor | Removed in V23 | The client asked for no OPEN, DRAG or ZOOM badges | | |
+
+`useMedia(rule)` in `redesign/interactive.tsx` follows any media query; `useFinePointer()` is `useMedia('(hover: hover) and (pointer: fine)')`.
