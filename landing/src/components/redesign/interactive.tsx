@@ -8,15 +8,20 @@ import { useGlide } from './modules'
 // The site's own motion switch (Reduce motion button), not the system setting alone: the button shows when the system asks for less motion.
 import { useReducedMotion } from '../../useScrollRect'
 
-export function useFinePointer() {
-  const [fine, setFine] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches)
+export function useMedia(rule: string) {
+  const [match, setMatch] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(rule).matches)
   useEffect(() => {
-    const query = matchMedia('(hover: hover) and (pointer: fine)')
-    const change = () => setFine(query.matches)
+    const query = matchMedia(rule)
+    const change = () => setMatch(query.matches)
+    change()
     query.addEventListener('change', change)
     return () => query.removeEventListener('change', change)
-  }, [])
-  return fine
+  }, [rule])
+  return match
+}
+
+export function useFinePointer() {
+  return useMedia('(hover: hover) and (pointer: fine)')
 }
 
 // V23: the cursor label (OPEN, DRAG, ZOOM, Point, Look) is gone; the native cursor stays.

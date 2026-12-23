@@ -1,0 +1,30 @@
+/* Scroll Expansion Hero (scroll-expansion-hero.tsx). --k: 1 at the top of the page, 0 once the frame is open.
+   The media is set in by the same distance on every side: --sx-wide on wider screens, --sx-narrow on phones. */
+.sx-hero {
+  --k: 1;
+  --sx-inset: var(--sx-wide);
+  position: relative; width: 100%; height: 100vh; height: 100svh;
+  overflow: hidden; background: #0a0a0a;
+}
+@media (max-width: 820px) { .sx-hero { --sx-inset: var(--sx-narrow) } }
+
+.sx-backing { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+
+.sx-frame {
+  position: absolute; inset: 0; overflow: hidden;
+  clip-path: inset(calc(var(--k) * var(--sx-inset)));
+}
+.sx-frame[data-open] { clip-path: none }
+:root[data-reduced-motion] .sx-frame { clip-path: none }
+
+.sx-frame :is(video, .sx-media) {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  pointer-events: none;
+}
+/* The video stays hidden until it has a picture of its own; the poster under it is the same first frame */
+.sx-frame video { opacity: 0 }
+.sx-frame[data-shown] video { opacity: 1 }
+
+.sx-blend { mix-blend-mode: difference }
+.sx-notes { position: absolute; z-index: 10; inset: auto 0 24px; text-align: center; color: #fff; pointer-events: none }

@@ -18,30 +18,17 @@ export type Shot = { name: string; photo: string; alt: string }
 type HeroPlace = { corner: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'; x: number; y: number }
 export type HeroFilm = {
   version: string
+  // desktop: screens wider than tall. mobile: upright screens. The poster is the film's own first frame (.webp,
+  // with an .avif beside it), so the video takes over without a visible change.
   desktop: { src: string; poster: string }
   mobile: { src: string; poster: string }
+  // Lighter copies of the same two films, for Data Saver and very slow connections.
+  lite?: { desktop: string; mobile: string }
+  alt: string // the poster's description
   words: { intro: string; the: string; name: string; by: string; brand: string }
   place: { desktop: HeroPlace; mobile: HeroPlace }
   timing: { intro: number; title: number; signature: number; nav: number }
 }
-// The cinematic opening: the top-down aerial in 4K, then the camera's journey through the villa, driven by scrolling.
-export type Cinema = {
-  version: string
-  // The opening still: files are base-{width}.avif and .webp. Phones get an upright slice (base-m-{width}),
-  // cut around focus (0 left edge, 1 right edge) so it matches the film's first frame.
-  still: { base: string; widths: number[]; phone: number[]; focus: number; alt: string }
-  // Frames of the journey, in order: each segment is a folder of frame-0001.webp... (phones read the m/ copy).
-  // A generated bridge shot goes in as its own segment between two cuts of the film.
-  segments: { dir: string; from: number; to: number }[]
-  // Frame numbers (in the joined list, from 1) that end on a hard cut: scrolling dissolves across them.
-  cuts: number[]
-  // Frame ranges the source rushes through (a fast drone move): they get more scrolling, so they read slowly.
-  slow: [number, number][]
-  // Places the visitor can jump to. focus: the part of the frame kept in view when the screen is narrower than
-  // 16:9 (0 left edge, 1 right edge). The first chapter's focus must equal still.focus, or the still and film would not line up.
-  chapters: { frame: number; name: string; focus?: number }[]
-}
-
 type Property = {
   brand: string
   villa: string
@@ -51,7 +38,6 @@ type Property = {
   film: { dir: string; count: number }
   // The opening film, full screen. Without it, the page opens on the frame-by-frame film above.
   heroFilm?: HeroFilm
-  cinema?: Cinema
   shareImage?: string // picture for link previews (JPEG, 1200x630)
   hero: { line: string; cutout?: string }
   inside?: { frame: number; title: string }
@@ -85,39 +71,21 @@ export const property: Property = {
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
-  // HERO FILM. Placeholder: the Kokoon walkthrough above, upscaled to 4K, looped with a dissolve.
-  // Final footage from Han: drop the files into films/hero/ under the same four names and raise `version`
-  // (or point the paths at new names). Nothing else in the hero needs to change.
+  // HERO FILM. V26 (23 Dec): the top-down film supplied for the hero (Higgsfield, one take, 720 x 1280, 24 fps),
+  // played as one native video at its own 720p (no upscale, by choice). Wider screens get a 720 x 540 band of it that
+  // follows the framing of V25 (landing/scripts/hero-film.py); upright screens the whole picture. The last second dissolves
+  // back into the first frame, so the loop has no jump.
   heroFilm: {
-    version: '1',
-    desktop: { src: './films/hero/desktop.mp4', poster: './films/hero/desktop.webp' }, // 1920x1080 or larger, 16:9
-    mobile: { src: './films/hero/mobile.mp4', poster: './films/hero/mobile.webp' }, // 1080x1920, 9:16, used up to 820 px wide
+    version: '26',
+    desktop: { src: './films/loop/band-720.mp4', poster: './films/loop/band-poster-720.webp' },
+    mobile: { src: './films/loop/film-720.mp4', poster: './films/loop/poster-720.webp' },
+    lite: { desktop: './films/loop/band-480.mp4', mobile: './films/loop/film-480.mp4' },
+    alt: 'Cocoon villas at K-Club Ubud from straight above, between the paths and the jungle',
     words: { intro: 'Introducing', the: 'THE', name: 'COCOON', by: 'by', brand: 'KClub Ubud' },
     // Which corner the words sit in, and how far in from the two edges (x in vw, y in svh).
-    // Move them away from whatever the final footage frames in that corner.
     place: { desktop: { corner: 'bottom-left', x: 4.2, y: 7 }, mobile: { corner: 'bottom-left', x: 5.5, y: 9 } },
-    // Seconds after the footage starts: each part of the words, then the menu.
+    // Seconds after the poster shows: each part of the words, then the menu.
     timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
-  },
-  // CINEMATIC OPENING (brief of 22 Dec): the K-Club Kokoon film's first frame, upscaled to 3840 x 2160 and checked
-  // against the original (no shift, same layout). Uses the words, corner and timing of heroFilm above.
-  // When a bridge shot is approved, add it as a segment and move the frame numbers after it.
-  cinema: {
-    version: '1',
-    still: { base: './films/aerial/top', widths: [1280, 1920, 2560, 3840], phone: [810, 1215], focus: 0.58, alt: 'Cocoon villas at K-Club Ubud from above, between the paths and the jungle' },
-    segments: [{ dir: './aerial/hd', from: 1, to: 312 }],
-    cuts: [48, 85, 104, 133, 161, 200, 222, 251, 278],
-    slow: [[21, 37]],
-    chapters: [
-      { frame: 1, name: 'Aerial', focus: 0.58 },
-      { frame: 44, name: 'Villa', focus: 0.55 },
-      { frame: 70, name: 'Terrace', focus: 0.65 },
-      { frame: 120, name: 'Lounge', focus: 0.5 },
-      { frame: 147, name: 'Study', focus: 0.45 },
-      { frame: 183, name: 'Bedroom', focus: 0.35 },
-      { frame: 237, name: 'Bathroom', focus: 0.6 },
-      { frame: 296, name: 'Pool', focus: 0.4 },
-    ],
   },
   shareImage: './photos/cover/share.jpg',
 

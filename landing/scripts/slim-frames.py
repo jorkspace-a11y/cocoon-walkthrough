@@ -2,7 +2,7 @@
 frame's focus (the part kept in view on a narrow screen). Phones then draw the slice at full height instead of a
 1600 x 900 frame enlarged almost twice.
 
-The focus of every frame comes from the site itself (focusList in src/cinema.ts), dumped to JSON first:
+The focus of every frame came from the site itself (focusList in src/cinema.ts, branch v25; removed in V26), dumped to JSON first:
   npx esbuild dump.ts --bundle --platform=node --outfile=dump.cjs && node dump.cjs > journey.json
   python3 scripts/slim-frames.py journey.json ../aerial/hd
 Writes <frames>/s/frame-NNNN.webp. Run again whenever the chapters' focus or the frames change.

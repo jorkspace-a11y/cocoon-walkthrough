@@ -3,8 +3,7 @@ import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useStat
 import { MotionConfig } from 'motion/react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
-import FilmHero from './components/FilmHero'
-import CinemaHero from './components/CinemaHero'
+import CocoonHero from './components/CocoonHero'
 import { property } from './property'
 import Units from './components/Units'
 import { usePrices } from './components/Prices'
@@ -67,10 +66,8 @@ function App() {
   return (
     <MotionConfig reducedMotion={calm ? 'always' : 'never'}>
     <main className="relative bg-[#0a0a0a]">
-      {property.cinema && property.heroFilm ? (
-        <CinemaHero>{page}</CinemaHero>
-      ) : property.heroFilm ? (
-        <FilmHero>{page}</FilmHero>
+      {property.heroFilm ? (
+        <CocoonHero>{page}</CocoonHero>
       ) : (
         <Scrollymation stay={stay} setStay={setStay}>{page}</Scrollymation>
       )}

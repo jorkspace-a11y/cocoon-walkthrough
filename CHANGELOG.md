@@ -3,6 +3,138 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V26, 23 Dec 2026: the hero is one native video in the Scroll Expansion Hero frame
+
+Client brief "Cocoon V26 Production Prompt" (23 Dec, 2:58 PM Makassar time). Client choices the same day: the upright
+V25 take on every screen, and release once the checks pass. Source on branch `v26` (V25 included); preview at
+`preview.html?v=26`, V25 preview kept at `preview-v25.html`. Evidence: `/mnt/project-files/cocoon-v26/` (before,
+after, recordings).
+
+- Before (V25): 445 WebP frames on a canvas, the scroll position picked the frame, and the hero pinned the page for
+  6467 px of scrolling at 1440×900.
+- Now: one HTML5 video (muted, inline, looped, kept mounted) inside an adaptation of the 21st.dev Scroll Expansion
+  Hero (https://21st.dev/@arunachalam/components/scroll-expansion-hero, id 1932). The video keeps its own clock. The
+  scroll only opens the frame: set in 2.5% of the width on screens wider than tall (1.5% at 820 px and under), fully
+  open after 30% of a screen of scrolling, while the near black backing goes. The page scrolls as any page: no pin, no
+  added scroll distance, no wheel or touch listener, no preventDefault, no scrollTo, no snapping, no seeking. The page
+  after the hero now starts one screen down.
+- Why: the brief asks for a native video and that component, and removes the frame path (445 requests, 35 MB).
+- Films, all cut from the V25 master (720×1280, 24 fps, 37 s, no sound) by `landing/scripts/hero-film.py`, which
+  rebuilds every file byte for byte. H.264 High, faststart, no audio track.
+
+  | File | Used for | Size |
+  | --- | --- | --- |
+  | `films/loop/film-720.mp4` | upright screens | 16.1 MB |
+  | `films/loop/band-720.mp4` | screens wider than tall: a 720×540 band that follows the V25 chapter heights | 8.1 MB |
+  | `films/loop/film-480.mp4`, `band-480.mp4` | Data Saver or a 2g/3g connection | 4.96 MB, 2.65 MB |
+  | `films/loop/poster-720.*`, `band-poster-720.*` | first frame, AVIF and WebP | 117 / 163 KB, 49 / 68 KB |
+
+- Loop: the last second crossfades into the first frame and holds it for 4 frames; last and first frame match at
+  42 dB PSNR (480 copies 38 dB). No black frame at the seam.
+- The variant is picked once per page. Chrome's reported speed is not used: it reads about 1.5 Mbit/s before it has
+  measured anything, which sent the 480 copy to fast connections in testing.
+- Poster: the first frame is in the page HTML, preloaded, in the same frame box as the video, before the app starts.
+  The video fades in on its first presented frame. The poster is 1 px narrower than the screen until the first input
+  so Chrome can count it as the largest paint.
+- Pause / Play: one button beside Reduce motion ("Pause the film", "Play the film"). A pause is kept when the visitor
+  scrolls away and back. Reduce motion: no video request, frame open, words at once; Play still works. Autoplay refused
+  or file error: the poster stays and the button reads Play. Off screen or tab hidden: paused, then resumed from the
+  same time only if it was playing.
+- Title: one H1 (screen readers), the lettering exactly as before, no word moves sideways.
+- Deviation: "Introducing" and "the" carry the text shadow the signature already had (0 1px 14px, 45% black). Problem:
+  over the film's light rooms "Introducing" fell to 1.6:1 against the bright part of the frame behind it at 1440 px
+  (24 of 74 half-second samples under 3:1). A stronger shade did not reach those words without darkening the film.
+- Removed: `CinemaHero.tsx`, `FilmHero.tsx`, `cinema-hero.css`, `cinema.ts`, `cinema-still.ts` and the `cinema`
+  config. `films/journey/` stays on `main` only for `preview-v25.html`; the live page never requests it.
+- Files: new `components/ui/scroll-expansion-hero.tsx` and `.css`, `components/CocoonHero.tsx`,
+  `components/cocoon-hero.css`, `hero-poster.ts`, `scripts/hero-film.py`, `eslint.config.js`; changed `App.tsx`,
+  `property.ts` (`heroFilm`), `vite.config.ts` (poster preload and inline poster).
+- Lint: there was no ESLint config, so `npm run lint` could not start. Added a flat config (typescript-eslint,
+  react-hooks). The V26 files pass. 13 findings (10 errors, 3 warnings) remain in older files V26 did not touch
+  (`Choice.tsx`, `PriceChart.tsx`, `Views.tsx`, `redesign/Simulator.tsx`, `redesign/interactive.tsx`, `redesign/ui.tsx`,
+  `enquiry.ts`), left as they are.
+- Limits: the source is 720p, not native 4K. On wide screens the band is 720×540, shown about 2.7 times larger at
+  1920 and 5.3 times at 3840, so it is soft there. On wide screens the title still loses contrast during the
+  brightest rooms (QA.md has the numbers); a darker shade would darken the film, so it waits on the client. Scroll position is not restored on reload or Back, as in V25 and V23c.
+
+## V25, 23 Dec 2026: the hero plays the client's top-down film
+
+Client request (23 Dec, 2:08 PM Makassar time): use the new top-down hero film and push it to V25. Production stays on
+V23c until the client says go. Source on branch `v25` (V24 included); preview at `preview.html?v=25`; V24 preview kept
+at `preview-v24.html`.
+
+- Before: opening still = the Kokoon film's first frame upscaled to 4K (16:9), then 312 frames of the Kokoon film
+  (chapters Aerial, Villa, Terrace, Lounge, Study, Bedroom, Bathroom, Pool).
+- Now: the client's film (Drive, Higgsfield, one continuous take, 37 s, 720×1280, 24 fps, no sound), every second frame
+  (445 WebP frames, 35 MB, in `films/journey/`), opening still = its first frame (`still-720`, AVIF 116 KB).
+  Chapters: Aerial, Villa, Entrance, Lounge, Stairs, Bedroom, View, Estate. The fast first descent (frames 13 to 60)
+  gets more scrolling. Title, words, controls and timing unchanged.
+- Why: the client supplied the film and asked for it. Upscaling to 2K for laptops was offered (under 30 credits); the
+  client chose to keep the 720p file as it is.
+- Upright frames on wide screens: a laptop shows a 16:9 band of each 9:16 frame (about a third of its height,
+  enlarged about 2.7 times at 1920). Each chapter sets the band's height (`focus`) so the villa, the people and the
+  stairs stay in view. Phones show the whole frame, centred.
+- Speed fix found while testing: the first 37 frames were fetched right at load, and Lighthouse counted them against
+  the first paint in half the phone runs (LCP 2.0 s or 6 s). They now wait 1.2 s after load, or start on the first
+  scroll. Five phone runs after: score 97 to 98, LCP 2.0 s each time (V24 preview: 95, 2.4 s). Desktop 100, LCP 0.5 s.
+- Files: `landing/src/property.ts` (cinema), `cinema.ts`, `cinema-still.ts` (`stillPlace`), `components/CinemaHero.tsx`,
+  `vite.config.ts` (preload and inline placement), `films/journey/`.
+- QA: hero checks at 12 sizes (320×568 to 3840×2160, touch and mouse): title whole, controls on screen and uncovered,
+  Skip lands after the film, scroll back to the top. Whole film scrubbed in 2 svh steps at 390 and 1440: the drawn
+  frame equalled the wanted frame at all 308 and 310 steps. Checked in the client's browser at 1024×768 and 390×844.
+- Limits: softer than the 4K film on laptops and large screens (720p source, no upscale by choice). Not tested on
+  Safari, iOS, Firefox or a physical phone.
+
+## V24, 23 Dec 2026: every device (responsive, touch and usability corrections, not a redesign)
+
+Client brief "Universal responsive design and device compatibility" (23 Dec, 11:20 Makassar time). Production stays on
+V23c until the client says go. Source on branch `v24`; preview at `preview.html?v=24` (bundle `opening/app-Bi3f36ez.js`). Evidence: `/mnt/project-files/cocoon-v24/` (before and after boards, recordings).
+
+Each issue: device and browser, size, problem, correction, evidence, result, limits. "Emulated" = Chrome with phone or
+tablet emulation (touch events, coarse pointer); "mouse" = Chrome at that window size with a mouse (the client's
+devtools check); "real" = the client's own Windows browser.
+
+1. Master plan, 360×780, mouse (client report). The floating card ran up to 164 px outside the map and the description
+   was cut. Correction: on screens up to 1100 px and on touch screens the card is sized to the map and placed beside,
+   above or below the pin where it fits. Evidence: `before-after-360x780-2.jpg`, `master-plan-360-mouse-live-vs-v24.mp4`.
+   Result: 0 px outside the map for all eight places. Limit: none found.
+2. Master plan, 390×844, mouse (client report). The card covered most of the photo (up to 177 px outside the map).
+   Same correction; the card now covers 20 to 35 % of the map. Evidence: `before-after-390x844-0.jpg`.
+3. Master plan, 768×1024, mouse and touch (client report). Numbered pins sat on the card's text (pins were drawn above
+   the card). Correction: on these screens the card is drawn above the pins, the chosen pin above the card.
+   Evidence: `before-after-768x1024-0.jpg`, `-5.jpg`, `v24-tablet.mp4`. Result: no pin on the text at any size.
+4. Master plan, 320×568, emulated touch. A tap on The wellness opened Akar Restaurant: the two pins' 40 px square tap
+   areas overlapped. Correction: pins up to 820 px are 44 px round tap circles. Evidence: `before-after-320x568-1-touch.jpg`.
+   Result: each pin opens its own place at 320 px.
+5. Master plan, phones and touch tablets. The card sat under the map (V23c phone layout), away from the aerial.
+   Correction: the floating card over the aerial, as on desktop, with a close button, Prev and Next (maps 480 px and
+   wider), Escape, tap on the bare photo or off the map to close, and a scroll that brings the whole card on screen
+   after a tap. Evidence: `master-plan-phone-390-live-vs-v24.mp4`. Result: all eight places pass at 16 touch sizes
+   and 7 mouse sizes (QA.md). Limit: on maps under 480 px the card can hang up to 48 px below the photo for
+   The wellness, into the empty space under the map; Prev and Next are hidden there to keep the card small.
+6. Touch targets, every phone and tablet, emulated touch. 28 targets were under 44 px: hero Skip (42 px wide), the
+   section links and footer links (40 px tall), Reduce motion in the footer (32 px), the villa Film button (32 px wide),
+   the K-Club price link (27 px) and the WhatsApp link in the form (18 px). Correction: 44 px on touch screens only,
+   links in sentences grow without moving the text. Result: 0 targets under 44 px at 17 touch sizes. Limit: the
+   calculator handles stay 24 px to the eye; their whole 48 px track takes the touch.
+7. Master plan, phones and tablets, real browser (768, mouse). The first card opened on an empty dark frame while
+   its photo loaded (full photos, 87 to 540 KB each, 1.7 MB for the eight). Correction: phones and tablets load
+   copies with a 420 px short side (`assets/project/m/`, 430 KB for the eight), fetched as the map comes within
+   600 px. Desktop keeps the full photos, also fetched as the map comes near (the first hover on the live site
+   showed the same empty frame). Result: all eight photos are in before the first tap or hover.
+8. Desktop above 1100 px with a mouse. Unchanged: card size and place match production for all eight pins at 1280,
+   1440 and 1920. Limit: as in production, a pin can sit on the desktop card's text for some places (for example
+   Mekar Jungle Spa at 1920); left as approved, since the brief says to keep desktop exactly.
+
+Checked and found right, nothing changed: hero (title whole, Play, Skip, Full screen on screen and uncovered at
+13 sizes from 320×568 to 3440×1440, Skip and scroll back), compare drag and calculator slider by touch (vertical swipes
+still scroll the page), the 3D model (works, and shows its own message without WebGL), the form (inputs 20 px, every
+field and the send button reachable with the keyboard open, mocked send only), no sideways scroll and no layout shift
+at any size, 200 % zoom (640×360, 720×450, 960×540).
+
+Files: `landing/src/components/redesign/Sections.tsx` (MasterPlan), `redesign/interactive.tsx` (`useMedia`),
+`redesign/redesign.css` (V24 blocks at the end; unused `.mp-card-static` rules removed), `assets/project/m/` (eight photos).
+
 ## Release and repository cleanup, 22 Dec 2026
 
 ### Production release
@@ -19,8 +151,9 @@ performance, QA evidence, limits. "Researched" means looked at and not built.
   after: no missing file, no script error. The files stay in Git history.
 - Branches: six old work branches are fully contained in `main` and can go once the client agrees:
   `a11y-psi` faefd5e, `codex/house-preview` 6a100bf, `geo-v6` cc3904a, `interactive-v4` 96eb13e,
-  `perf-agents` 50e571a, `preview-redesign` aff2216. Not deleted yet. Kept in any case: `main` (production),
-  `modules-v7` (V21 rollback), `v22` (rejected V22, reference), `v23` (current source).
+  `perf-agents` 50e571a, `preview-redesign` aff2216. The client deleted five of them on 23 Dec 2026;
+  `codex/house-preview` was still there at the last check. Kept in any case: `main` (production),
+  `modules-v7` (V21 rollback), `v22` (rejected V22, reference), `v23` (V23c source), `v24` (current work).
 - Docs: the five project docs now sit at the root of `main` as well as `v23`; AGENTS.md has a repository layout table.
 - Not touched: assets, photos, films, aerial frames, `model/`, `feel/`, the older walkthrough files at the root
   (still linked from the site).

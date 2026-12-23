@@ -26,8 +26,15 @@ These are approved. Do not replace them. Refine only when a measured problem ask
 The chart's second villa colour in the investment comparison is `#d6b98c`.
 
 ### Sections, in order (all protected)
-1. Hero: the top-down aerial of the Cocoon villas, then the camera journey through the Kokoon film as you scroll.
-   Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud". Menu, WhatsApp, Request details stay.
+1. Hero: the client's top-down film of the Cocoon villas (one take, upright 720×1280: estate from above, the villa,
+   entrance, lounge, stairs, bedroom, the view out, the estate again). Since V26 it is one native video that plays on
+   its own clock, looped, muted, inside the Scroll Expansion Hero frame: at the top of the page the film is set in
+   2.5% of the screen width from every edge on screens wider than tall (1.5% at 820 px and under), with the near black
+   page behind it; scrolling opens it to full bleed by 30% of a screen. Scrolling never moves the film's time, never
+   pins the page and adds no scroll distance. Screens wider than tall show a 16:9 band cut from the upright film along
+   the V25 chapter heights; upright screens show the whole frame. No push-in, no zoom, no colour filter.
+   Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud" (the small words carry a soft dark text shadow, V26).
+   Menu, WhatsApp, Request details stay. One Pause / Play button sits beside Reduce motion.
 2. The K-Club story: full-width aerial photo, title and text set into it, small place labels (K-Club Ubud, Morning yoga, Mekar Jungle Spa), link "Walk the grounds".
 3. Resort master plan: the aerial photo with numbered pins, the index 01 to 08 with Planned tags, and the floating photo preview over the aerial. See "Resort master plan (locked)" below.
 4. The wellness next door: Level 1 to 4, one photo per floor with a second room under the lens, three figures.
@@ -56,10 +63,27 @@ Do not change it unless the client asks for that change.
   aligned to the top, middle or bottom by the pin's height (`y < 34`, `y > 66`). It springs to the new place
   (stiffness 170, damping 24, opacity 0.25 s), the photo cross-fades (0.45 s), and it hides when the pointer leaves
   the map and the index.
-- On phones and touch tablets the same card sits under the map with Prev and Next; tapping a pin changes it.
+- Desktop with a mouse above 1100 px keeps exactly this behaviour (checked against production: same card size and
+  place for all eight pins at 1280, 1440 and 1920).
+- **Phones, tablets and touch screens (V24, client brief of 23 Dec 2026).** The same dark card floats over the aerial
+  (`.mp-card-fit`), never under the map. It is sized to the map (`min(100% - 16px, 460px)`, photo on the left, text on
+  the right) and placed by script beside, above or below the chosen pin, wherever it fits inside the map; the chosen pin
+  is drawn above the card, the other pins pass under it, so no number ever sits on the text. It has a close button,
+  and Prev and Next when the map is 480 px wide or more. It opens on a tap, a click, keyboard focus, or a mouse resting
+  90 ms on a pin; it closes with the close button, Escape, a tap on the bare photo or off the map, or the mouse leaving
+  the map. On maps under 480 px wide the card may hang up to 48 px below the photo, into the empty space under it, when
+  that is the only way to keep the chosen pin clear (The wellness at 320 px). A tap that opens it scrolls the page just
+  enough to show the whole card.
+- Pins on screens up to 820 px are 44 px round tap circles (dot 28 px), so two close pins never take each other's tap.
 - Never put the preview under the index, in a separate column, or in a permanent panel, and never move it off the
   aerial to keep the photo clear. The client rejected that version (V23b side column) on 22 Dec 2026.
-- The card must stay inside the map at every width. Measured for all eight places at 900 to 3840 px wide (QA.md).
+- The card must stay inside the map at every width (except the 48 px allowance above on small phones). Measured for
+  all eight places at 320 to 3840 px wide, by mouse and by touch (QA.md).
+
+### Touch targets (V24)
+On touch screens (`pointer: coarse`) every tap target is at least 44 × 44 px. Links inside a sentence grow their tap
+area with padding and an equal negative margin, so the text does not move. A mouse keeps the original sizes. Form
+inputs stay at 20 px type (never under 16 px, so phones do not zoom in).
 
 ### Interactions that stay
 - Compare slider: drag anywhere with a mouse, drag from the handle with a finger, tap to move, keys, the Kokoon / Side by side / Elegant Cocoon switch. Frame tilts towards the mouse and lies flat while dragging.

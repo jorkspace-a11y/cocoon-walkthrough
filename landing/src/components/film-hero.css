@@ -1,4 +1,4 @@
-/* Hero film. Attributes set by FilmHero.tsx in order: data-intro, data-title, data-signature, data-nav.
+/* Hero film. Attributes set by CocoonHero.tsx in order: data-intro, data-title, data-signature, data-nav.
    --p: 0 to 1 over the first half screen of scrolling. --over: 0 to 1 as the page comes up over it.
    --x / --y: distance of the words from their corner (property.heroFilm.place). */
 .cv-hero {
