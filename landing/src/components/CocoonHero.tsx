@@ -22,13 +22,12 @@ const OPEN = 0.3 // and that opens the frame
 const media = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches
 
 // One film for this visit, chosen once: the band on screens wider than tall, the whole frame on upright ones,
-// the lighter copy with Data Saver or a connection too slow for the 720p film (it needs about 3.5 Mbit/s on phones).
-// Never changed later, so the video is never reloaded. Browsers that do not report the connection get the 720p film.
+// the lighter copy with Data Saver or a 2g/3g connection. Never changed later, so the video is never reloaded.
+// Not by the reported speed (downlink): Chrome reports about 1.5 Mbit/s before it has measured anything.
 function pickFilm() {
   const wide = media(WIDE)
-  const net = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection
-  const slow = !!net && ((typeof net.downlink === 'number' && net.downlink > 0 && net.downlink < 4) || /(^|-)[23]g$/.test(net.effectiveType ?? ''))
-  const lean = !!net && (!!net.saveData || slow)
+  const net = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  const lean = !!net && (!!net.saveData || /(^|-)[23]g$/.test(net.effectiveType ?? ''))
   const v = wide ? film.desktop : film.mobile
   const src = lean && film.lite ? (wide ? film.lite.desktop : film.lite.mobile) : v.src
   return { src: versioned(film, src), poster: versioned(film, v.poster) }
