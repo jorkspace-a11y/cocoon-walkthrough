@@ -3,6 +3,60 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V26, 23 Dec 2026: the hero is one native video in the Scroll Expansion Hero frame
+
+Client brief "Cocoon V26 Production Prompt" (23 Dec, 2:58 PM Makassar time). Client choices the same day: the upright
+V25 take on every screen, and release once the checks pass. Source on branch `v26` (V25 included); preview at
+`preview.html?v=26`, V25 preview kept at `preview-v25.html`. Evidence: `/mnt/project-files/cocoon-v26/` (before,
+after, recordings).
+
+- Before (V25): 445 WebP frames on a canvas, the scroll position picked the frame, and the hero pinned the page for
+  6467 px of scrolling at 1440×900.
+- Now: one HTML5 video (muted, inline, looped, kept mounted) inside an adaptation of the 21st.dev Scroll Expansion
+  Hero (https://21st.dev/@arunachalam/components/scroll-expansion-hero, id 1932). The video keeps its own clock. The
+  scroll only opens the frame: set in 2.5% of the width on screens wider than tall (1.5% at 820 px and under), fully
+  open after 30% of a screen of scrolling, while the near black backing goes. The page scrolls as any page: no pin, no
+  added scroll distance, no wheel or touch listener, no preventDefault, no scrollTo, no snapping, no seeking. The page
+  after the hero now starts one screen down.
+- Why: the brief asks for a native video and that component, and removes the frame path (445 requests, 35 MB).
+- Films, all cut from the V25 master (720×1280, 24 fps, 37 s, no sound) by `landing/scripts/hero-film.py`, which
+  rebuilds every file byte for byte. H.264 High, faststart, no audio track.
+
+  | File | Used for | Size |
+  | --- | --- | --- |
+  | `films/loop/film-720.mp4` | upright screens | 16.1 MB |
+  | `films/loop/band-720.mp4` | screens wider than tall: a 720×540 band that follows the V25 chapter heights | 8.1 MB |
+  | `films/loop/film-480.mp4`, `band-480.mp4` | Data Saver or a 2g/3g connection | 4.96 MB, 2.65 MB |
+  | `films/loop/poster-720.*`, `band-poster-720.*` | first frame, AVIF and WebP | 117 / 163 KB, 49 / 68 KB |
+
+- Loop: the last second crossfades into the first frame and holds it for 4 frames; last and first frame match at
+  42 dB PSNR (480 copies 38 dB). No black frame at the seam.
+- The variant is picked once per page. Chrome's reported speed is not used: it reads about 1.5 Mbit/s before it has
+  measured anything, which sent the 480 copy to fast connections in testing.
+- Poster: the first frame is in the page HTML, preloaded, in the same frame box as the video, before the app starts.
+  The video fades in on its first presented frame. The poster is 1 px narrower than the screen until the first input
+  so Chrome can count it as the largest paint.
+- Pause / Play: one button beside Reduce motion ("Pause the film", "Play the film"). A pause is kept when the visitor
+  scrolls away and back. Reduce motion: no video request, frame open, words at once; Play still works. Autoplay refused
+  or file error: the poster stays and the button reads Play. Off screen or tab hidden: paused, then resumed from the
+  same time only if it was playing.
+- Title: one H1 (screen readers), the lettering exactly as before, no word moves sideways.
+- Deviation: "Introducing" and "the" carry the text shadow the signature already had (0 1px 14px, 45% black). Problem:
+  over the film's light rooms "Introducing" fell to 1.6:1 against the bright part of the frame behind it at 1440 px
+  (24 of 74 half-second samples under 3:1). A stronger shade did not reach those words without darkening the film.
+- Removed: `CinemaHero.tsx`, `FilmHero.tsx`, `cinema-hero.css`, `cinema.ts`, `cinema-still.ts` and the `cinema`
+  config. `films/journey/` stays on `main` only for `preview-v25.html`; the live page never requests it.
+- Files: new `components/ui/scroll-expansion-hero.tsx` and `.css`, `components/CocoonHero.tsx`,
+  `components/cocoon-hero.css`, `hero-poster.ts`, `scripts/hero-film.py`, `eslint.config.js`; changed `App.tsx`,
+  `property.ts` (`heroFilm`), `vite.config.ts` (poster preload and inline poster).
+- Lint: there was no ESLint config, so `npm run lint` could not start. Added a flat config (typescript-eslint,
+  react-hooks). The V26 files pass. 13 findings (10 errors, 3 warnings) remain in older files V26 did not touch
+  (`Choice.tsx`, `PriceChart.tsx`, `Views.tsx`, `redesign/Simulator.tsx`, `redesign/interactive.tsx`, `redesign/ui.tsx`,
+  `enquiry.ts`), left as they are.
+- Limits: the source is 720p, not native 4K. On wide screens the band is 720×540, shown about 2.7 times larger at
+  1920 and 5.3 times at 3840, so it is soft there. On wide screens the title still loses contrast during the
+  brightest rooms (QA.md has the numbers); a darker shade would darken the film, so it waits on the client. Scroll position is not restored on reload or Back, as in V25 and V23c.
+
 ## V25, 23 Dec 2026: the hero plays the client's top-down film
 
 Client request (23 Dec, 2:08 PM Makassar time): use the new top-down hero film and push it to V25. Production stays on

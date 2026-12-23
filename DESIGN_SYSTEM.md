@@ -26,11 +26,15 @@ These are approved. Do not replace them. Refine only when a measured problem ask
 The chart's second villa colour in the investment comparison is `#d6b98c`.
 
 ### Sections, in order (all protected)
-1. Hero: the top-down aerial of the Cocoon villas, then the camera journey as you scroll. Since V25 the film is the
-   client's top-down take (one shot, upright 720×1280): estate from above, the villa, entrance, lounge, stairs,
-   bedroom, the view out, the estate again. Upright frames cover the screen; on screens wider than 9:16 each chapter
-   sets where the band sits (`focus`, 0 top to 1 bottom), on taller screens the frame is centred. No push-in, no zoom.
-   Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud". Menu, WhatsApp, Request details stay.
+1. Hero: the client's top-down film of the Cocoon villas (one take, upright 720×1280: estate from above, the villa,
+   entrance, lounge, stairs, bedroom, the view out, the estate again). Since V26 it is one native video that plays on
+   its own clock, looped, muted, inside the Scroll Expansion Hero frame: at the top of the page the film is set in
+   2.5% of the screen width from every edge on screens wider than tall (1.5% at 820 px and under), with the near black
+   page behind it; scrolling opens it to full bleed by 30% of a screen. Scrolling never moves the film's time, never
+   pins the page and adds no scroll distance. Screens wider than tall show a 16:9 band cut from the upright film along
+   the V25 chapter heights; upright screens show the whole frame. No push-in, no zoom, no colour filter.
+   Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud" (the small words carry a soft dark text shadow, V26).
+   Menu, WhatsApp, Request details stay. One Pause / Play button sits beside Reduce motion.
 2. The K-Club story: full-width aerial photo, title and text set into it, small place labels (K-Club Ubud, Morning yoga, Mekar Jungle Spa), link "Walk the grounds".
 3. Resort master plan: the aerial photo with numbered pins, the index 01 to 08 with Planned tags, and the floating photo preview over the aerial. See "Resort master plan (locked)" below.
 4. The wellness next door: Level 1 to 4, one photo per floor with a second room under the lens, three figures.
