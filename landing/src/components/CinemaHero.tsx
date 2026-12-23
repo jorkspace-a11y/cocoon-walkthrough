@@ -360,6 +360,7 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
         else { shownKey = ''; pump() }
       }
 
+      if (!ready && scrolled > 0 && document.readyState === 'complete') begin()
       const now = chapterAt(J, pos)
       // Reduced motion: no flying. Each chapter shows its own frame, and the picture changes as a cut.
       const t = calm() ? J.chapters[now].frame : frameAt(J, pos)
@@ -450,13 +451,17 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     playRef.current = play
     stopRef.current = stop
 
-    // The first frames wait for the page to finish loading, so the still, the app and the fonts come first.
-    const begin = () => { ready = true; pump() }
+    // The first frames wait for the page to finish loading, so the still, the app and the fonts come first,
+    // then a moment more unless the visitor scrolls: fetched any earlier, Google's speed test counts them
+    // against the first paint (phone LCP 2.0 s or 6 s from one run to the next, 23 Dec).
+    const begin = () => { if (ready) return; window.clearTimeout(later); ready = true; pump() }
+    let later = 0
+    const loaded = () => { later = window.setTimeout(begin, 1200) }
     const stillIn = () => { if (shown < 0) shownKey = ''; schedule() }
     img.addEventListener('load', stillIn)
     resize()
-    if (document.readyState === 'complete') begin()
-    else window.addEventListener('load', begin, { once: true })
+    if (document.readyState === 'complete') loaded()
+    else window.addEventListener('load', loaded, { once: true })
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
     window.addEventListener('scroll', schedule, { passive: true })
@@ -464,9 +469,10 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     return () => {
       stop()
       cancelAnimationFrame(raf)
+      window.clearTimeout(later)
       ro.disconnect()
       generation++
-      window.removeEventListener('load', begin)
+      window.removeEventListener('load', loaded)
       img.removeEventListener('load', stillIn)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('cocoon-motion', schedule)
