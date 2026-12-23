@@ -1,0 +1,99 @@
+# QA_REPORT.md
+
+## V27 preview, 23 Dec 2026
+
+Build `opening/app-YIfKt2X1.js` (branch `v27`), served at `preview.html?v=27`. Tools: Playwright with Chrome
+(desktop and phone emulation), the client's own Windows browser (Chromium pane), Lighthouse 12 (simulated
+throttling, local server), axe. Evidence in `/mnt/project-files/cocoon-v27/`: `v27-desktop-board.jpg`,
+`v27-phone-board.jpg`, `v27-sizes-board.jpg`, `rec/v27-scroll-desktop.mp4`, `rec/v27-scroll-phone.mp4`.
+
+### Not tested
+
+Safari (macOS, iOS), Firefox, a real Edge, Android on a physical phone, Samsung Internet and in-app browsers are not
+available here. Chrome emulation is not a physical device.
+
+### Logo fidelity (V26 live against V27, measured boxes)
+
+| | V26 1440 | V27 1440 | V26 390 | V27 390 |
+| --- | --- | --- | --- | --- |
+| Lockup | 631 × 325 | 904 × 465 | 236 × 141 | 314 × 188 |
+| Introducing width / COCOON width | 0.819 | 0.819 | 0.818 | 0.818 |
+| THE width / COCOON width | 0.120 | 0.119 | 0.119 | 0.121 |
+| Signature width / COCOON width | 0.200 | 0.201 | 0.432 | 0.436 |
+| Introducing set in from the left | 0.182 | 0.183 | 0.182 | 0.182 |
+| Fonts | Instrument Serif, Bebas Neue, Geist | same | same | same |
+
+Centred: at 1440 the lockup's middle is at 712 px, the stage's at 712.5 px.
+
+### Sizes (Chrome emulation, top of the page)
+
+2560×1440, 1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 844×390, 667×375, 430×932, 390×844,
+360×640, 320×568: no script error, the right film plays (band on wide screens, upright film on upright ones), the
+whole lockup on screen, Explore more on screen, no overlap with the menu or the controls. Found and fixed: on phones
+held sideways "Introducing" touched the menu (the lockup now sits below it) and the signature fell to 8 px (the
+original 14 px floor is back).
+
+### Scroll stages, 1440×900 (rail 1548 px)
+
+| Scroll | reveal | air | words | fade | Frame (x, y, w, h) | Aerial | State |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 0 | 1 | 0 | 0 | 328, 117, 770, 666 | 0.34 | film plays |
+| 25% | 0 | 1 | 0 | 0 | same | 0.34 | starts to open |
+| 50% | 0.43 | 0.88 | 0 | 0 | 186, 66, 1053, 767 | 0.33 | edge dissolving |
+| 75% | 0.98 | 0.04 | 0.64 | 0 | 8, 3, 1410, 895 | 0.24 | words fading |
+| 100% | 1 | 0 | 1 | 1 | full screen | 0.22 | Story covers the screen, film paused |
+
+The same values going back up, at 1440 and at 390. The film resumed at the same second (5.81 s paused, then 6.30 s).
+
+### Interaction
+
+- Explore more: click and tap scroll smoothly to the Story in about 0.6 s, focus on "The K-Club story" heading,
+  address unchanged. Tab order: menu, Explore more, Pause, then the page. Enter works. Focus ring 2 px white, 3 px
+  offset. Press scale 0.975, reflection on hover (mouse only).
+- No non-passive wheel or touch listener on the page; no `scrollTo` from the page; no preventDefault on a gesture.
+- Playback (1440 and 390): autoplay refused, poster stays, Play starts it; film 404, poster stays and the page
+  scrolls to the form; Reduce motion, no film request until Play; hidden tab pauses and resumes from the same time;
+  manual pause kept after scrolling away and back; menu open and close leave the film alone; resize, no reload;
+  reload and Back resume; rapid scrolling 0 seeks, time never went back (rAF p95 33 ms desktop, 17 ms phone).
+- Direct entry at `#story`: no film request until the hero is scrolled back into view (fixed in V27 for phones).
+- Reduce motion: no pin, framed and still, Play and Enable motion in the controls.
+
+### Contrast behind the words (37 frames of the film, title hidden, 80th percentile of each word's box)
+
+| Screen | Introducing (3:1) | THE (3:1) | COCOON (3:1) | Signature (4.5:1) |
+| --- | --- | --- | --- | --- |
+| 1440×900 | min 2.17, median 7.09, under 4/37 | 2.54, 7.84, 1/37 | 3.43, 5.60, 0/37 | 4.01, 7.10, 4/37 |
+| 1920×1080 | 2.31, 5.61, 5/37 | 2.45, 6.19, 1/37 | 2.92, 5.52, 1/37 | 3.86, 7.86, 4/37 |
+| 390×844 | 2.54, 8.29, 2/37 | 2.34, 7.34, 2/37 | 2.64, 5.61, 1/37 | 2.48, 5.55, 7/37 |
+
+Before the band over the film was set (first build): Introducing under 3:1 in 11 of 37 at 1440. The text shadows are
+not in these numbers, so the real contrast is a little higher. The low frames are the sky and the white curtains.
+
+### Speed (Lighthouse, local server)
+
+| | Performance | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- |
+| V27 desktop (2 runs) | 96, 96 | 1.3 s, 1.4 s | 0 | 20 ms |
+| V27 phone (after the fix, 3 runs) | 91, 69, 68 | 2.4 s, 7.7 s, 7.7 s | 0 | 120 to 130 ms |
+| V26 live `index.html`, phone, same server | 65 | 10.0 s | | |
+
+The phone score depends on whether the local server delivers the poster before the app script; Chrome's own timing
+(4× slower CPU) puts the main paint at 50 to 200 ms. Google's PageSpeed API refused the request (daily quota without a
+key), so the public test is still to run at https://pagespeed.web.dev/ once the page is live.
+
+### Accessibility and the rest of the page
+
+- axe on the hero: 0 violations at 1440 and 390. Lighthouse accessibility 100 (phone), 97 (desktop: the simulator
+  tab contrast and a master plan pin label, both unchanged from V26).
+- Sections after the hero: text, section heights, images and links the same as V26 live at 1440 and 390 (only the
+  live "last verified" minute differs). The page after the hero starts at 1548 px (1440) and 1308 px (390) instead of
+  900 and 844.
+- Enquiry form: mocked submission only (the preview posts to `https://preview.invalid`, intercepted in the test).
+- `npm test`: enquiry, film, pricing, investment estimates, mocked worker requests all pass. `tsc -b` clean, ESLint
+  clean on the changed files.
+
+### In the client's Windows browser (Chromium pane, hidden, so animations run slowly there)
+
+Preview at 1009×768: bundle `app-YIfKt2X1.js`, the film plays (the 480 copy, the connection reported itself slow),
+aerial `top-1280.avif`, frame `inset(13% 23%)`, the rectangle opens on scroll. At 375×812: `film-720.mp4` plays,
+aerial `top-m-810.avif`, lockup 36 to 339 px wide, Explore more at 484 to 532 px of 812.

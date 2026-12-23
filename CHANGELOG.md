@@ -3,6 +3,59 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V27, 23 Dec 2026: the logo centred over the film, the Wellness expansion and Explore more (preview)
+
+Client brief "COCOON V27, HERO LOGO & INTERACTIVE VIDEO REFINEMENT" (23 Dec, 4:42 PM Makassar time). Only the hero
+changes. Source on branch `v27` (from `v26`); preview at `preview.html?v=27`, V26 preview kept at `preview-v26.html`.
+Production stays V26 until the client says go. Evidence: `/mnt/project-files/cocoon-v27/` (boards, two recordings).
+Results in QA_REPORT.md.
+
+- Before (V26): the film filled the screen inside a 2.5% inset that opened by 30% of a screen of scrolling; the
+  lockup sat bottom left; no pin.
+- Now, composed like the approved Wellness hero (the client's local reference `127.0.0.1:4387/?review=v3#hero`,
+  vanilla `hero.js`, read directly):
+  - Behind: the top-down aerial still (`films/aerial/top-*`, 3840 px master, 1280 to 3840 wide and 810 / 1215 tall
+    copies, AVIF and WebP), natural colour, opacity 0.34 over `#0b0c0b`, stepping back to 0.22 as the film opens.
+  - Centre: the V26 film (same files, same playback) in a square cornered rectangle cut by `clip-path: inset()`:
+    23% / 13% of the screen on wide screens, 13% / 14% at 900 px and under, 8% / 14% at 700 px and under (the
+    Wellness numbers). Thin optical edge (the Wellness inset shadows) and, with a mouse, a light that follows the
+    pointer and a turn of about one degree.
+  - The lockup: the same four parts, fonts and relationships, measured against V26 (QA_REPORT.md), centred and scaled
+    as one unit by `--F` (COCOON's size): `min(26.5vw, 43svh)` on wide screens, `min(34vw, 33svh)` at 820 px and under,
+    `min(26.5vw, 33svh)` on phones held sideways (below the menu). "Introducing" and the signature keep their V26
+    ratios to COCOON (0.124 and 0.065, phones 0.212 and 0.141) with the original floors (22 / 14 px, 20 / 14 px).
+  - Explore more: the Wellness glass button (thin translucent border, a reflection that crosses on hover, chevron
+    that drops 3 px, press scale 0.975, 48 px tall, site sans), centred under the lockup. It scrolls smoothly to the
+    Story and moves focus to its heading; the address does not change. Shown with the signature.
+- Scroll (Wellness timing, one sticky stage in a rail 172 svh tall, 155 svh at 700 px and under): up to 25% nothing
+  moves; 25% to 80% the rectangle opens; 42% to 80% the aerial steps back and the rectangle's edge dissolves into the
+  full screen; 62% to 84% the words fade and rise 2.5 svh; 82% to 100% the Story rises over the film through a soft
+  mask; at 100% the stage is hidden and the film pauses. Fully reversible: every value is computed from the scroll
+  position, nothing is stored. Written as CSS variables from Motion's `scrollY`; no React render while scrolling.
+- Why the page now holds for 1.72 screens: the brief asks for the Wellness expansion stages at 25 / 50 / 75 / 100%,
+  which need scroll distance. This replaces the V26 rule "never pin the page or add scroll distance". Still no wheel
+  or touch listener, no preventDefault on gestures, no scrollTo, no content lock, no seeking of the film.
+- Shade: only while it is the rectangle, a vertical band over the film (0.24 at the top, 0.32 behind COCOON, 0.4 near
+  the bottom) so the words read on the light rooms; it fades out as the rectangle opens.
+- Speed: the film and the aerial now load 1.2 s after the page has loaded (or at the first scroll, tap or key).
+  Before, the film started as soon as the app ran, and Lighthouse counted it into the first paint on phones (V26
+  live measured locally: 65, LCP 10 s). The first poster is cut 1 px wider than the frame so Chrome keeps it as the
+  main paint when the app moves it into the frame.
+- Keyboard order: menu, Explore more, Pause, then the page (the menu moved before the title in the markup).
+- A visit that opens at `#story` no longer downloads the film until the hero is scrolled back into view (V26 did on
+  phones: the stage behind the Story counted as visible).
+- From 21st.dev: Scroll Expansion Hero (id 1932, https://21st.dev/@arunachalam/components/scroll-expansion-hero)
+  for the growing media, backing and title; Liquid Intelligence Hero (automateflows) and Solaris Liquid Glass Hero
+  (systra-tools) through the Wellness adaptation (optical edge, pointer light, glass button). Left out: the canvas
+  refraction strips of the Wellness edge (they would freeze one frame over a moving video), the words sliding apart,
+  the demo date and "scroll to expand" lines, YouTube and next/image.
+- Glass: the brief asks for the Wellness liquid glass Explore more button; it is the only glass on the page.
+- Limits: the film is the client's 720p take (V25 choice, no upscale): on screens 1920 px and wider it is shown at
+  about 2.7 times its size and looks soft. On the brightest frames (sky, white curtains) "Introducing" drops under
+  3:1 in 4 of 37 samples at 1440 (QA_REPORT.md). Safari, Firefox, real Edge and physical phones were not tested.
+- Files: `landing/src/components/CocoonHero.tsx`, `cocoon-hero.css`, `ui/scroll-expansion-hero.tsx`, `.css`,
+  `landing/src/hero-poster.ts` (CUT replaces INSET), `landing/src/property.ts` (`heroFilm.backdrop`, place centre).
+
 ## V26, 23 Dec 2026: the hero is one native video in the Scroll Expansion Hero frame
 
 Client brief "Cocoon V26 Production Prompt" (23 Dec, 2:58 PM Makassar time). Client choices the same day: the upright

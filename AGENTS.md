@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Read this file, then DESIGN_SYSTEM.md, COMPONENTS.md, CHANGELOG.md and QA.md, before you change anything in this repository.
+Read this file, then PROJECT.md, DESIGN_SYSTEM.md, COMPONENTS.md, CHANGELOG.md, QA.md and QA_REPORT.md, before you change anything in this repository.
 
 ## What this is
 
@@ -9,14 +9,15 @@ Source: `landing/` (Vite, React 19, Tailwind 4, motion/react, TypeScript).
 
 - Production: https://k-club-cocoon.pages.dev/ (Cloudflare) and the GitHub Pages copy of `index.html` on `main`.
 - Previews: `preview.html` on `main`, served at https://jorkspace-a11y.github.io/cocoon-walkthrough/preview.html?v=NN.
-  Older previews are kept as `preview-v21.html`, `preview-v22.html`, `preview-v24.html` and `preview-v25.html`.
+  Older previews are kept as `preview-v21.html`, `preview-v22.html`, `preview-v24.html`, `preview-v25.html` and `preview-v26.html`.
 
 ## The visual authority
 
 The original production site is the design benchmark: branch `modules-v7` at commit `b6c5487`
 ("Remove the render note from the footer"), published as `main` 19d7025 until 22 Dec 2026. On 22 Dec 2026 V23c
 (the original sections plus the approved V23 fixes) went live from branch `v23`. On 23 Dec 2026 V26 (V24 devices,
-V25 film, V26 native video hero) went live from branch `v26`.
+V25 film, V26 native video hero) went live from branch `v26`. V27 (the logo centred over the film in the Wellness
+frame, Explore more) is a preview on branch `v27`, waiting for the client's visual approval.
 
 The Resort master plan is locked, with its floating photo preview over the aerial. The client rejected a version
 that moved the preview beside the index. On 23 Dec 2026 the client asked for the phone and tablet behaviour to be
@@ -33,13 +34,13 @@ The protected design register is in DESIGN_SYSTEM.md.
 | --- | --- |
 | `landing/` | Source of the home page (Vite, React). Cloudflare rebuilds it on every push to `main`. |
 | `index.html`, `opening/` | Built home page and its bundles, served by GitHub Pages. `opening/` keeps only the bundles a page uses. |
-| `preview.html`, `preview-v21.html`, `preview-v22.html`, `preview-v24.html`, `preview-v25.html` | Review copies (no index, enquiry form disabled). `preview.html` is the newest. |
+| `preview.html`, `preview-v21.html`, `preview-v22.html`, `preview-v24.html`, `preview-v25.html`, `preview-v26.html` | Review copies (no index, enquiry form disabled). `preview.html` is the newest. |
 | `aerial/` | Hero film frames up to V24 (`hd/`, `m/`, phone slices `hd/s/`). Still used by production and by the closing section's background. |
 | `films/` | Hero films: `loop/` (V26, the looped videos and posters the live hero plays, made by `landing/scripts/hero-film.py`), `journey/` (V25 frames, only for `preview-v25.html`), `aerial/top-*` (V20 to V24 still), `hero/`. |
 | `assets/`, `photos/`, `views/` | Photos, plans, panoramas used by the pages. |
 | `model/`, `elegant.html` and the root `*.js` / `*.css` | The 3D model page and the older walkthrough pages. Still linked from the site. |
 | `feel/` | The FEEL by K-Club page (separate project, shares the repository). |
-| `AGENTS.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `CHANGELOG.md`, `QA.md` | Project docs. Read before any change. |
+| `AGENTS.md`, `PROJECT.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `CHANGELOG.md`, `QA.md`, `QA_REPORT.md` | Project docs. Read before any change. |
 
 ## Branches
 
@@ -51,7 +52,8 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `v23` | V23c: original sections plus the technical gains of V22. Live 22 to 23 Dec 2026, the rollback for V26. | Do not move it. |
 | `v24` | V23c plus the V24 device corrections (master plan on phones and tablets, 44 px touch targets). Preview `preview-v24.html`. | Included in `v25`. Do not move it. |
 | `v25` | V24 plus the V25 hero (the client's top-down film as scroll-driven frames, 23 Dec). Preview `preview-v25.html`. | Included in `v26`. Do not move it. |
-| `v26` | V25 film as one native video in the Scroll Expansion Hero frame. Live since 23 Dec 2026 (`main` `550b91f`). | Work here, merge into `main` to release once the client says go. |
+| `v26` | V25 film as one native video in the Scroll Expansion Hero frame. Live since 23 Dec 2026 (`main` `550b91f`). | The rollback for V27. Do not move it. |
+| `v27` | V26 plus the V27 hero: the lockup centred over the film in the Wellness frame, Explore more. Preview `preview.html?v=27`. | Work here, merge into `main` to release once the client says go. |
 
 Six old work branches were fully merged into `main`. The client deleted `a11y-psi`, `geo-v6`, `interactive-v4`,
 `perf-agents` and `preview-redesign` on 23 Dec 2026; `codex/house-preview` (6a100bf) was still there at the last
@@ -65,6 +67,7 @@ of `origin/main`, so production keeps building from the same source.
 - Never overwrite production (`main`, the Cloudflare project) without the client's explicit go.
 - No em dashes. No marketing filler words. No helper lines under headings, no captions, no notes under blocks.
 - No purple gradients, glow, glassmorphism, identical cards, cursor badges (OPEN, DRAG, ZOOM), instruction badges.
+  One exception the client asked for (V27): the Wellness liquid glass Explore more button in the hero.
 - Never show a future calendar date. Future points read "In N days", "In 6 months", "At delivery".
 - Never announce prices, timelines or returns without a dated K-Club or Kibarer source. Never use "up to 16.97% projected ROI".
 - Never use the same photo twice on the page.
@@ -74,8 +77,12 @@ of `origin/main`, so production keeps building from the same source.
 - No AI generated replacement villas or interiors. Upscaling only where it keeps the architecture unchanged.
 - Hero film (V25, V26): the client's own top-down film, used as supplied at 720p. The client chose no upscale (23 Dec).
   Do not swap, regenerate or upscale it without asking.
-- Hero playback (V26): the video's time belongs to the video. Never set `currentTime` from the scroll, never pin the
-  page or add scroll distance for the hero, never listen for wheel or touch to hold the page. Scroll moves only the frame.
+- Hero playback (V26, V27): the video's time belongs to the video. Never set `currentTime` from the scroll, never
+  listen for wheel or touch to hold the page, never preventDefault a gesture, never scrollTo or lock the content.
+  Scroll moves only the frame. V27 replaces the V26 "no added scroll distance" rule: the brief asks for the Wellness
+  expansion stages, so the hero is a sticky stage in a rail 172 svh tall (155 svh on phones).
+- Hero logo (V27): the original lockup only (Instrument Serif "Introducing", Bebas Neue THE and COCOON, Geist
+  signature with the serif "by"), same relationships, scaled as one unit by `--F`. Never redraw it in another font.
 
 ## Build and publish a preview
 
@@ -86,14 +93,14 @@ PREVIEW=1 npx vite build --outDir dist-preview   # the preview build posts the e
 ```
 
 Then copy `dist-preview/index.html` to the repo root as `preview.html` and `dist-preview/opening/*` into `opening/`,
-and commit only those files (plus any new asset folders) to `main`. Keep `preview-v21.html`, `preview-v22.html` and `preview-v24.html`.
+and commit only those files (plus any new asset folders) to `main`. Keep `preview-v21.html`, `preview-v22.html`, `preview-v24.html`, `preview-v25.html` and `preview-v26.html`.
 Each push to `main` also runs the "Publish Cocoon" workflow, which rebuilds Cloudflare from `main`'s `landing/`:
 a preview-only push republishes the same production page, so never push unreleased source to `main`.
 
 ## Going live (only on the client's go)
 
-1. On `v26`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
-2. Merge `v26` into `main` (a worktree of `origin/main` keeps your branch untouched).
+1. On `v27`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
+2. Merge `v27` into `main` (a worktree of `origin/main` keeps your branch untouched).
 3. `npm run build`, copy `dist/index.html` to `index.html` and `dist/opening/*` to `opening/`, serve the repo root,
    run `CHROME=/usr/bin/google-chrome node prerender.mjs http://localhost:8765/index.html` (it rewrites
    `landing/seo-text.html`), then build and copy again.

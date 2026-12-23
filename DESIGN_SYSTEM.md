@@ -26,15 +26,18 @@ These are approved. Do not replace them. Refine only when a measured problem ask
 The chart's second villa colour in the investment comparison is `#d6b98c`.
 
 ### Sections, in order (all protected)
-1. Hero: the client's top-down film of the Cocoon villas (one take, upright 720×1280: estate from above, the villa,
-   entrance, lounge, stairs, bedroom, the view out, the estate again). Since V26 it is one native video that plays on
-   its own clock, looped, muted, inside the Scroll Expansion Hero frame: at the top of the page the film is set in
-   2.5% of the screen width from every edge on screens wider than tall (1.5% at 820 px and under), with the near black
-   page behind it; scrolling opens it to full bleed by 30% of a screen. Scrolling never moves the film's time, never
-   pins the page and adds no scroll distance. Screens wider than tall show a 16:9 band cut from the upright film along
-   the V25 chapter heights; upright screens show the whole frame. No push-in, no zoom, no colour filter.
-   Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud" (the small words carry a soft dark text shadow, V26).
-   Menu, WhatsApp, Request details stay. One Pause / Play button sits beside Reduce motion.
+1. Hero (V27): composed like the approved Wellness hero. Behind, the top-down aerial still of the estate, natural
+   colour, dimmed (opacity 0.34 over `#0b0c0b`). In the centre, a square cornered rectangle (23% / 13% of the screen
+   cut from each side on wide screens, 13% / 14% at 900 px and under, 8% / 14% at 700 px and under) holding the
+   client's top-down film (one take, 720p, as supplied), one native video on its own clock, looped, muted, with a thin
+   optical edge. The lockup is centred across the rectangle and may extend past it: exactly "Introducing" (Instrument
+   Serif italic) / "THE" above the start of "COCOON" (Bebas Neue) / "by KClub Ubud" (serif "by", Geist), the V26
+   relationships, scaled as one unit. Explore more (the Wellness glass button) sits centred under it. Scrolling
+   (1.72 screens, 1.55 on phones) opens the rectangle to the full screen, steps the aerial back, fades the words and
+   lets the Story rise over the film. Scrolling never moves the film's time. Screens wider than tall show a 16:9 band
+   cut from the upright film along the V25 chapter heights; upright screens show the whole frame. No push-in, no
+   zoom, no colour filter. Menu, WhatsApp, Request details stay. One Pause / Play button sits beside Reduce motion.
+   Reduce motion: no pin, the framed composition stays as it is and the page scrolls past it.
 2. The K-Club story: full-width aerial photo, title and text set into it, small place labels (K-Club Ubud, Morning yoga, Mekar Jungle Spa), link "Walk the grounds".
 3. Resort master plan: the aerial photo with numbered pins, the index 01 to 08 with Planned tags, and the floating photo preview over the aerial. See "Resort master plan (locked)" below.
 4. The wellness next door: Level 1 to 4, one photo per floor with a second room under the lens, three figures.
