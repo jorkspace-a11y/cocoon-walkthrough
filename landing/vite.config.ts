@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
 import { property } from './src/property.ts'
-import { STILL_ID, SLIM_QUERY, stillPlace, stillMarkup } from './src/cinema-still.ts'
+import { WIDE, avif, versioned, posterMarkup, posterStyle } from './src/hero-poster.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = property.heroFilm?.desktop.poster ?? `${property.film.dir}/frame-0001.webp`
+const firstFrame = `${property.film.dir}/frame-0001.webp`
 const shareImage = property.shareImage ?? `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
@@ -51,43 +51,27 @@ function shareTags() {
   ].join('\n    ')
 }
 
-// The opening picture starts downloading before any JS runs. The cinematic opening uses its still in AVIF
-// (with 16:9 frames, an upright slice for phone screens); the older openings preload their first frame.
+// The opening picture starts downloading before any JS runs: the hero film's first frame, in AVIF, the band of it
+// on screens wider than tall and the whole frame on upright ones (the same query the poster and the video use).
 function heroPreload() {
-  const c = property.cinema
-  if (!c) {
-    const small = property.heroFilm?.mobile.poster ?? `${property.film.dir}/m/frame-0001.webp`
+  const f = property.heroFilm
+  if (!f) {
+    const small = `${property.film.dir}/m/frame-0001.webp`
     return [
       `<link rel="preload" as="image" href="${esc(firstFrame)}" media="(min-width: 821px)" fetchpriority="high" />`,
       `<link rel="preload" as="image" href="${esc(small)}" media="(max-width: 820px)" fetchpriority="high" />`,
     ].join('\n    ')
   }
-  const set = (ws: number[], slim: boolean) => ws.map((w) => `${c.still.base}${slim ? '-m' : ''}-${w}.avif?v=${c.version} ${w}w`).join(', ')
-  // One still for every screen (an upright film): no phone slice.
-  if (!c.still.phone.length)
-    return `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.widths, false))}" imagesizes="100vw" fetchpriority="high" />`
-  return [
-    `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.widths, false))}" imagesizes="100vw" media="(min-aspect-ratio: 9/16)" fetchpriority="high" />`,
-    `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.phone, true))}" imagesizes="100vw" media="(max-aspect-ratio: 9/16)" fetchpriority="high" />`,
-  ].join('\n    ')
+  const link = (src: string, media: string) =>
+    `<link rel="preload" as="image" type="image/avif" href="${esc(versioned(f, avif(src)))}" media="${media}" fetchpriority="high" />`
+  return [link(f.desktop.poster, WIDE), link(f.mobile.poster, `not all and ${WIDE}`)].join('\n    ')
 }
 
-// The opening aerial as plain HTML at the top of <body>: it is the first and largest paint, with no wait for the app.
-// Fixed over the screen until CinemaHero moves it into the hero, placed in line with the canvas by the same sum.
+// The poster as plain HTML at the top of <body>: it is the first and largest paint, with no wait for the app.
 function heroStill() {
-  const c = property.cinema
-  if (!c) return ''
-  const focus = c.chapters[0].focus ?? 0.5
-  const aspect = c.aspect ?? 16 / 9
-  // Width from the picture itself (1px short of the screen): the root's clientWidth leaves out a reserved scrollbar gutter.
-  const place = `(function(){var i=document.querySelector('#${STILL_ID} img');if(!i)return;` +
-    `var p=(${stillPlace.toString()})(i.clientWidth+1,i.clientHeight||innerHeight,${aspect},${focus},matchMedia('${SLIM_QUERY}').matches);` +
-    `i.style.objectPosition=p[0].toFixed(2)+'px '+p[1].toFixed(2)+'px'})()`
-  return [
-    `<style>html{scrollbar-gutter:stable}body>#${STILL_ID}>img{position:fixed;z-index:1;top:0;left:0;width:calc(100% - 1px);height:100vh;height:100svh;object-fit:cover;pointer-events:none}</style>`,
-    stillMarkup(c),
-    `<script>${place}</script>`,
-  ].join('\n    ')
+  const f = property.heroFilm
+  if (!f) return ''
+  return [posterStyle(), posterMarkup(f)].join('\n    ')
 }
 
 // PREVIEW=1 builds a review copy (preview.html) whose enquiry form sends nothing and that search engines skip.

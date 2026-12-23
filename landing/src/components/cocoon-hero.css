@@ -1,0 +1,25 @@
+/* The opening (CocoonHero.tsx) inside the Scroll Expansion Hero frame. The words, menu, controls and their timing
+   come from film-hero.css. No push-in or zoom on the picture: the only movement is the camera's own, from the film. */
+.sx-frame .sx-poster {
+  position: absolute; inset: 0 auto 0 0; width: calc(100% - 1px); height: 100%;
+  object-fit: cover; display: block;
+  pointer-events: none; user-select: none;
+}
+.sx-cocoon .cv-controls { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 28px) }
+.sx-cocoon .cv-shade {
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0) 17%),
+    linear-gradient(to top, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0) 22%),
+    radial-gradient(85% 72% at 0% 100%, rgb(0 0 0 / 0.36), rgb(0 0 0 / 0) 64%);
+}
+@media (max-width: 820px) {
+  .sx-cocoon .cv-controls { right: 8px }
+  .sx-cocoon .cv-shade {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.36), rgb(0 0 0 / 0) 15%),
+      linear-gradient(to top, rgb(0 0 0 / 0.46), rgb(0 0 0 / 0) 40%);
+  }
+}
+/* The film now plays under the words, and its rooms are light (contrast of "Introducing" down to 1.6:1 on wide
+   screens, 23 Dec): the two small lines get the signature's own shadow */
+.sx-cocoon :is(.cv-intro-in, .cv-the-in) { text-shadow: 0 1px 14px rgb(0 0 0 / 0.45) }
