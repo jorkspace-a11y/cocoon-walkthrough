@@ -15,13 +15,13 @@ export type Journey = {
   count: number
   chapters: { name: string; frame: number; start: number; end: number; focus: number }[]
   shot: Uint16Array // shot[i]: which shot frame i belongs to (a hard cut starts a new one)
-  focus: Float32Array // focus[i]: the part of frame i kept in view on a narrow screen (0 left edge, 1 right edge)
+  focus: Float32Array // focus[i]: the part of frame i kept in view where the screen crops it (see Cinema.chapters)
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-// Focus per frame: each chapter's own value on its frame, eased in between. Phones read frames already cut
-// around this value (see scripts/slim-frames.py, which reads it from focusList), so it depends on frames only.
+// Focus per frame: each chapter's own value on its frame, eased in between. With 16:9 frames, phones read frames
+// already cut around this value (see scripts/slim-frames.py, which reads it from focusList), so it depends on frames only.
 export function focusList(c: Cinema, count: number) {
   const ch = c.chapters.map((x) => ({ f: x.frame - 1, v: x.focus ?? 0.5 }))
   const out = new Float32Array(count)
@@ -83,10 +83,11 @@ export function chapterAt(j: Journey, pos: number) {
   return n
 }
 
+// hd: the segment folders themselves (2560 wide, or the one size the film has); m/ 1600 wide; s/ phone slices.
 export type FrameSet = 'hd' | 'm' | 's'
 export function framePaths(c: Cinema, set: FrameSet) {
   const list: string[] = []
-  const sub = set === 'hd' ? '' : `${set}/`
+  const sub = set === 'hd' || c.width ? '' : `${set}/`
   for (const s of c.segments)
     for (let n = s.from; n <= s.to; n++) list.push(`${s.dir}/${sub}frame-${String(n).padStart(4, '0')}.webp`)
   return list

@@ -2,13 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { calm, useReducedMotion } from '../useScrollRect'
 import { property } from '../property'
 import { chapterAt, frameAt, framePaths, journey, type FrameSet } from '../cinema'
-import { SLIM_QUERY, STILL_ID, stillLeft as placeStill, stillMarkup } from '../cinema-still'
+import { SLIM_QUERY, STILL_ID, stillPlace, stillMarkup } from '../cinema-still'
 import Navbar from './Navbar'
 import MotionToggle from './MotionToggle'
 import './film-hero.css'
 import './cinema-hero.css'
 
-// The opening: the resort from straight above in 4K, the words arrive (Introducing, THE COCOON, the
+// The opening: the resort from straight above, the words arrive (Introducing, THE COCOON, the
 // signature), then scrolling flies the camera down to the villa, through its rooms and out to the pool.
 // Native scrolling drives everything: the frame follows the scroll position directly.
 // Settings (still, frames, cuts, chapters) are in property.cinema; words, corner and timing in property.heroFilm.
@@ -30,6 +30,7 @@ const DECODES = 3
 const PLAY_SECONDS = 75 // the whole journey when it plays by itself
 
 const J = journey(cinema)
+const ASPECT = cinema.aspect ?? 16 / 9
 const media = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches
 const ramp = (x: number, a: number, b: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -194,8 +195,8 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
     let raf = 0
     let ready = false // frames start after the page has loaded
     let covered = false
-    let dest = { dw: 0, dh: 0, dy: 0, aspect: 16 / 9 }
-    let stillLeft = 0
+    let dest = { dw: 0, dh: 0, aspect: ASPECT }
+    let still = [0, 0]
     let wasStarted = false
     let wasEnd = false
 
@@ -286,22 +287,21 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       const h = canvas.clientHeight
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const slimScreen = media(SLIM)
-      // Phones in portrait read the upright slices; other screens the 1600 or 2560 frames, whichever covers the canvas.
+      // A film with one frame size reads it everywhere. Otherwise phones in portrait read the upright slices,
+      // other screens the 1600 or 2560 frames, whichever covers the canvas.
       const wideW = w / h > 16 / 9 ? w : (h * 16) / 9
-      const next: FrameSet = slimScreen ? 's' : wideW * dpr <= 1700 ? 'm' : 'hd'
+      const next: FrameSet = cinema.width ? 'hd' : slimScreen ? 's' : wideW * dpr <= 1700 ? 'm' : 'hd'
       changeSet(next)
-      const aspect = next === 's' ? 864 / 1440 : 16 / 9
-      dest = w / h > aspect
-        ? { dw: w, dh: w / aspect, dy: (h - w / aspect) / 2, aspect }
-        : { dw: h * aspect, dh: h, dy: 0, aspect }
+      const aspect = cinema.width ? ASPECT : next === 's' ? 864 / 1440 : 16 / 9
+      dest = w / h > aspect ? { dw: w, dh: w / aspect, aspect } : { dw: h * aspect, dh: h, aspect }
       // Large frames are decoded straight to the size they are drawn at: less memory, same sharpness.
-      const natural = next === 'hd' ? 2560 : next === 'm' ? 1600 : 864
+      const natural = cinema.width ?? (next === 'hd' ? 2560 : next === 'm' ? 1600 : 864)
       const need = Math.round(dest.dw * dpr)
       decodeSize = need < natural * 0.85 ? { resizeWidth: need, resizeHeight: Math.round(need / aspect) } : null
       // The still sits exactly where the first frame is drawn, so the hand-over shows no jump.
       // Placed in pixels, not percent: the still is 1px narrower than the canvas, so a percent would land half a pixel off.
-      stillLeft = placeStill(w, h, J.chapters[0].focus, slimScreen)
-      img.style.objectPosition = `${stillLeft.toFixed(2)}px 50%`
+      still = stillPlace(w, h, ASPECT, J.chapters[0].focus, slimScreen && !cinema.width)
+      img.style.objectPosition = `${still[0].toFixed(2)}px ${still[1].toFixed(2)}px`
     }
     // Until a frame arrives the canvas holds the still itself, so the 1px the still leaves free shows the same picture.
     const drawStill = () => {
@@ -309,10 +309,10 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       const w = canvas.clientWidth
       const h = canvas.clientHeight
       const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
-      const key = `still|${img.currentSrc}|${Math.round(stillLeft)}|${w}x${h}`
+      const key = `still|${img.currentSrc}|${Math.round(still[0])}|${Math.round(still[1])}|${w}x${h}`
       if (key === shownKey) return
       shownKey = key
-      ctx.drawImage(img, stillLeft, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s)
+      ctx.drawImage(img, still[0], still[1], img.naturalWidth * s, img.naturalHeight * s)
     }
     // The frame under the camera, or while it decodes the nearest decoded frame of the same shot, never one from
     // across a cut. With neither, the picture already on screen stays.
@@ -329,14 +329,16 @@ export default function CinemaHero({ children }: { children: ReactNode }) {
       const i = pick()
       if (i < 0) { if (shown < 0) drawStill(); return }
       const w = canvas.clientWidth
-      const x = set === 's'
-        ? (w - dest.dw) / 2
-        : Math.min(0, Math.max(w - dest.dw, w / 2 - dest.dw * J.focus[i]))
-      const key = `${set}|${i}|${Math.round(x)}|${Math.round(dest.dw)}`
+      const h = canvas.clientHeight
+      // Phone slices are already cut around the focus: they are only centred.
+      const [x, y] = set === 's' && !cinema.width
+        ? [(w - dest.dw) / 2, (h - dest.dh) / 2]
+        : stillPlace(w, h, dest.aspect, J.focus[i], false)
+      const key = `${set}|${i}|${Math.round(x)}|${Math.round(y)}|${Math.round(dest.dw)}`
       if (key === shownKey) return
       shownKey = key
       shown = i
-      ctx.drawImage(bitmaps[i]!, x, dest.dy, dest.dw, dest.dh)
+      ctx.drawImage(bitmaps[i]!, x, y, dest.dw, dest.dh)
     }
 
     const tick = () => {

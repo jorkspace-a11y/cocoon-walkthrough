@@ -24,21 +24,28 @@ export type HeroFilm = {
   place: { desktop: HeroPlace; mobile: HeroPlace }
   timing: { intro: number; title: number; signature: number; nav: number }
 }
-// The cinematic opening: the top-down aerial in 4K, then the camera's journey through the villa, driven by scrolling.
+// The cinematic opening: the resort from straight above, then the camera's journey through the villa, driven by scrolling.
 export type Cinema = {
   version: string
-  // The opening still: files are base-{width}.avif and .webp. Phones get an upright slice (base-m-{width}),
-  // cut around focus (0 left edge, 1 right edge) so it matches the film's first frame.
+  // Shape of the frames (width / height). 16:9 when left out. Upright frames (below 1) are cropped top and
+  // bottom on wider screens, along focus (0 top, 1 bottom), and centred on narrower ones.
+  aspect?: number
+  // One frame size only, in the segment folders themselves: its width in pixels. Left out, the folders hold
+  // 2560 wide frames with 1600 (m/) and phone slice (s/) copies.
+  width?: number
+  // The opening still: files are base-{width}.avif and .webp. With 16:9 frames, phones get an upright slice
+  // (base-m-{width}), cut around focus (0 left edge, 1 right edge) so it matches the film's first frame.
   still: { base: string; widths: number[]; phone: number[]; focus: number; alt: string }
-  // Frames of the journey, in order: each segment is a folder of frame-0001.webp... (phones read the m/ copy).
+  // Frames of the journey, in order: each segment is a folder of frame-0001.webp...
   // A generated bridge shot goes in as its own segment between two cuts of the film.
   segments: { dir: string; from: number; to: number }[]
   // Frame numbers (in the joined list, from 1) that end on a hard cut: scrolling dissolves across them.
   cuts: number[]
   // Frame ranges the source rushes through (a fast drone move): they get more scrolling, so they read slowly.
   slow: [number, number][]
-  // Places the visitor can jump to. focus: the part of the frame kept in view when the screen is narrower than
-  // 16:9 (0 left edge, 1 right edge). The first chapter's focus must equal still.focus, or the still and film would not line up.
+  // Places the visitor can jump to. focus: the part of the frame kept in view where the screen crops it, along
+  // the frame's long side (16:9: 0 left edge, 1 right edge; upright: 0 top, 1 bottom).
+  // The first chapter's focus must equal still.focus, or the still and film would not line up.
   chapters: { frame: number; name: string; focus?: number }[]
 }
 
@@ -99,24 +106,26 @@ export const property: Property = {
     // Seconds after the footage starts: each part of the words, then the menu.
     timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
   },
-  // CINEMATIC OPENING (brief of 22 Dec): the K-Club Kokoon film's first frame, upscaled to 3840 x 2160 and checked
-  // against the original (no shift, same layout). Uses the words, corner and timing of heroFilm above.
-  // When a bridge shot is approved, add it as a segment and move the frame numbers after it.
+  // CINEMATIC OPENING. V25 (23 Dec): the top-down film supplied for the hero (Higgsfield, one take, 720 x 1280,
+  // 24 fps), every second frame, kept at 720p (no upscale, by choice). Opens on its first frame, from straight above.
+  // Uses the words, corner and timing of heroFilm above. Earlier film (V20 to V24): aerial/hd, 16:9, 312 frames.
   cinema: {
-    version: '1',
-    still: { base: './films/aerial/top', widths: [1280, 1920, 2560, 3840], phone: [810, 1215], focus: 0.58, alt: 'Cocoon villas at K-Club Ubud from above, between the paths and the jungle' },
-    segments: [{ dir: './aerial/hd', from: 1, to: 312 }],
-    cuts: [48, 85, 104, 133, 161, 200, 222, 251, 278],
-    slow: [[21, 37]],
+    version: '25',
+    aspect: 9 / 16,
+    width: 720,
+    still: { base: './films/journey/still', widths: [720], phone: [], focus: 0.47, alt: 'Cocoon villas at K-Club Ubud from straight above, between the paths and the jungle' },
+    segments: [{ dir: './films/journey', from: 1, to: 445 }],
+    cuts: [],
+    slow: [[13, 60]],
     chapters: [
-      { frame: 1, name: 'Aerial', focus: 0.58 },
-      { frame: 44, name: 'Villa', focus: 0.55 },
-      { frame: 70, name: 'Terrace', focus: 0.65 },
-      { frame: 120, name: 'Lounge', focus: 0.5 },
-      { frame: 147, name: 'Study', focus: 0.45 },
-      { frame: 183, name: 'Bedroom', focus: 0.35 },
-      { frame: 237, name: 'Bathroom', focus: 0.6 },
-      { frame: 296, name: 'Pool', focus: 0.4 },
+      { frame: 1, name: 'Aerial', focus: 0.47 },
+      { frame: 73, name: 'Villa', focus: 0.38 },
+      { frame: 109, name: 'Entrance', focus: 0.5 },
+      { frame: 133, name: 'Lounge', focus: 0.6 },
+      { frame: 181, name: 'Stairs', focus: 0.55 },
+      { frame: 253, name: 'Bedroom', focus: 0.55 },
+      { frame: 325, name: 'View', focus: 0.42 },
+      { frame: 409, name: 'Estate', focus: 0.45 },
     ],
   },
   shareImage: './photos/cover/share.jpg',

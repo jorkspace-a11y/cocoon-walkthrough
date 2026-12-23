@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
 import { property } from './src/property.ts'
-import { STILL_ID, SLIM_QUERY, stillLeft, stillMarkup } from './src/cinema-still.ts'
+import { STILL_ID, SLIM_QUERY, stillPlace, stillMarkup } from './src/cinema-still.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -51,8 +51,8 @@ function shareTags() {
   ].join('\n    ')
 }
 
-// The opening picture starts downloading before any JS runs. The cinematic opening uses a 4K still in AVIF,
-// with an upright slice for phone screens; the older openings preload their first frame.
+// The opening picture starts downloading before any JS runs. The cinematic opening uses its still in AVIF
+// (with 16:9 frames, an upright slice for phone screens); the older openings preload their first frame.
 function heroPreload() {
   const c = property.cinema
   if (!c) {
@@ -63,6 +63,9 @@ function heroPreload() {
     ].join('\n    ')
   }
   const set = (ws: number[], slim: boolean) => ws.map((w) => `${c.still.base}${slim ? '-m' : ''}-${w}.avif?v=${c.version} ${w}w`).join(', ')
+  // One still for every screen (an upright film): no phone slice.
+  if (!c.still.phone.length)
+    return `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.widths, false))}" imagesizes="100vw" fetchpriority="high" />`
   return [
     `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.widths, false))}" imagesizes="100vw" media="(min-aspect-ratio: 9/16)" fetchpriority="high" />`,
     `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(set(c.still.phone, true))}" imagesizes="100vw" media="(max-aspect-ratio: 9/16)" fetchpriority="high" />`,
@@ -75,9 +78,11 @@ function heroStill() {
   const c = property.cinema
   if (!c) return ''
   const focus = c.chapters[0].focus ?? 0.5
+  const aspect = c.aspect ?? 16 / 9
   // Width from the picture itself (1px short of the screen): the root's clientWidth leaves out a reserved scrollbar gutter.
   const place = `(function(){var i=document.querySelector('#${STILL_ID} img');if(!i)return;` +
-    `i.style.objectPosition=(${stillLeft.toString()})(i.clientWidth+1,i.clientHeight||innerHeight,${focus},matchMedia('${SLIM_QUERY}').matches).toFixed(2)+'px 50%'})()`
+    `var p=(${stillPlace.toString()})(i.clientWidth+1,i.clientHeight||innerHeight,${aspect},${focus},matchMedia('${SLIM_QUERY}').matches);` +
+    `i.style.objectPosition=p[0].toFixed(2)+'px '+p[1].toFixed(2)+'px'})()`
   return [
     `<style>html{scrollbar-gutter:stable}body>#${STILL_ID}>img{position:fixed;z-index:1;top:0;left:0;width:calc(100% - 1px);height:100vh;height:100svh;object-fit:cover;pointer-events:none}</style>`,
     stillMarkup(c),
