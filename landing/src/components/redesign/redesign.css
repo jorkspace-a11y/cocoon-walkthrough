@@ -610,3 +610,15 @@ html[data-reduced-motion] .mag-pins [aria-pressed=true]::after { animation: none
   .mp-fit-close::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #0b0c0bb3; }
   .mp-fit-close svg { position: relative; }
 }
+
+/* V24 (23 Dec): every tap target on a touch screen is at least 44 px. A mouse keeps the original sizes.
+   Links inside a sentence grow their tap area with padding and an equal negative margin, so the text does not move. */
+@media (pointer: coarse) {
+  .cv-controls button { min-width: 44px; }
+  .estate-links a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }
+  #contact nav a, #contact address a { display: flex; align-items: center; min-height: 44px; padding-block: 0; }
+  #contact nav button { min-height: 44px; }
+  #units.rd .vs-actions button { min-width: 44px; }
+  #units.rd .vs-source a { padding: 13px 0; margin: -13px 0; }
+  #reserve a[data-place=form] { display: inline-block; padding: 13px 0; margin: -13px 0; }
+}
