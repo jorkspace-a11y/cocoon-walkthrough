@@ -26,7 +26,10 @@ These are approved. Do not replace them. Refine only when a measured problem ask
 The chart's second villa colour in the investment comparison is `#d6b98c`.
 
 ### Sections, in order (all protected)
-1. Hero: the top-down aerial of the Cocoon villas, then the camera journey through the Kokoon film as you scroll.
+1. Hero: the top-down aerial of the Cocoon villas, then the camera journey as you scroll. Since V25 the film is the
+   client's top-down take (one shot, upright 720×1280): estate from above, the villa, entrance, lounge, stairs,
+   bedroom, the view out, the estate again. Upright frames cover the screen; on screens wider than 9:16 each chapter
+   sets where the band sits (`focus`, 0 top to 1 bottom), on taller screens the frame is centred. No push-in, no zoom.
    Title exactly "Introducing" / "THE COCOON" / "by KClub Ubud". Menu, WhatsApp, Request details stay.
 2. The K-Club story: full-width aerial photo, title and text set into it, small place labels (K-Club Ubud, Morning yoga, Mekar Jungle Spa), link "Walk the grounds".
 3. Resort master plan: the aerial photo with numbered pins, the index 01 to 08 with Planned tags, and the floating photo preview over the aerial. See "Resort master plan (locked)" below.

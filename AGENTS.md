@@ -32,9 +32,9 @@ The protected design register is in DESIGN_SYSTEM.md.
 | --- | --- |
 | `landing/` | Source of the home page (Vite, React). Cloudflare rebuilds it on every push to `main`. |
 | `index.html`, `opening/` | Built home page and its bundles, served by GitHub Pages. `opening/` keeps only the bundles a page uses. |
-| `preview.html`, `preview-v21.html`, `preview-v22.html` | Review copies (no index, enquiry form disabled). |
-| `aerial/` | Hero film frames (`hd/`, `m/`, phone slices `hd/s/`). |
-| `films/` | Hero stills and films (`aerial/top-*`, `hero/`). |
+| `preview.html`, `preview-v21.html`, `preview-v22.html`, `preview-v24.html` | Review copies (no index, enquiry form disabled). `preview.html` is the newest. |
+| `aerial/` | Hero film frames up to V24 (`hd/`, `m/`, phone slices `hd/s/`). Still used by production and by the closing section's background. |
+| `films/` | Hero stills and films: `journey/` (V25 film, 445 upright frames 720×1280 and `still-720`), `aerial/top-*` (V20 to V24 still), `hero/`. |
 | `assets/`, `photos/`, `views/` | Photos, plans, panoramas used by the pages. |
 | `model/`, `elegant.html` and the root `*.js` / `*.css` | The 3D model page and the older walkthrough pages. Still linked from the site. |
 | `feel/` | The FEEL by K-Club page (separate project, shares the repository). |
@@ -48,7 +48,8 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `modules-v7` | V21 source: the original sections, the v19 investment simulator, the v20/v21 cinema hero | Rollback. Do not move it. |
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
 | `v23` | V23c: original sections plus the technical gains of V22. Live since 22 Dec 2026. | Source of what is live. Do not move it. |
-| `v24` | Current work: V23c plus the V24 device corrections (master plan on phones and tablets, 44 px touch targets). Preview only, not live. | Work here, merge into `main` to release once the client says go. |
+| `v24` | V23c plus the V24 device corrections (master plan on phones and tablets, 44 px touch targets). Preview `preview-v24.html`. | Included in `v25`. Do not move it. |
+| `v25` | Current work: V24 plus the V25 hero (the client's top-down film, 23 Dec). Preview only, not live. | Work here, merge into `main` to release once the client says go. |
 
 Six old work branches were fully merged into `main`. The client deleted `a11y-psi`, `geo-v6`, `interactive-v4`,
 `perf-agents` and `preview-redesign` on 23 Dec 2026; `codex/house-preview` (6a100bf) was still there at the last
@@ -69,6 +70,8 @@ of `origin/main`, so production keeps building from the same source.
 - The phone view must be right at 360, 390 and 430 px wide before any delivery.
 - The site's own Reduce motion button decides the calm version (`html[data-reduced-motion]`), not the operating system setting.
 - No AI generated replacement villas or interiors. Upscaling only where it keeps the architecture unchanged.
+- Hero film (V25): the client's own top-down film, used as supplied at 720p. The client chose no upscale (23 Dec).
+  Do not swap, regenerate or upscale it without asking.
 
 ## Build and publish a preview
 
@@ -79,14 +82,14 @@ PREVIEW=1 npx vite build --outDir dist-preview   # the preview build posts the e
 ```
 
 Then copy `dist-preview/index.html` to the repo root as `preview.html` and `dist-preview/opening/*` into `opening/`,
-and commit only those files (plus any new asset folders) to `main`. Keep `preview-v21.html` and `preview-v22.html`.
+and commit only those files (plus any new asset folders) to `main`. Keep `preview-v21.html`, `preview-v22.html` and `preview-v24.html`.
 Each push to `main` also runs the "Publish Cocoon" workflow, which rebuilds Cloudflare from `main`'s `landing/`:
 a preview-only push republishes the same production page, so never push unreleased source to `main`.
 
 ## Going live (only on the client's go)
 
-1. On `v24`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
-2. Merge `v24` into `main` (a worktree of `origin/main` keeps your branch untouched).
+1. On `v25`: `cd landing && npm test && npx tsc -b`, run the QA.md checks, commit, push.
+2. Merge `v25` into `main` (a worktree of `origin/main` keeps your branch untouched).
 3. `npm run build`, copy `dist/index.html` to `index.html` and `dist/opening/*` to `opening/`, serve the repo root,
    run `CHROME=/usr/bin/google-chrome node prerender.mjs http://localhost:8765/index.html` (it rewrites
    `landing/seo-text.html`), then build and copy again.

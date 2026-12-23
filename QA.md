@@ -9,7 +9,7 @@ the checks below say what each one does so they can be rebuilt.
 | --- | --- | --- |
 | Types | `cd landing && npx tsc -b` | No errors |
 | Layout | Playwright at 360×780, 390×844, 430×932, 844×390 (phone landscape), 768×1024, 1024×768, 1366×768, 1440×900, 1920×1080, 2560×1440, 3840×2160: horizontal overflow, text wider than its box, overlapping text, tap targets under 24 px, layout shift on load and while scrolling, console errors | No overflow, no overlap, layout shift under 0.1 |
-| Hero | Scroll to each chapter (Aerial, Villa, Terrace, Lounge, Study, Bedroom, Bathroom, Pool), Play, Skip; `?probe` reads `window.__cine` | Each chapter shows its frame, Skip lands after the film |
+| Hero | Scroll to each chapter (V25: Aerial, Villa, Entrance, Lounge, Stairs, Bedroom, View, Estate), Play, Skip; scroll through the whole film in 2 svh steps; `?probe` reads `window.__cine` (t = frame wanted, d = frame drawn) | Each chapter shows its frame, d equals t at every step, Skip lands after the film |
 | Form | Fill with errors, fix, submit with the preview endpoint mocked | Messages under fields, "x of 5 filled", focus on the first problem, confirmation with the WhatsApp number |
 | Compare | Tap each room; read the two photos' sources | Both photos change together, no blank frame |
 | Map (locked) | For each of the eight places: hover the pin, hover the index name, click, Tab with the keyboard, tap on a phone and a touch tablet; then switch fast between places. Measure the floating card against the map box every frame. Compare screenshots with production at the same size | Pin, index and card agree; the card is the floating one over the aerial on desktop and never sits under the index; 0 px outside the map; the photo has loaded; same look as production |
@@ -21,6 +21,26 @@ the checks below say what each one does so they can be rebuilt.
 | Keyboard open (V24) | Screen height cut by 40 %, focus each field and the send button | Each one shows whole and uncovered, inputs 16 px or more |
 | Gestures (V24) | Touch drag on the villa compare and the calculator slider, vertical swipe over both and over the chart | Drags move the line and the value; swipes scroll the page |
 | 3D model (V24) | `/model/` with and without WebGL at 390×844, 844×390, 1440×900 | Model turns with WebGL; without it the panel says so and the floor plans stay reachable |
+
+## Results, V25 preview (23 Dec 2026)
+
+Only the hero changed from V24; the V24 results below still hold for the rest of the page (smoke test: no script
+error, no missing file, master plan card present).
+
+| Size | How | Hero (title, controls, Skip, back) | Chapters seen | Film scrub (drawn = wanted) |
+| --- | --- | --- | --- | --- |
+| 320×568, 360×780, 430×932 | E | pass | not run | not run |
+| 390×844 | E, R | pass | all eight | 308 of 308 steps |
+| 844×390, 768×1024, 1024×768 | E (1024×768 also R, mouse) | pass | all eight | not run |
+| 1280×720, 2560×1440, 3840×2160 | M | pass | not run | not run |
+| 1440×900 | M | pass | all eight | 310 of 310 steps |
+| 1920×1080 | M | pass | all eight | not run |
+
+- Still and first frame line up: best match at 0 px on phones, 1 px vertical at 1440 (the still is 1 px narrower than
+  the screen for the speed test); it hands over when the camera starts to move.
+- Frames start 1.4 s after load with no scroll, or as soon as the visitor scrolls (drawing frame 31 within 2 s).
+- Speed (Lighthouse, local server): phone 97 to 98 in five runs, LCP 2.0 s each, TBT 110 to 170 ms, CLS 0; desktop
+  100, LCP 0.5 s. V24 preview in the same setup: phone 95, LCP 2.4 s.
 
 ## Results, V24 preview (23 Dec 2026)
 

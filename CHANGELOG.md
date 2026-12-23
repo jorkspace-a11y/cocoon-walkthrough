@@ -3,6 +3,34 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V25, 23 Dec 2026: the hero plays the client's top-down film
+
+Client request (23 Dec, 2:08 PM Makassar time): use the new top-down hero film and push it to V25. Production stays on
+V23c until the client says go. Source on branch `v25` (V24 included); preview at `preview.html?v=25`; V24 preview kept
+at `preview-v24.html`.
+
+- Before: opening still = the Kokoon film's first frame upscaled to 4K (16:9), then 312 frames of the Kokoon film
+  (chapters Aerial, Villa, Terrace, Lounge, Study, Bedroom, Bathroom, Pool).
+- Now: the client's film (Drive, Higgsfield, one continuous take, 37 s, 720×1280, 24 fps, no sound), every second frame
+  (445 WebP frames, 35 MB, in `films/journey/`), opening still = its first frame (`still-720`, AVIF 116 KB).
+  Chapters: Aerial, Villa, Entrance, Lounge, Stairs, Bedroom, View, Estate. The fast first descent (frames 13 to 60)
+  gets more scrolling. Title, words, controls and timing unchanged.
+- Why: the client supplied the film and asked for it. Upscaling to 2K for laptops was offered (under 30 credits); the
+  client chose to keep the 720p file as it is.
+- Upright frames on wide screens: a laptop shows a 16:9 band of each 9:16 frame (about a third of its height,
+  enlarged about 2.7 times at 1920). Each chapter sets the band's height (`focus`) so the villa, the people and the
+  stairs stay in view. Phones show the whole frame, centred.
+- Speed fix found while testing: the first 37 frames were fetched right at load, and Lighthouse counted them against
+  the first paint in half the phone runs (LCP 2.0 s or 6 s). They now wait 1.2 s after load, or start on the first
+  scroll. Five phone runs after: score 97 to 98, LCP 2.0 s each time (V24 preview: 95, 2.4 s). Desktop 100, LCP 0.5 s.
+- Files: `landing/src/property.ts` (cinema), `cinema.ts`, `cinema-still.ts` (`stillPlace`), `components/CinemaHero.tsx`,
+  `vite.config.ts` (preload and inline placement), `films/journey/`.
+- QA: hero checks at 12 sizes (320×568 to 3840×2160, touch and mouse): title whole, controls on screen and uncovered,
+  Skip lands after the film, scroll back to the top. Whole film scrubbed in 2 svh steps at 390 and 1440: the drawn
+  frame equalled the wanted frame at all 308 and 310 steps. Checked in the client's browser at 1024×768 and 390×844.
+- Limits: softer than the 4K film on laptops and large screens (720p source, no upscale by choice). Not tested on
+  Safari, iOS, Firefox or a physical phone.
+
 ## V24, 23 Dec 2026: every device (responsive, touch and usability corrections, not a redesign)
 
 Client brief "Universal responsive design and device compatibility" (23 Dec, 11:20 Makassar time). Production stays on
