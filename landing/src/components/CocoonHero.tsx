@@ -1,24 +1,22 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { useMotionValueEvent, useScroll } from 'motion/react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { calm, useReducedMotion } from '../useScrollRect'
 import { property } from '../property'
-import { INSET, POSTER_ID, WIDE, versioned } from '../hero-poster'
+import { POSTER_ID, WIDE, versioned } from '../hero-poster'
 import ScrollExpandMedia from './ui/scroll-expansion-hero'
 import Navbar from './Navbar'
 import MotionToggle from './MotionToggle'
 import './film-hero.css'
 import './cocoon-hero.css'
 
-// The opening: the client's top-down film as one native video, looping, muted. The words arrive (Introducing,
-// THE COCOON, the signature), then the menu. Scrolling only opens the frame and sinks the words: the film keeps its
-// own clock, nothing here ever seeks it, restarts it or changes its speed.
-// Settings (films, posters, words, corner, timing) are in property.heroFilm.
+// The opening (V27, composed like the Wellness hero): the top-down aerial dimmed behind, the client's top-down film
+// as one native video in a centred rectangle, the words centred across both, Explore more under them. The words
+// arrive (Introducing, THE COCOON, the signature), then the menu. Scrolling opens the rectangle to the full screen and
+// fades the words: the film keeps its own clock, nothing here ever seeks it, restarts it or changes its speed.
+// Settings (films, posters, backdrop, words, timing) are in property.heroFilm.
 const film = property.heroFilm!
 const words = film.words
 const SMALL = '(max-width: 820px)'
 const SEEN = 'cocoon-hero-seen'
-const TITLE = 0.4 // share of a screen's height of scrolling that sinks the words
-const OPEN = 0.3 // and that opens the frame
 const media = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches
 
 // One film for this visit, chosen once: the band on screens wider than tall, the whole frame on upright ones,
@@ -33,6 +31,25 @@ function pickFilm() {
   return { src: versioned(film, src), poster: versioned(film, v.poster) }
 }
 
+// What the first paint does not need (the film, the aerial behind it) waits until the page has loaded and 1.2 s more,
+// or until the first scroll, tap or key. Loaded with the poster, they made Lighthouse time the phone's first paint
+// at 7 to 10 s (it counts every download that starts before that paint).
+function whenSettled(run: () => void) {
+  const input = ['wheel', 'touchstart', 'keydown', 'scroll'] as const
+  let timer = 0
+  const go = () => { off(); run() }
+  const later = () => { timer = window.setTimeout(go, 1200) }
+  const off = () => {
+    window.clearTimeout(timer)
+    window.removeEventListener('load', later)
+    input.forEach((e) => window.removeEventListener(e, go))
+  }
+  if (document.readyState === 'complete') later()
+  else window.addEventListener('load', later, { once: true })
+  input.forEach((e) => window.addEventListener(e, go, { passive: true }))
+  return off
+}
+
 export default function CocoonHero({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -43,8 +60,9 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
   // Same rule as the rest of the site: the Reduce motion button decides (it is in the controls when it applies).
   const quiet = useReducedMotion()
   const [src, setSrc] = useState('')
+  const [settled, setSettled] = useState(false)
+  const settledRef = useRef(false)
   const [label, setLabel] = useState<'Play' | 'Pause'>(() => (calm() ? 'Play' : 'Pause'))
-  const { scrollY } = useScroll()
 
   const place = small ? film.place.mobile : film.place.desktop
 
@@ -61,6 +79,7 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
   const chosen = useRef<boolean | null>(null) // true: pressed Play, false: pressed Pause, null: no choice yet
   const blocked = useRef(false) // the browser refused to start it without a tap
   const offscreen = useRef(false)
+  const gone = useRef(false) // the next section has taken the whole screen
   const startRef = useRef<() => void>(() => {})
   const sync = useCallback(() => {
     const v = videoRef.current
@@ -68,8 +87,8 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
     const wanted = chosen.current ?? !calm()
     setLabel(wanted && !blocked.current ? 'Pause' : 'Play')
     if (!wanted || blocked.current) { if (!v.paused) v.pause(); return }
-    if (offscreen.current || document.hidden) { if (!v.paused) v.pause(); return }
-    if (!v.currentSrc && !v.getAttribute('src')) { startRef.current(); return }
+    if (offscreen.current || gone.current || document.hidden) { if (!v.paused) v.pause(); return }
+    if (!v.currentSrc && !v.getAttribute('src')) { if (settledRef.current || chosen.current) startRef.current(); return }
     if (!v.paused) return
     v.play().catch((e: unknown) => {
       // Autoplay refused (Low Power Mode, a browser setting): the poster stays and Play starts it.
@@ -77,32 +96,32 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  // The film starts loading once the page has loaded, so the poster, the app and the fonts come first.
-  // A tap on Play, or any scroll or key before that, starts it at once.
+  // The film starts loading once the first paint is done (see whenSettled); a tap on Play starts it at once.
   useEffect(() => {
     let begun = false
     const begin = () => {
       if (begun) return
       begun = true
-      off()
       setSrc(choice.src)
     }
     startRef.current = begin
-    const input = ['wheel', 'touchstart', 'keydown', 'scroll'] as const
-    const off = () => {
-      window.removeEventListener('load', soon)
-      input.forEach((e) => window.removeEventListener(e, soon))
-    }
     // Not for a visit that opens further down the page (a link to #story): it starts when the hero comes into view.
-    const away = () => { const r = stageRef.current?.getBoundingClientRect(); return !r || r.bottom <= 0 || r.top >= window.innerHeight }
-    const soon = () => { if ((chosen.current ?? !calm()) && !away()) begin() }
-    if (document.readyState === 'complete') soon()
-    else window.addEventListener('load', soon, { once: true })
-    input.forEach((e) => window.addEventListener(e, soon, { passive: true, once: true }))
-    return off
+    const away = () => {
+      const r = stageRef.current?.getBoundingClientRect()
+      if (gone.current || !r || r.bottom <= 0 || r.top >= window.innerHeight) return true
+      // The stage is still in place behind the Story for one more screen: past the rail it counts as gone
+      const rail = stageRef.current?.closest('.sx-rail')
+      return !!rail && rail.getBoundingClientRect().bottom <= 1
+    }
+    return whenSettled(() => {
+      settledRef.current = true
+      setSettled(true)
+      if ((chosen.current ?? !calm()) && !away()) begin()
+    })
   }, [choice.src])
 
   useEffect(() => { if (src) sync() }, [src, sync])
+  const onGone = useCallback((g: boolean) => { gone.current = g; sync() }, [sync])
 
   useEffect(() => {
     const v = videoRef.current!
@@ -232,10 +251,17 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
     return () => { watch.disconnect(); cancelAnimationFrame(frame) }
   }, [])
 
-  // The words sink over the first 40% of a screen of scrolling, as in the approved opening. A CSS variable, no render.
-  const sink = (y: number) => stageRef.current?.style.setProperty('--p', Math.min(1, Math.max(0, y / (window.innerHeight * TITLE))).toFixed(4))
-  useMotionValueEvent(scrollY, 'change', sink)
-  useEffect(() => { sink(window.scrollY) }, [])
+  // Explore more: the page glides into the K-Club story through the same opening (the site's smooth scrolling, none
+  // with Reduce motion), and the keyboard focus moves to the story's heading. A wheel or a swipe takes over at once.
+  const explore = (e: MouseEvent<HTMLAnchorElement>) => {
+    const story = document.getElementById('story')
+    if (!story) return
+    e.preventDefault()
+    story.scrollIntoView({ block: 'start' })
+    const heading = story.querySelector<HTMLElement>('h2') ?? story
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+    heading.focus({ preventScroll: true })
+  }
 
   const letters = [...words.name]
   const title = (
@@ -260,34 +286,54 @@ export default function CocoonHero({ children }: { children: ReactNode }) {
           <span className="cv-sig-in"><em>{words.by}</em> {words.brand}</span>
         </p>
       </div>
+      <a className="sx-explore" href="#story" onClick={explore}>
+        Explore more
+        <svg width="15" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="m1 1 7 7 7-7" /></svg>
+      </a>
     </>
   )
+  const bd = film.backdrop
+  const set = (w: { base: string; widths: number[] }, ext: string) => w.widths.map((n) => `${versioned(film, `${w.base}${n}.${ext}`)} ${n}w`).join(', ')
+  const backdrop = bd && settled && (
+    <picture>
+      <source media={WIDE} type="image/avif" srcSet={set(bd.wide, 'avif')} sizes="100vw" />
+      <source media={WIDE} type="image/webp" srcSet={set(bd.wide, 'webp')} sizes="100vw" />
+      <source type="image/avif" srcSet={set(bd.tall, 'avif')} sizes="100vw" />
+      <img
+        className="sx-backdrop" alt="" aria-hidden="true" decoding="async" fetchPriority="low"
+        src={versioned(film, `${bd.tall.base}${bd.tall.widths[0]}.webp`)}
+        srcSet={set(bd.tall, 'webp')} sizes="100vw"
+        ref={(img) => { if (img?.complete && img.naturalWidth) img.toggleAttribute('data-ready', true) }}
+        onLoad={(e) => e.currentTarget.toggleAttribute('data-ready', true)}
+      />
+    </picture>
+  )
+  const header = (
+    <div className="cv-bar absolute inset-x-0 top-0 z-40">
+      <Navbar />
+    </div>
+  )
   const overlay = (
-    <>
-      <div className="cv-bar absolute inset-x-0 top-0 z-40">
-        <Navbar />
-      </div>
-      <div className="cv-controls">
-        <button type="button" onClick={toggle} aria-label={label === 'Pause' ? 'Pause the film' : 'Play the film'}>{label}</button>
-        <MotionToggle className="motion-option" />
-      </div>
-    </>
+    <div className="cv-controls">
+      <button type="button" onClick={toggle} aria-label={label === 'Pause' ? 'Pause the film' : 'Play the film'}>{label}</button>
+      <MotionToggle className="motion-option" />
+    </div>
   )
 
   return (
     <div id="villa" className="relative w-full">
       <ScrollExpandMedia
-        mediaType="video"
         mediaSrc={src}
         posterSrc={choice.poster}
         posterId={POSTER_ID}
+        backdrop={backdrop}
         title={title}
+        header={header}
         overlay={overlay}
-        inset={INSET}
-        openOver={OPEN}
         still={quiet}
         videoRef={videoRef}
         onPoster={onPoster}
+        onGone={onGone}
         sectionRef={stageRef}
         label={`${words.the} ${words.name} ${words.by} ${words.brand}`}
         className="cv-hero sx-cocoon"

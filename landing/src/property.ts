@@ -15,7 +15,9 @@ export type RoomPhoto = { name: string; src: string; srcSet?: string; alt: strin
 export type View = { name: string; src: string }
 export type Shot = { name: string; photo: string; alt: string }
 
-type HeroPlace = { corner: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'; x: number; y: number }
+type HeroPlace = { corner: 'center' | 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'; x: number; y: number }
+// Pictures saved at several widths: `${base}${width}.avif` and `.webp`.
+type Widths = { base: string; widths: number[] }
 export type HeroFilm = {
   version: string
   // desktop: screens wider than tall. mobile: upright screens. The poster is the film's own first frame (.webp,
@@ -25,6 +27,8 @@ export type HeroFilm = {
   // Lighter copies of the same two films, for Data Saver and very slow connections.
   lite?: { desktop: string; mobile: string }
   alt: string // the poster's description
+  // V27: the full-bleed picture behind the centred film (wide screens, upright screens), dimmed.
+  backdrop?: { wide: Widths; tall: Widths }
   words: { intro: string; the: string; name: string; by: string; brand: string }
   place: { desktop: HeroPlace; mobile: HeroPlace }
   timing: { intro: number; title: number; signature: number; nav: number }
@@ -71,7 +75,7 @@ export const property: Property = {
 
   // Kokoon walkthrough from the K-Club shared folder, every second frame, upscaled to 4K and cut at 2560 wide.
   film: { dir: './aerial/hd', count: 312 },
-  // HERO FILM. V26 (23 Dec): the top-down film supplied for the hero (Higgsfield, one take, 720 x 1280, 24 fps),
+  // HERO FILM. V26 (23 Dec), centred in V27: the top-down film supplied for the hero (Higgsfield, one take, 720 x 1280, 24 fps),
   // played as one native video at its own 720p (no upscale, by choice). Wider screens get a 720 x 540 band of it that
   // follows the framing of V25 (landing/scripts/hero-film.py); upright screens the whole picture. The last second dissolves
   // back into the first frame, so the loop has no jump.
@@ -81,9 +85,12 @@ export const property: Property = {
     mobile: { src: './films/loop/film-720.mp4', poster: './films/loop/poster-720.webp' },
     lite: { desktop: './films/loop/band-480.mp4', mobile: './films/loop/film-480.mp4' },
     alt: 'Cocoon villas at K-Club Ubud from straight above, between the paths and the jungle',
+    // V27: the 4K top-down aerial of the villas (first frame of the Kokoon film, the V20 to V24 opening still),
+    // natural colour, behind the centred film.
+    backdrop: { wide: { base: './films/aerial/top-', widths: [1280, 1920, 2560, 3840] }, tall: { base: './films/aerial/top-m-', widths: [810, 1215] } },
     words: { intro: 'Introducing', the: 'THE', name: 'COCOON', by: 'by', brand: 'KClub Ubud' },
-    // Which corner the words sit in, and how far in from the two edges (x in vw, y in svh).
-    place: { desktop: { corner: 'bottom-left', x: 4.2, y: 7 }, mobile: { corner: 'bottom-left', x: 5.5, y: 9 } },
+    // Where the words sit: V27 centres them over the film, as the Wellness hero (x, y only matter for a corner).
+    place: { desktop: { corner: 'center', x: 0, y: 0 }, mobile: { corner: 'center', x: 0, y: 0 } },
     // Seconds after the poster shows: each part of the words, then the menu.
     timing: { intro: 1.4, title: 2.0, signature: 3.3, nav: 3.8 },
   },

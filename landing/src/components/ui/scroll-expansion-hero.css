@@ -1,30 +1,92 @@
-/* Scroll Expansion Hero (scroll-expansion-hero.tsx). --k: 1 at the top of the page, 0 once the frame is open.
-   The media is set in by the same distance on every side: --sx-wide on wider screens, --sx-narrow on phones. */
+/* Scroll Expansion Hero (scroll-expansion-hero.tsx), composed like the Wellness hero (V27).
+   Set by script on .sx-hero, all 0 to 1: --reveal (the rectangle opens), --air (its edge, 1 until it dissolves),
+   --words (the title fades), --fade (the next section takes over).
+   --cx / --cy: how far the rectangle is set in at the top of the page, as a share of the width and the height. */
+
+/* The rail is as long as the scroll that opens the picture; the next section starts where it ends. The track runs one
+   screen further, under the start of the next section, so the stage stays put until that section reaches the top. */
+.sx-wrap { position: relative }
+.sx-rail { position: relative; z-index: 31; height: 172vh; height: 172svh }
+.sx-track { position: absolute; inset: 0 0 auto; height: calc(100% + 100vh); height: calc(100% + 100svh); pointer-events: none }
+@media (max-width: 700px) { .sx-rail { height: 155vh; height: 155svh } }
+:root[data-reduced-motion] .sx-rail { height: 100vh; height: 100svh }
+:root[data-reduced-motion] .sx-track { height: 100% }
+
 .sx-hero {
-  --k: 1;
-  --sx-inset: var(--sx-wide);
-  position: relative; width: 100%; height: 100vh; height: 100svh;
-  overflow: hidden; background: #0a0a0a;
+  --reveal: 0; --air: 1; --words: 0; --fade: 0;
+  --light: 0; --light-x: 50%; --light-y: 50%;
+  --cx: 0.23; --cy: 0.13;
+  position: sticky; top: 0;
+  width: 100%; height: 100vh; height: 100svh;
+  overflow: hidden; isolation: isolate;
+  background: #0b0c0b;
+  pointer-events: auto;
 }
-@media (max-width: 820px) { .sx-hero { --sx-inset: var(--sx-narrow) } }
+@media (max-width: 900px) { .sx-hero { --cx: 0.13; --cy: 0.14 } }
+@media (max-width: 700px) { .sx-hero { --cx: 0.08; --cy: 0.14 } }
+.sx-hero[data-gone] { visibility: hidden; pointer-events: none }
 
-.sx-backing { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.sx-picture { position: absolute; inset: 0; isolation: isolate }
 
+/* The aerial behind, dimmed. Fades in once decoded so it never paints half loaded. */
+.sx-backdrop {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; pointer-events: none; user-select: none;
+  opacity: 0; transition: opacity 0.9s ease;
+}
+.sx-backdrop[data-ready] { opacity: calc(0.34 - 0.12 * (1 - var(--air))) }
+
+/* The film: full screen underneath, shown through the centred rectangle. The rectangle grows, the film does not. */
 .sx-frame {
+  --ix: calc(100% * var(--cx) * (1 - var(--reveal)));
+  --iy: calc(100% * var(--cy) * (1 - var(--reveal)));
   position: absolute; inset: 0; overflow: hidden;
-  clip-path: inset(calc(var(--k) * var(--sx-inset)));
+  transform-origin: 50% 50%;
+  clip-path: inset(var(--iy) var(--ix));
+}
+/* The edge dissolves: inside the rectangle the film is whole, outside it comes up from nothing. */
+.sx-frame[data-merge] {
+  clip-path: none;
+  mask-image: linear-gradient(#000, #000), linear-gradient(rgb(0 0 0 / calc(1 - var(--air))), rgb(0 0 0 / calc(1 - var(--air))));
+  mask-position: center; mask-repeat: no-repeat;
+  mask-size: calc(100% * (1 - 2 * var(--cx) * (1 - var(--reveal)))) calc(100% * (1 - 2 * var(--cy) * (1 - var(--reveal)))), 100% 100%;
 }
 .sx-frame[data-open] { clip-path: none }
-:root[data-reduced-motion] .sx-frame { clip-path: none }
 
-.sx-frame :is(video, .sx-media) {
+.sx-frame video {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; display: block;
-  pointer-events: none;
+  object-fit: cover; display: block; pointer-events: none;
+  opacity: 0;
 }
-/* The video stays hidden until it has a picture of its own; the poster under it is the same first frame */
-.sx-frame video { opacity: 0 }
+/* Hidden until it has a picture of its own; the poster under it is the same first frame */
 .sx-frame[data-shown] video { opacity: 1 }
 
-.sx-blend { mix-blend-mode: difference }
-.sx-notes { position: absolute; z-index: 10; inset: auto 0 24px; text-align: center; color: #fff; pointer-events: none }
+/* Thin glass edge of the rectangle (Wellness hero, after Solaris): a hairline, a lit top edge, a darker bottom edge,
+   and a faint light where the mouse is. Gone once the edge has dissolved. */
+.sx-edge {
+  position: absolute; inset: var(--iy) var(--ix); z-index: 2; pointer-events: none;
+  opacity: var(--air);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.15),
+    inset 0 1px 1px rgb(255 255 255 / 0.25),
+    inset 0 -1px 2px rgb(3 22 19 / 0.31),
+    inset 0 0 5px rgb(255 255 255 / 0.09);
+}
+.sx-edge::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(60% 70% at var(--light-x) var(--light-y), rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 70%);
+  opacity: var(--light);
+}
+
+.sx-title {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: calc(1 - var(--words));
+  transform: translateY(calc(-2.5svh * var(--words)));
+}
+.sx-hero[data-words-gone] .sx-title { visibility: hidden }
+
+/* Reduce motion: the framed picture, as it is at the top of the page */
+:root[data-reduced-motion] .sx-frame { transform: none !important }
+:root[data-reduced-motion] .sx-backdrop { transition: none }
