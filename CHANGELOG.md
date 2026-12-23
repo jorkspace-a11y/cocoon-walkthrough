@@ -56,6 +56,8 @@ after, recordings).
 - Limits: the source is 720p, not native 4K. On wide screens the band is 720×540, shown about 2.7 times larger at
   1920 and 5.3 times at 3840, so it is soft there. On wide screens the title still loses contrast during the
   brightest rooms (QA.md has the numbers); a darker shade would darken the film, so it waits on the client. Scroll position is not restored on reload or Back, as in V25 and V23c.
+- Released 23 Dec 2026 on the client's go: `main` `550b91f`, Cloudflare deployment `89217666`. Rollback: deployment
+  `98cd225e` or `main` `ea36fa3` (V23c).
 
 ## V25, 23 Dec 2026: the hero plays the client's top-down film
 

@@ -23,6 +23,25 @@ the checks below say what each one does so they can be rebuilt.
 | Gestures (V24) | Touch drag on the villa compare and the calculator slider, vertical swipe over both and over the chart | Drags move the line and the value; swipes scroll the page |
 | 3D model (V24) | `/model/` with and without WebGL at 390×844, 844×390, 1440×900 | Model turns with WebGL; without it the panel says so and the floor plans stay reachable |
 
+## Results, production release V26 (23 Dec 2026)
+
+- On `main` after the merge: `npm test` pass, `tsc -b` pass, production build, prerender (`seo-text.html` unchanged,
+  900 words). Every root page served from the worktree at 390×844 (touch) and 1440×900: no script error, no missing
+  file after removing 24 unused bundles from `opening/`; `index.html` and `preview.html` play the film, the other
+  previews keep their own heroes.
+- "Publish Cocoon" run 51282447123 for `550b91f`: test, build, pack, deploy and revision check all passed.
+  Cloudflare deployment `89217666` (https://89217666.k-club-cocoon.pages.dev). Rollback target: deployment `98cd225e`
+  (V23c, `main` `ea36fa3`), or revert `main` to `ea36fa3` and push.
+- Live check in the client's Windows browser (R): `revision.txt` = `550b91f14596d81934d6a09a87700e34f6493f58`, bundle
+  `app-uBmgPbfE.js` (the Cloudflare build; same 614,207 bytes as the GitHub Pages bundle `app-CkJDiTTV.js`, only the
+  chunk names differ), no robots noindex, one H1, layout shift 0. First visit at 1024×768: `band-720` plays, frame set
+  in 25.2 px, Pause label. Return visit: plays from the start within 3 s. Scrolled to the master plan: film paused,
+  back at the top it resumed from the same second (29.3 s, no restart); Mekar Jungle Spa pin opens the floating card
+  over the aerial. Phone preset 375×812: `film-720` plays, poster `poster-720.avif`, no horizontal scroll. No
+  `films/journey` or `aerial/hd` request on any of these loads.
+- GitHub Pages copy (https://jorkspace-a11y.github.io/cocoon-walkthrough/): bundle `app-CkJDiTTV.js`, film plays, the
+  form posts to the Cloudflare endpoint. No test enquiry was sent to production.
+
 ## Results, V26 preview (23 Dec 2026)
 
 E = Chrome device emulation in the test container (touch and coarse pointer for phones and tablets), M = Chrome at that

@@ -15,7 +15,8 @@ Source: `landing/` (Vite, React 19, Tailwind 4, motion/react, TypeScript).
 
 The original production site is the design benchmark: branch `modules-v7` at commit `b6c5487`
 ("Remove the render note from the footer"), published as `main` 19d7025 until 22 Dec 2026. On 22 Dec 2026 V23c
-(the original sections plus the approved V23 fixes) went live from branch `v23`.
+(the original sections plus the approved V23 fixes) went live from branch `v23`. On 23 Dec 2026 V26 (V24 devices,
+V25 film, V26 native video hero) went live from branch `v26`.
 
 The Resort master plan is locked, with its floating photo preview over the aerial. The client rejected a version
 that moved the preview beside the index. On 23 Dec 2026 the client asked for the phone and tablet behaviour to be
@@ -47,10 +48,10 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `main` | Production: `landing/` source, the built `index.html`, previews, bundles in `opening/`, assets | Every push rebuilds Cloudflare from `landing/` here, so only validated source goes on `main`. |
 | `modules-v7` | V21 source: the original sections, the v19 investment simulator, the v20/v21 cinema hero | Rollback. Do not move it. |
 | `v22` | V22 source (the rebuilt sections the client rejected) | Kept for reference only. |
-| `v23` | V23c: original sections plus the technical gains of V22. Live since 22 Dec 2026. | Source of what is live. Do not move it. |
+| `v23` | V23c: original sections plus the technical gains of V22. Live 22 to 23 Dec 2026, the rollback for V26. | Do not move it. |
 | `v24` | V23c plus the V24 device corrections (master plan on phones and tablets, 44 px touch targets). Preview `preview-v24.html`. | Included in `v25`. Do not move it. |
 | `v25` | V24 plus the V25 hero (the client's top-down film as scroll-driven frames, 23 Dec). Preview `preview-v25.html`. | Included in `v26`. Do not move it. |
-| `v26` | Current work: V25 film as one native video in the Scroll Expansion Hero frame (23 Dec). | Work here, merge into `main` to release once the client says go. |
+| `v26` | V25 film as one native video in the Scroll Expansion Hero frame. Live since 23 Dec 2026 (`main` `550b91f`). | Work here, merge into `main` to release once the client says go. |
 
 Six old work branches were fully merged into `main`. The client deleted `a11y-psi`, `geo-v6`, `interactive-v4`,
 `perf-agents` and `preview-redesign` on 23 Dec 2026; `codex/house-preview` (6a100bf) was still there at the last
