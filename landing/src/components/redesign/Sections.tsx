@@ -152,8 +152,21 @@ function MasterPlan() {
     stage.current?.querySelector<HTMLButtonElement>('.mag-pins [aria-pressed=true]')?.focus({ preventScroll: true })
     closing.current = false
   }
+  // Phones and tablets show the photo at most 150 px wide, so they load copies with a 420 px short side (430 KB for all
+  // eight instead of 1.7 MB), fetched as the map comes near so the first card never opens on an empty frame.
+  const folder = desktop ? './assets/project/' : './assets/project/m/'
+  useEffect(() => {
+    if (desktop || !map.current) return
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      near.disconnect()
+      for (const [, , , file] of places) new Image().src = './assets/project/m/' + file + '.webp'
+    }, { rootMargin: '600px 0px' })
+    near.observe(map.current)
+    return () => near.disconnect()
+  }, [desktop])
   const shot = <AnimatePresence initial={false} mode="popLayout">
-    <motion.img key={photo} src={'./assets/project/' + photo + '.webp'} alt={name} loading="lazy" decoding="async"
+    <motion.img key={photo} src={folder + photo + '.webp'} alt={name} loading="lazy" decoding="async"
       initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: calm ? 0 : 0.45, ease: [0.2, 0.75, 0.22, 1] }} />
   </AnimatePresence>
