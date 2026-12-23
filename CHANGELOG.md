@@ -6,8 +6,7 @@ performance, QA evidence, limits. "Researched" means looked at and not built.
 ## V24, 23 Dec 2026: every device (responsive, touch and usability corrections, not a redesign)
 
 Client brief "Universal responsive design and device compatibility" (23 Dec, 11:20 Makassar time). Production stays on
-V23c until the client says go. Source on branch `v24`; preview at `preview.html?v=24` (main `75bb746`, bundle
-`opening/app-CgV4t1o2.js`). Evidence: `/mnt/project-files/cocoon-v24/` (before and after boards, recordings).
+V23c until the client says go. Source on branch `v24`; preview at `preview.html?v=24` (bundle `opening/app-Bi3f36ez.js`). Evidence: `/mnt/project-files/cocoon-v24/` (before and after boards, recordings).
 
 Each issue: device and browser, size, problem, correction, evidence, result, limits. "Emulated" = Chrome with phone or
 tablet emulation (touch events, coarse pointer); "mouse" = Chrome at that window size with a mouse (the client's
@@ -39,7 +38,8 @@ devtools check); "real" = the client's own Windows browser.
 7. Master plan, phones and tablets, real browser (768, mouse). The first card opened on an empty dark frame while
    its photo loaded (full photos, 87 to 540 KB each, 1.7 MB for the eight). Correction: phones and tablets load
    copies with a 420 px short side (`assets/project/m/`, 430 KB for the eight), fetched as the map comes within
-   600 px. Desktop keeps the full photos. Result: all eight photos are in before the first tap.
+   600 px. Desktop keeps the full photos, also fetched as the map comes near (the first hover on the live site
+   showed the same empty frame). Result: all eight photos are in before the first tap or hover.
 8. Desktop above 1100 px with a mouse. Unchanged: card size and place match production for all eight pins at 1280,
    1440 and 1920. Limit: as in production, a pin can sit on the desktop card's text for some places (for example
    Mekar Jungle Spa at 1920); left as approved, since the brief says to keep desktop exactly.
