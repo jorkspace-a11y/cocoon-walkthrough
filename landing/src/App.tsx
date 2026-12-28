@@ -1,5 +1,5 @@
 import './components/Experience.css'
-import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, memo, startTransition, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import type { Stay } from './booking'
 import Scrollymation from './components/Scrollymation'
@@ -9,7 +9,8 @@ import Units from './components/Units'
 import { usePrices } from './components/Prices'
 import Reserve from './components/Reserve'
 import { EstateNav } from './components/Story'
-import { StoryRedesign, TourChapter, OwnershipRedesign, FaqRedesign } from './components/redesign/Sections'
+import { StoryRedesign, StoryPhoto, MasterPlan, WellnessBrief, ModelTour, TourChapter, OwnershipRedesign, FaqRedesign } from './components/redesign/Sections'
+import InvestmentSimulator from './components/redesign/Simulator'
 import { useReducedMotion } from './useScrollRect'
 import Footer from './components/Footer'
 
@@ -19,6 +20,11 @@ const Story = memo(StoryRedesign)
 const Tour = memo(TourChapter)
 const Faq = memo(FaqRedesign)
 const Foot = memo(Footer)
+
+// The atelier: a board to move and hide the blocks of the page. Only in preview builds, only with ?atelier in the
+// address, and loaded as its own file, so the live page never carries it.
+const atelierOn = !!import.meta.env.VITE_PREVIEW && typeof location !== 'undefined' && new URLSearchParams(location.search).has('atelier')
+const Atelier = atelierOn ? lazy(() => import('./atelier/Atelier')) : null
 
 // The villa a visitor picked stays picked on the next visit: the compare, the investment scheme and the form all read it.
 const VILLA = 'cocoon-villa'
@@ -50,7 +56,24 @@ function App() {
     })
   }, [])
 
-  const page = (
+  const page = Atelier ? (
+    <Suspense fallback={null}>
+      <Atelier blocks={{
+        nav: <div className="estate"><Nav /></div>,
+        story: <section id="story" className="rd rd-mag"><StoryPhoto /></section>,
+        'plot-map': <MasterPlan />,
+        wellness: <WellnessBrief />,
+        units: <Units prices={prices} stay={stay} setStay={setStay} />,
+        tour: <Tour unit={stay.unit} pick={pickVilla} model={false} />,
+        model: <ModelTour />,
+        ownership: <OwnershipRedesign prices={prices} stay={stay} setStay={setStay} simulator={false} />,
+        simulator: <InvestmentSimulator prices={prices} stay={stay} setStay={setStay} />,
+        faq: <Faq />,
+        reserve: <Reserve prices={prices} stay={stay} setStay={setStay} />,
+      }} />
+      <Foot />
+    </Suspense>
+  ) : (
     <>
       <div className="estate"><Nav /></div>
       <Story />

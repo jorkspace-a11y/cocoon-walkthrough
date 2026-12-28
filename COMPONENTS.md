@@ -8,6 +8,9 @@ Only references that are in the code are listed as used. Researched but not used
 `landing/src/App.tsx` renders, inside `CocoonHero`: `EstateNav`, `StoryRedesign` (story, master plan, wellness),
 `Units` (compare), `TourChapter` (360 tour and 3D link), `OwnershipRedesign` (ownership and simulator), `FaqRedesign`,
 `Reserve` (enquiry form), `Footer`. Sections that do not read the villa choice are wrapped in `memo`.
+In a preview with `?atelier`, the same parts render one by one in the order the Atelier board holds (see Atelier below);
+`StoryPhoto`, `MasterPlan`, `ModelTour` are exported for that, and `TourChapter` / `OwnershipRedesign` take
+`model` / `simulator` (default `true`).
 
 The chosen villa (`stay.unit`) is shared: the compare's Ask buttons, the simulator tabs, the tour tabs and the form all
 read and set it, and it is kept in `localStorage` under `cocoon-villa`.
@@ -30,6 +33,7 @@ read and set it, and it is kept in `localStorage` under `cocoon-villa`.
 | InvestmentSimulator | `components/redesign/Simulator.tsx` | Price path, down payment, return, resale, compare, costs not in the figures. |
 | Reserve | `components/Reserve.tsx` | Enquiry form: checks on blur, "x of 5 filled", confirmation with the WhatsApp number. |
 | sphere | `sphere.ts` | WebGL 360 viewer; textures decoded with `createImageBitmap`. |
+| Atelier (preview only) | `atelier/Atelier.tsx`, `atelier/atelier.css`, repo-root `atelier/*.webp` | Loaded only when the build is a preview (`VITE_PREVIEW`) and the address has `?atelier`, as its own chunk. Receives the 11 movable blocks from `App.tsx` and renders them in the chosen order as keyed fragments (no wrapper). Board: drag (window pointer listeners, hit tests on layout positions), arrows, hide, notes, Voir, copy for Claude, share link (`#atelier=` base64url JSON), reset; state in `localStorage` `cocoon-atelier`; the page behind is `inert` while it is open. |
 
 ## 21st.dev references
 

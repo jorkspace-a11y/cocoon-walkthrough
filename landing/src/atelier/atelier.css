@@ -1,0 +1,124 @@
+/* The atelier board (preview builds only). Same palette, type and square corners as the site. */
+
+/* Moved out of #story, the two "Planned" tags of the map keep the gap they had inside it (Story.css #story em). */
+#plot-map em { margin-left: 1.04em; }
+/* Right after the tour, the 3D model keeps the rule and the gap it has inside it (redesign.css #tour.rd #model-tour-section.rd). */
+#tour.rd + #model-tour-section.rd { border-top: 1px solid var(--rule); margin-top: clamp(40px, 5vw, 90px); }
+
+.atl-launch {
+  position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 60;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px;
+  border: 1px solid #f4f1e840; background: #0b0c0b; color: #f4f1e8;
+  font: 400 19px/1 var(--font-condensed); letter-spacing: .06em; cursor: pointer;
+}
+.atl-launch:hover { border-color: #f4f1e8; }
+.atl-launch:focus-visible, .atl button:focus-visible, .atl textarea:focus-visible { outline: 2px solid #f4f1e8; outline-offset: 2px; }
+.atl-count { min-width: 22px; padding: 3px 5px 2px; background: #f4f1e8; color: #0b0c0b; font: 600 12px/1 var(--font-sans); letter-spacing: 0; text-align: center; }
+
+.atl {
+  position: fixed; inset: 0; z-index: 70; overflow-y: auto; overscroll-behavior: contain;
+  background: #0b0c0b; color: #f4f1e8; font-family: var(--font-sans);
+  padding: 0 clamp(14px, 3.2vw, 48px) 64px;
+}
+.atl[data-dragging] { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+.atl-head {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+  margin: 0 calc(-1 * clamp(14px, 3.2vw, 48px)) 22px; padding: 16px clamp(14px, 3.2vw, 48px) 14px;
+  background: #0b0c0b; border-bottom: 1px solid #f4f1e826;
+}
+.atl-head h2 { margin: 0; font: 400 clamp(34px, 4vw, 52px)/.9 var(--font-condensed); letter-spacing: .02em; }
+.atl-meta { color: #a9a89f; font-size: 13px; }
+.atl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.atl-actions button {
+  min-height: 40px; padding: 0 14px; border: 1px solid #f4f1e840; background: transparent; color: #f4f1e8;
+  font: 500 13px/1 var(--font-sans); cursor: pointer;
+}
+.atl-actions button:first-child { background: #f4f1e8; color: #0b0c0b; border-color: #f4f1e8; }
+.atl-actions button:hover:not(:disabled) { border-color: #f4f1e8; }
+.atl-actions button:disabled { opacity: .35; cursor: default; }
+.atl-close {
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid #f4f1e840; background: transparent; color: #f4f1e8;
+}
+.atl-close:hover { border-color: #f4f1e8; }
+.atl-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.atl-warn { flex-basis: 100%; margin: 0; color: #e8b9a8; font-size: 13px; }
+
+.atl-grid { position: relative;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px 18px;
+}
+.atl-card { position: relative; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.atl-card[data-lifted] { opacity: .25; }
+.atl-card[data-lifted] .atl-thumb { outline: 1px dashed #f4f1e8; outline-offset: -1px; }
+
+.atl-thumb {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #151715;
+  border: 1px solid #f4f1e826; cursor: grab; touch-action: pan-y;
+}
+.atl[data-coarse] .atl-thumb { cursor: default; }
+.atl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.atl-card[data-fixed] .atl-thumb { cursor: default; }
+.atl-card[data-hidden] .atl-thumb img { opacity: .22; filter: grayscale(1); }
+.atl-n {
+  position: absolute; left: 10px; bottom: 6px; color: #f4f1e8;
+  font: 400 44px/1 var(--font-condensed); text-shadow: 0 1px 10px #000c;
+}
+.atl-tag {
+  position: absolute; right: 8px; top: 8px; padding: 4px 7px 3px; background: #0b0c0b; color: #a9a89f;
+  font: 500 11px/1 var(--font-sans); letter-spacing: .04em; text-transform: uppercase;
+}
+
+.atl-name { font: 400 22px/1 var(--font-condensed); letter-spacing: .03em; }
+.atl-tools { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.atl-set { display: flex; gap: 6px; }
+.atl-tools button {
+  min-width: 36px; height: 36px; padding: 0 10px; display: inline-grid; place-items: center;
+  border: 1px solid #f4f1e826; background: transparent; color: #f4f1e8; font: 500 12px/1 var(--font-sans); cursor: pointer;
+}
+.atl-tools button:hover:not(:disabled) { border-color: #f4f1e8; }
+.atl-tools button:disabled { opacity: .3; cursor: default; }
+.atl-tools button[aria-pressed='true'], .atl-tools button[aria-expanded='true'] { background: #f4f1e8; color: #0b0c0b; border-color: #f4f1e8; }
+.atl-tools button[data-has]:not([aria-expanded='true']) { border-color: #f4f1e8; }
+.atl-tools svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.atl-grip { cursor: grab; touch-action: none; }
+.atl-grip svg { stroke-width: 2.6; }
+.atl-word { padding: 0 12px; }
+
+.atl-note {
+  width: 100%; min-height: 76px; resize: vertical; padding: 10px; border: 1px solid #f4f1e840; background: #111311; color: #f4f1e8;
+  font: 400 14px/1.4 var(--font-sans);
+}
+.atl-note::placeholder { color: #a9a89f; }
+
+.atl-ghost {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; display: grid; gap: 8px;
+  padding: 8px; background: #0b0c0b; border: 1px solid #f4f1e8; box-shadow: 0 18px 40px #000a;
+}
+.atl-ghost img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+
+/* "Voir": the block is outlined for a moment once the page has scrolled to it. */
+.atl-flash { outline: 2px solid #f4f1e8; outline-offset: -2px; animation: atl-flash 1.6s ease-out forwards; }
+@keyframes atl-flash { 0%, 60% { outline-color: #f4f1e8; } 100% { outline-color: #f4f1e800; } }
+html[data-reduced-motion] .atl-flash { animation: none; }
+
+@media (max-width: 640px) {
+  .atl-head { gap: 8px 14px; }
+  .atl-close { order: 2; margin-left: auto; }
+  .atl-actions { order: 3; margin-left: 0; width: 100%; flex-wrap: nowrap; gap: 6px; }
+  .atl-actions button { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: 12px; }
+  /* One block per row: a small picture on the left, the name and the buttons beside it. */
+  .atl-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .atl-card { grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; }
+  .atl-thumb { grid-row: 1 / span 2; align-self: start; }
+  .atl-name { align-self: end; font-size: 19px; }
+  .atl-note { grid-column: 1 / -1; }
+  .atl-n { font-size: 30px; left: 6px; bottom: 3px; }
+  .atl-tag { right: 4px; top: 4px; font-size: 10px; padding: 3px 5px 2px; }
+  .atl-tools { flex-direction: column; gap: 6px; }
+}
+@media (pointer: coarse) {
+  .atl-tools button { min-width: 44px; height: 44px; }
+  .atl-actions button { min-height: 44px; }
+}

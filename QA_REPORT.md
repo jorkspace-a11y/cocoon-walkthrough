@@ -1,5 +1,30 @@
 # QA_REPORT.md
 
+## Atelier preview, 28 Dec 2026
+
+Build `opening/app-BR3LwIQw.js` plus `opening/Atelier-*.js` / `.css` (branch `atelier`), served at `preview.html?v=28&atelier`.
+Tools: Playwright with Chrome (desktop, tablet and phone emulation, CDP touch events), axe. Prices in the tests come
+from the seeded K-Club cache; the board pictures were taken with no seed, so they show the launch and delivery prices.
+
+| Check | Result |
+| --- | --- |
+| Preview without `?atelier` against the published V27 preview | `.after-film` markup identical at 1440×900 and 390×844 |
+| Atelier, default order | Every block starts at the same y as without the atelier (1440 and 390) |
+| Production build | No atelier chunk, no atelier string in the bundle |
+| Mouse drag (1440) | Questions dragged onto card 2: page order follows; ghost and dimmed place shown |
+| Grip drag by touch (360, 390, 430, 820) | Formulaire moved above Simulateur and Questions; a swipe on a picture scrolls the board instead |
+| Arrows, Cacher, Note | Order moves, hidden block leaves the page, note typed letter by letter keeps focus |
+| Copier pour Claude, Lien à partager | Plain text with order, moved and hidden marks, notes, link; link opened in a fresh browser gives the same page |
+| Reload, Tout remettre | Layout kept after reload; reset gives the default order |
+| Voir | Board closes, block at the top of the screen, outlined |
+| Keyboard | Opens on Enter with focus on Fermer; Tab stays in the board (page behind `inert`); arrows keep focus; Escape closes, focus back on Atelier |
+| axe (board and button, 1440 and 390) | No violations |
+| Touch targets (coarse pointer) | All board buttons 44 px or more |
+| Horizontal overflow (360 to 820) | None |
+| `npm test`, `tsc -b`, eslint on the changed files | Pass |
+
+Not tested: Safari, iOS, Firefox, real phones. The viewin360 tours do not load in the test browser.
+
 ## V27 preview, 23 Dec 2026
 
 Build `opening/app-YIfKt2X1.js` (branch `v27`), served at `preview.html?v=27`. Tools: Playwright with Chrome

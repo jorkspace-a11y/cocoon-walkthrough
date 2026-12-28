@@ -20,10 +20,19 @@ const scenes = [
 ] as const
 
 export function StoryRedesign() {
+  return <section id="story" className="rd rd-mag">
+    <StoryPhoto />
+    <MasterPlan />
+    <WellnessBrief />
+  </section>
+}
+
+// The story photo on its own, so the atelier (preview only) can place the map and the wellness elsewhere.
+export function StoryPhoto() {
   const [active, select] = useState(0)
   const glide = useGlide<HTMLDivElement>()
   const [, image, alt] = scenes[active]
-  return <section id="story" className="rd rd-mag">
+  return (
     <ScrollRevealImage src={'./assets/project/' + image + '.webp'} alt={alt} height="100svh" fromWidth="88%" fromScale={1.12}>
       <div className="mag-over">
         <div role="group" aria-label="Places at K-Club" className="mag-places" ref={glide}>
@@ -41,9 +50,7 @@ export function StoryRedesign() {
         </div>
       </div>
     </ScrollRevealImage>
-    <MasterPlan />
-    <WellnessBrief />
-  </section>
+  )
 }
 
 const places = [
@@ -57,7 +64,7 @@ const places = [
   ['Invisible Villa', 8, 90, 'invisible', 'Mirrored walls reflect the foliage around the villa.', false],
 ] as const
 
-function MasterPlan() {
+export function MasterPlan() {
   const [active, select] = useState(0)
   // The card only shows while the mouse or keyboard is on the map or the list, so no pin stays hidden behind it.
   const [open, setOpen] = useState(false)
@@ -304,7 +311,7 @@ const terms = [
   },
 ]
 
-export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof usePrices> }) {
+export function OwnershipRedesign({ simulator = true, ...props }: StayProps & { prices: ReturnType<typeof usePrices>; simulator?: boolean }) {
   return <section id="ownership" className="rd rd-mag">
     <div className="own">
       <div className="own-main">
@@ -326,21 +333,21 @@ export function OwnershipRedesign(props: StayProps & { prices: ReturnType<typeof
         <Drift src="./assets/stills/view.webp" alt="The jungle seen from the Elegant Cocoon balcony" amount={18} />
       </figure>
     </div>
-    <InvestmentSimulator {...props} />
+    {simulator && <InvestmentSimulator {...props} />}
   </section>
 }
 
-export function TourChapter({ unit, pick }: { unit?: string; pick?: (unit: string) => void }) {
+export function TourChapter({ unit, pick, model = true }: { unit?: string; pick?: (unit: string) => void; model?: boolean }) {
   return <section id="tour" className="rd rd-mag">
     <div className="mag-head">
       <h2 className="mag-h">Virtual{' '}<br />tour</h2>
     </div>
     <Views embedded prefer={unit} onVilla={pick} />
-    <ModelTour />
+    {model && <ModelTour />}
   </section>
 }
 
-function ModelTour() {
+export function ModelTour() {
   return <div id="model-tour-section" className="rd rd-mag">
     <a id="model-tour" href="./model/">
       <div className="mt-text">

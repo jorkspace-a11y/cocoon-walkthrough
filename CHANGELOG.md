@@ -3,6 +3,34 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## Atelier, 28 Dec 2026: a board to move, hide and annotate the blocks of the page (preview only)
+
+The client asked (28 Dec, 7:09 PM Makassar time) for "a small whiteboard" to change the blocks of the site easily, and
+chose on 28 Dec the option "Mode atelier sur le vrai site": a board over the real page, the page moving at once,
+nothing live without his go. Source on branch `atelier` (from `v27`); preview at `preview.html?v=28&atelier`, the V27
+preview kept at `preview-v27.html`. Production is unchanged (V26).
+
+- Problem it solves: the client could only ask for a new page order in words; now he sees the real page in the new
+  order and sends it back in one copy.
+- Without `?atelier` the preview is V27 exactly: same markup in `.after-film` at 1440 and 390 (compared with the
+  published V27 preview), same block positions. The production build has no atelier code (no chunk, no string).
+- The board (`landing/src/atelier/Atelier.tsx`, `atelier.css`), opened by the Atelier button bottom left:
+  13 cards (hero and footer fixed, 11 movable blocks), each with a picture (`atelier/*.webp`, 640×400, taken from
+  the preview at 1440×900 with no seeded prices; the tour picture uses `views/kokoon-lounge.webp` because the
+  viewin360 frame does not load in the test browser), Glisser (whole card with a mouse, the grip by touch),
+  Monter / Descendre, Cacher, Note, Voir (closes the board, scrolls to the block, outlines it for 1.6 s).
+  Copier pour Claude copies the order, the hidden blocks, the notes and the share link as plain text.
+  Lien à partager copies `#atelier=<code>` (a hash, never sent to a server). Tout remettre. The choice is kept in
+  `localStorage` (`cocoon-atelier`).
+- To make the blocks movable, three sections render their parts separately in atelier mode only:
+  `StoryRedesign` = `StoryPhoto` + `MasterPlan` + `WellnessBrief`; `TourChapter` takes `model={false}`;
+  `OwnershipRedesign` takes `simulator={false}`. Two rules keep the look of the parts once out of their section
+  (`atelier.css`): the "Planned" tags of the map keep `margin-left: 1.04em` (Story.css `#story em`), and the 3D model
+  right after the tour keeps its rule and gap (redesign.css `#tour.rd #model-tour-section.rd`).
+- Applying a layout the client sends: change the order in `App.tsx` (and in `BLOCKS` in `Atelier.tsx`), then the
+  normal release steps. A split section (story, tour, ownership) placed apart needs the same split in production.
+- Limits: the viewin360 tours may reload when their block moves; with a block hidden, the menu link to it does nothing.
+
 ## V27, 23 Dec 2026: the logo centred over the film, the Wellness expansion and Explore more (preview)
 
 Client brief "COCOON V27, HERO LOGO & INTERACTIVE VIDEO REFINEMENT" (23 Dec, 4:42 PM Makassar time). Only the hero

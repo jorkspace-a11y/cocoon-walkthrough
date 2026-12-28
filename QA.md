@@ -24,6 +24,11 @@ the checks below say what each one does so they can be rebuilt.
 | Gestures (V24) | Touch drag on the villa compare and the calculator slider, vertical swipe over both and over the chart | Drags move the line and the value; swipes scroll the page |
 | 3D model (V24) | `/model/` with and without WebGL at 390×844, 844×390, 1440×900 | Model turns with WebGL; without it the panel says so and the floor plans stay reachable |
 
+## Results, Atelier preview (28 Dec 2026)
+
+See QA_REPORT.md, "Atelier preview". Before any release: without `?atelier` the preview must match the page markup of
+the previous preview, and the production build must hold no atelier code (`grep -c atelier dist/opening/app-*.js` = 0).
+
 ## Results, production release V26 (23 Dec 2026)
 
 - On `main` after the merge: `npm test` pass, `tsc -b` pass, production build, prerender (`seo-text.html` unchanged,
