@@ -1,5 +1,27 @@
 # QA_REPORT.md
 
+## Atelier 2 preview, 28 Dec 2026
+
+Build `opening/app-eJ7MtxwB.js` (branch `atelier`), served at `preview.html?v=29&atelier`. Playwright with Chrome, CDP touch, axe.
+
+| Check | Result |
+| --- | --- |
+| `preview.html?v=29` (no atelier) against `preview-v27.html` | `.after-film` markup identical at 1440 and 390 |
+| `?atelier&frame`, default order | Every block starts at the same y as the plain page (1440 and 390) |
+| Production build | No atelier chunk, no atelier string |
+| Studio list arrows (1440) | Questions up three places; the site follows and scrolls to it |
+| Bar on the site | Names the section on screen, the list marks the same row; Descendre and Cacher change the page and the list |
+| Drag in the list (mouse 1440, grip by touch 390, 430, 820) | Row lands where dropped, the site scrolls to it. At 360 the list shows under three rows: holding at its edge scrolls it |
+| Click a picture | The site scrolls to that section |
+| Ordi / Téléphone | Frame 390 px wide inside, phone layout |
+| Copy for Claude, share link, reload, reset | Same results as the first atelier; a shared link in a fresh browser gives the same page |
+| Keyboard | Arrows in the list and on the bar keep focus; the site follows |
+| axe (studio, 1440, 360 to 820) | No violations |
+| Touch targets, horizontal overflow (360 to 820) | All 44 px or more; no overflow |
+| `npm test`, `tsc -b`, eslint on the changed files | Pass |
+
+Not tested: Safari, iOS, Firefox, real phones. The viewin360 tours do not load in the test browser.
+
 ## Atelier preview, 28 Dec 2026
 
 Build `opening/app-BR3LwIQw.js` plus `opening/Atelier-*.js` / `.css` (branch `atelier`), served at `preview.html?v=28&atelier`.

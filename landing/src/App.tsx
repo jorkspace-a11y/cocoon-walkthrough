@@ -21,10 +21,13 @@ const Tour = memo(TourChapter)
 const Faq = memo(FaqRedesign)
 const Foot = memo(Footer)
 
-// The atelier: a board to move and hide the blocks of the page. Only in preview builds, only with ?atelier in the
-// address, and loaded as its own file, so the live page never carries it.
+// The atelier: the site beside the list of its sections, to move and hide them. Only in preview builds, only with
+// ?atelier in the address, and loaded as its own file, so the live page never carries it. ?atelier opens the studio;
+// the studio shows the page itself in a frame (?atelier&frame).
 const atelierOn = !!import.meta.env.VITE_PREVIEW && typeof location !== 'undefined' && new URLSearchParams(location.search).has('atelier')
-const Atelier = atelierOn ? lazy(() => import('./atelier/Atelier')) : null
+const studioOn = atelierOn && !new URLSearchParams(location.search).has('frame')
+const Atelier = atelierOn && !studioOn ? lazy(() => import('./atelier/Atelier')) : null
+const Studio = studioOn ? lazy(() => import('./atelier/Atelier').then((m) => ({ default: m.AtelierStudio }))) : null
 
 // The villa a visitor picked stays picked on the next visit: the compare, the investment scheme and the form all read it.
 const VILLA = 'cocoon-villa'
@@ -99,4 +102,8 @@ function App() {
   )
 }
 
-export default App
+function StudioRoot() {
+  return <Suspense fallback={null}>{Studio && <Studio />}</Suspense>
+}
+
+export default Studio ? StudioRoot : App

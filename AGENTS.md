@@ -10,8 +10,8 @@ Source: `landing/` (Vite, React 19, Tailwind 4, motion/react, TypeScript).
 - Production: https://k-club-cocoon.pages.dev/ (Cloudflare) and the GitHub Pages copy of `index.html` on `main`.
 - Previews: `preview.html` on `main`, served at https://jorkspace-a11y.github.io/cocoon-walkthrough/preview.html?v=NN.
   Older previews are kept as `preview-v21.html`, `preview-v22.html`, `preview-v24.html`, `preview-v25.html`, `preview-v26.html` and `preview-v27.html`.
-- The Atelier (28 Dec 2026): `preview.html?v=28&atelier` opens a board to move, hide and annotate the blocks of the real
-  page (branch `atelier`). Preview builds only; production never carries it. See COMPONENTS.md and CHANGELOG.md.
+- The Atelier (28 Dec 2026): `preview.html?v=29&atelier` opens the site beside the list of its sections, to move, hide
+  and annotate them live (branch `atelier`). Preview builds only; production never carries it. See COMPONENTS.md and CHANGELOG.md.
 
 ## The visual authority
 
@@ -57,7 +57,7 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `v25` | V24 plus the V25 hero (the client's top-down film as scroll-driven frames, 23 Dec). Preview `preview-v25.html`. | Included in `v26`. Do not move it. |
 | `v26` | V25 film as one native video in the Scroll Expansion Hero frame. Live since 23 Dec 2026 (`main` `550b91f`). | The rollback for V27. Do not move it. |
 | `v27` | V26 plus the V27 hero: the lockup centred over the film in the Wellness frame, Explore more. Preview `preview-v27.html`. | Included in `atelier`. Do not move it. |
-| `atelier` | V27 plus the Atelier board (preview builds only, `?atelier`). Preview `preview.html?v=28&atelier`. | Work here, merge into `main` to release once the client says go (the page is V27 without `?atelier`). |
+| `atelier` | V27 plus the Atelier board (preview builds only, `?atelier`). Preview `preview.html?v=29&atelier`. | Work here, merge into `main` to release once the client says go (the page is V27 without `?atelier`). |
 
 Six old work branches were fully merged into `main`. The client deleted `a11y-psi`, `geo-v6`, `interactive-v4`,
 `perf-agents` and `preview-redesign` on 23 Dec 2026; `codex/house-preview` (6a100bf) was still there at the last

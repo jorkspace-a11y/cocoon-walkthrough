@@ -3,6 +3,22 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## Atelier 2, 28 Dec 2026: the site live beside the list of its sections (preview only)
+
+The client opened the first atelier (28 Dec, 7:43 PM) and asked again for "something interactive where I can change
+all the sections, move them up, down". Problem: the first board covered the site, so a move could not be seen while it
+was made. Preview at `preview.html?v=29&atelier`.
+
+- `?atelier` now opens a studio: the real site in a frame on the left (`?atelier&frame`), the list of the 13 sections on
+  the right (below on screens 900 px and under), Ordi / Téléphone switch for the frame (390 px).
+- In the list: Monter / Descendre, Cacher, Note, drag by the grip (mouse also by the picture), click the picture to
+  scroll the site to that section. After every move the site scrolls to the section that moved and outlines it.
+- On the site itself: a bar at the bottom names the section on screen (the last one whose top is above 40% of the
+  window, thin outline) with Monter, Descendre (both skip hidden sections) and Cacher. The list follows and marks that row.
+- Studio and page talk by `postMessage` (same origin only); the studio keeps the choice (`localStorage`, share link).
+  `?atelier&frame` alone still works, with a "Toutes les sections" button back to the studio.
+- Checks: QA_REPORT.md, "Atelier 2".
+
 ## Atelier, 28 Dec 2026: a board to move, hide and annotate the blocks of the page (preview only)
 
 The client asked (28 Dec, 7:09 PM Makassar time) for "a small whiteboard" to change the blocks of the site easily, and
