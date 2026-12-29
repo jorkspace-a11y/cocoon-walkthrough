@@ -1,5 +1,30 @@
 # QA_REPORT.md
 
+## V29 phone fixes 2, 29 Dec 2026 (preview.html?v=33)
+
+Robots in /tmp/v29/robot (video2.mjs, bands.mjs, dbg.mjs), Chromium with a phone profile, 4G and CPU 4x for the film.
+WebKit's film-as-picture support is mocked (the probe answered with a picture); no real iPhone or Safari.
+
+| Film situation, 390 (360 and 430 alike) | v32 | v33 |
+|---|---|---|
+| Autoplay allowed | plays | plays |
+| Autoplay refused (video and play()), Chrome | Play, starts on first tap | same |
+| Autoplay refused, WebKit | Play, starts on first tap | film shown as a picture, no tap needed |
+| Film never loads, Chrome | stays on poster | Play shown after 3.5 s |
+| Film never loads, WebKit | stays on poster | film shown as a picture after 3.5 s |
+
+| Black band beside the film, px each side, scroll 0 / 25 / 43 / 60 / 80% of the hero | v31 and v32 | v33 |
+|---|---|---|
+| 1190 x 650 | 19 / 109 / 173 / 234 / 305 | 0 at every step |
+| 1024 x 768 | 0 / 35 / 90 / 142 / 204 | 0 |
+| 1180 x 820 | 0 / 58 / 122 / 182 / 253 | 0 |
+| 1440 x 900 | 0 / 100 / 177 / 251 / 337 | 0 |
+| 1920 x 1080 | 23 / 167 / 270 / 368 / 483 | 0 |
+| 2560 x 1300 | 70 / 262 / 400 / 530 / 684 | 0 |
+
+Six sizes (1440 to 360): no overflow, no POST, no refused image, no page error, axe WCAG 2 A/AA 0 violations.
+Reduce motion: doors open, film paused, preload none, Play shown, no picture fallback.
+
 ## V29 phone fixes, 29 Dec 2026 (preview.html?v=32)
 
 Robots in /tmp/v29/robot (scroll.mjs, video.mjs, names.mjs, trace.mjs), Chromium 131 with a phone profile. No real

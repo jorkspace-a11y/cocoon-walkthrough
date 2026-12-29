@@ -3,6 +3,28 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V29 phone fixes 2, 29 Dec 2026: film as a picture on iPhones, no black bands on computers (preview only)
+
+The client, 29 Dec 2026, 8:34 PM Makassar time: still no film on his phone, and black bands on the computer once the
+doors part. Branch `v28`; preview at `preview.html?v=33`. Production is unchanged (V26).
+
+- Hero film, WebKit fallback (Hero28): Safari and every iPhone browser play an mp4 given to `<img>` like an animated
+  picture, even where they refuse to start a `<video>` by itself (Low Power Mode, Auto-Play Video Previews off, some
+  in-app browsers; WebKit bugs 185029 fixed, 245232 open), and a picture needs no partial (range) downloads. Support is
+  probed once with films/loop/probe.mp4 (1.5 KB). When play() is refused, or when the doors are open and the film is
+  still at its first frame 3.5 s later, WebKit shows the film as a picture (same file); other browsers keep Play and
+  the first-tap start. Pause shows the poster, Play the film again. Reduce motion: never.
+- The video element also carries the autoplay attribute (not with Reduce motion or after Pause), and a `playing`
+  event clears the refusal, so the button always says what the film is doing.
+- `?debug` in the address prints what the film element is doing over the hero (browser, readyState, network, error,
+  time, muted, play() answer, picture support), for a screenshot from a real phone. Nothing is sent anywhere.
+- Computers: the doors never part past the edges of the upright film any more (--fh = hero height x 9/32, the film's
+  half width; --o0 = min(17vw, --fh), --o capped at --fh while scrolling). Before, the hero background showed as dark
+  bands beside the film: 19 px each side on arrival at 1190 x 650, up to 305 px while scrolling (684 px at 2560). Now
+  0 at six sizes. Deviation from the V28 mock-up H, where the doors kept parting with the scroll: the client asked
+  for no bands. Phones unchanged (doors open off screen, film covers).
+- Limits: no iPhone, Safari or WebKit here; the picture path is checked only for its logic (probe mocked in Chromium).
+
 ## V29 phone fixes, 29 Dec 2026: hero film on phones, smoother thumb scrolling (preview only)
 
 The client, 29 Dec 2026, 7:41 PM Makassar time: on his phone the curtain showed the percentage but no film after it

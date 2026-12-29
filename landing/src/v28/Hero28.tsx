@@ -13,6 +13,7 @@ const HOLD = 1000
 const FILL = 900    // fastest count from 0 to 100%, in ms
 const CAP = 6000    // the doors open after this long whatever the network
 const AERIAL = 'films/aerial/top-'
+const POSTER = './films/loop/poster-720.webp?v=26'
 const aerialSet = (ext: string) => [1280, 1920, 2560, 3840].map(w => `./${AERIAL}${w}.${ext} ${w}w`).join(', ')
 const aerialPhone = (ext: string) => [810, 1215].map(w => `./${AERIAL}m-${w}.${ext} ${w}w`).join(', ')
 
@@ -30,15 +31,29 @@ function Door({ side }: { side: 'l' | 'r' }) {
 }
 
 // Muted is set as a property and as an attribute: phones only start a film by themselves when it is muted.
-// told(true) once it plays, told(false) when the phone refuses (iPhone in Low Power Mode, some in-app browsers).
-// A start cut short while the film loads is not a refusal: it tries again once the film can play.
-function startFilm(v: HTMLVideoElement, told: (ok: boolean) => void) {
+// told(true) once it plays, told(false, why) when the phone refuses or the start fails. A start cut short while the
+// film loads is not a refusal: it tries again once the film can play.
+function startFilm(v: HTMLVideoElement, told: (ok: boolean, why: string) => void) {
   v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '')
-  v.play().then(() => told(true), (e: DOMException) => {
-    told(false)
+  v.play().then(() => told(true, 'playing'), (e: DOMException) => {
+    told(false, `${e?.name ?? 'Error'}: ${e?.message ?? ''}`.slice(0, 120))
     if (e?.name !== 'NotAllowedError') v.addEventListener('canplay', () => { if (v.paused) startFilm(v, told) }, { once: true })
   })
 }
+
+// V29 phone fix 2 (client, 29 Dec 2026, 8:34 PM: still no film on his phone). Safari and every iPhone browser (all
+// WebKit) also play an mp4 given to <img>, like an animated picture, even where they refuse to start a <video> by
+// itself: Low Power Mode, "Auto-Play Video Previews" off, some in-app browsers. It also needs no partial (range)
+// downloads. Probed once with a 1.5 KB film; Chrome and Firefox say no and keep the tap fallback.
+let pictureFilm: Promise<boolean> | null = null
+const canPictureFilm = () => pictureFilm ??= new Promise<boolean>(ok => {
+  const i = new Image()
+  i.onload = () => ok(i.naturalWidth > 0)
+  i.onerror = () => ok(false)
+  window.setTimeout(() => ok(false), 5000)
+  i.src = './films/loop/probe.mp4'
+})
+const DEBUG = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)
 
 export default function Hero28() {
   const ref = useRef<HTMLElement>(null)
@@ -52,6 +67,8 @@ export default function Hero28() {
   // The visitor's own Play or Pause wins; until then Reduce motion decides.
   const [chosen, setChosen] = useState<boolean | null>(null)
   const [blocked, setBlocked] = useState(false)
+  const [picture, setPicture] = useState(false)
+  const lastPlay = useRef('not called')
   const paused = chosen === null ? quiet : !chosen
 
   // Once the fonts are in (so the two halves of the name never jump), the film starts loading and the doors stay shut
@@ -98,7 +115,12 @@ export default function Hero28() {
   // Play only while the hero is on screen and the visitor has not paused it.
   // V29 phone fix: when the phone refuses to start it, the film no longer stays stopped: the first tap anywhere on the
   // page starts it, and Play shows meanwhile.
-  const told = (ok: boolean) => { if (!ok) stuck.current = true; setBlocked(!ok) }
+  const told = (ok: boolean, why: string) => {
+    lastPlay.current = why
+    if (!ok) stuck.current = true
+    setBlocked(!ok)
+    if (!ok && why.startsWith('NotAllowed')) canPictureFilm().then(yes => { if (yes) setPicture(true) })
+  }
   useEffect(() => {
     const v = video.current
     if (!v || !src) return
@@ -112,12 +134,58 @@ export default function Hero28() {
   }, [src, paused])
   useEffect(() => {
     const v = video.current
-    if (!blocked || paused || !v) return
+    if (!blocked || paused || picture || !v) return
     const kinds = ['pointerup', 'touchend', 'click', 'keydown'] as const
     const again = () => { if (v.getBoundingClientRect().bottom > 0) startFilm(v, told) }
     kinds.forEach(k => window.addEventListener(k, again, { capture: true, passive: true }))
     return () => kinds.forEach(k => window.removeEventListener(k, again, { capture: true }))
-  }, [blocked, paused])
+  }, [blocked, paused, picture])
+
+  // Doors open, film meant to play, yet still at its first frame after 3.5 s: whatever the cause, WebKit gets the
+  // picture copy, other browsers keep Play and the tap fallback.
+  useEffect(() => {
+    const v = video.current
+    if (stage !== 'open' || !src || paused || picture || !v) return
+    const t = window.setTimeout(() => {
+      if (v.currentTime > 0.3 && !v.paused) return
+      lastPlay.current += ` | stalled at ${v.currentTime.toFixed(2)} s, readyState ${v.readyState}`
+      canPictureFilm().then(yes => { if (yes) setPicture(true); else setBlocked(true) })
+    }, 3500)
+    return () => window.clearTimeout(t)
+  }, [stage, src, paused, picture])
+  useEffect(() => { if (picture) video.current?.pause() }, [picture])
+  // Whatever started it (the autoplay attribute, a tap, a retry), a film that plays clears the refusal.
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    const on = () => { lastPlay.current = 'playing'; setBlocked(false) }
+    v.addEventListener('playing', on)
+    return () => v.removeEventListener('playing', on)
+  }, [])
+
+  // On-screen readout for testing on a phone (?debug in the address): what the film element is doing.
+  const dbg = useRef<HTMLPreElement>(null)
+  useEffect(() => {
+    if (!DEBUG) return
+    const id = window.setInterval(() => {
+      const v = video.current, el = dbg.current
+      if (!v || !el) return
+      const end = v.buffered.length ? v.buffered.end(v.buffered.length - 1).toFixed(1) : '0'
+      const net = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection
+      canPictureFilm().then(yes => {
+        el.textContent = [
+          navigator.userAgent,
+          `mode ${picture ? 'picture' : 'video'}  stage ${stage}  blocked ${blocked}  chosen ${chosen}  calm ${quiet}`,
+          `src ${(v.currentSrc || 'none').split('/').pop()}`,
+          `readyState ${v.readyState}  network ${v.networkState}  error ${v.error ? v.error.code + ' ' + v.error.message : 'none'}`,
+          `time ${v.currentTime.toFixed(2)}  paused ${v.paused}  muted ${v.muted}/${v.hasAttribute('muted')}  buffered to ${end} s`,
+          `play(): ${lastPlay.current}`,
+          `film as picture supported: ${yes}  net ${net?.effectiveType ?? '?'} saveData ${net?.saveData ?? '?'}  page ${document.visibilityState}`,
+        ].join('\n')
+      })
+    }, 500)
+    return () => window.clearInterval(id)
+  }, [picture, stage, blocked, chosen, quiet])
 
   // Written only when it changes: once the hero is gone the scroll costs nothing here.
   const lastS = useRef('')
@@ -129,21 +197,23 @@ export default function Hero28() {
     ref.current?.classList.toggle('v-scrolled', +s > 0.002)
   })
 
-  const still = paused || blocked
+  const still = paused || (blocked && !picture)
   const toggle = () => {
     const v = video.current
     if (!still) { setChosen(false); v?.pause(); return }
     setChosen(true)
-    if (v && src) startFilm(v, told)
+    if (v && src && !picture) startFilm(v, told)
   }
 
   return (
     <section id="top" ref={ref} className={`v-hero${stage === 'open' ? ' is-open' : stage === 'load' ? ' is-load' : ''}`} aria-labelledby="v-hero-title">
       <h1 id="v-hero-title" className="sr-only">Cocoon villas for sale at K-Club Ubud, Bali</h1>
       <div className="v-hero-film">
-        <video ref={video} src={src || undefined} poster="./films/loop/poster-720.webp?v=26" muted loop playsInline preload={quiet ? 'none' : 'auto'}
+        <video ref={video} src={src || undefined} poster={POSTER} muted loop playsInline autoPlay={!paused} preload={quiet ? 'none' : 'auto'}
           aria-label="The Cocoon villas filmed from straight above, then a walk into a villa" />
+        {picture && <img src={paused ? POSTER : src} alt="" aria-hidden="true" decoding="async" />}
       </div>
+      {DEBUG && <pre ref={dbg} className="v-debug" />}
       <Door side="l" />
       <Door side="r" />
       <div className="v-half v-half-l" aria-hidden="true">
