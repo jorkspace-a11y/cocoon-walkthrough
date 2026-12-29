@@ -3,6 +3,22 @@
 Where each part of the page lives, and the 21st.dev reference behind each interaction.
 Only references that are in the code are listed as used. Researched but not used is marked so.
 
+## V28 page (branch `v28`, 29 Dec 2026)
+
+| Component | File | What it does | Reference |
+| --- | --- | --- | --- |
+| Nav28 | `landing/src/v28/Nav28.tsx` | Fixed bar fading to clear, Villas panel, phone sheet | Wave Lines (21st.dev, id 39083) behind panel and sheet |
+| Hero28 | `landing/src/v28/Hero28.tsx` | Aerial cut into two doors over the film, COC / OON on the doors | Curtain Split Hero (21st.dev, id 39045) |
+| Story28 | `landing/src/v28/Story28.tsx` | Story, places that change by themselves, resort plan with pins and a popup | Client's wellness site gallery |
+| Villa28 | `landing/src/v28/Villa28.tsx` | Full page per villa, camera and field of view on the plan, numbered close-ups | Mockups validated 29 Dec |
+| Scheme28 | `landing/src/v28/Scheme28.tsx` | Payment plan simulator, smoothed chart, sliders, live K-Club prices | Financing brochure, 17 Dec 2026 |
+| MeshBg | `landing/src/v28/MeshBg.tsx` | WebGL mesh gradient behind the investment scheme | Paper Mesh Gradient (21st.dev, id 17795) |
+| Ask28, Dock | `landing/src/v28/Ask28.tsx` | Questions, three-step enquiry, contact links, floating WhatsApp and email | K Club Cemagi site |
+| Foot28 | `landing/src/v28/Foot28.tsx` | Two-row footer on the wave lines | Wave Lines |
+| Waves | `landing/src/v28/Waves.tsx` | 2D canvas lines that move away from the pointer, still with Reduce motion | Wave Lines |
+
+The sections below describe the V27 page (production is V26).
+
 ## Page
 
 `landing/src/App.tsx` renders, inside `CocoonHero`: `EstateNav`, `StoryRedesign` (story, master plan, wellness),

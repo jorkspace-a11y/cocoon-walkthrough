@@ -18,10 +18,6 @@
     <meta name="description" content="{{description}}" />
     <script>{{motion}}</script>
     <title>{{title}}</title>
-    <!-- Only the 3D model viewer uses these styles, so they load without holding up the first paint -->
-    <link rel="stylesheet" href="./model-view.css" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="./model-view.css" /></noscript>
-    <script defer data-model-route src="./model-view.js"></script>
 {{share}}
   </head>
   <body>

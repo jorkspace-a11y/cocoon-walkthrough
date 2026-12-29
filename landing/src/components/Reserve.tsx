@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { CountryCode } from 'libphonenumber-js/min'
 import type { StayProps } from '../booking'
-import { countries, currencies, leadEndpoint, phoneDetails, timelines } from '../enquiry'
+import { countries, currencies, leadEndpoint, phoneDetails, problem, timelines, type Key } from '../enquiry'
 import { property } from '../property'
 import { whatsappHref } from '../contact'
 import { track } from '../track'
@@ -14,24 +14,9 @@ const villas = [...(sale?.units.map(unit => unit.name) ?? []), 'Both']
 const SERIF = { fontFamily: 'var(--font-display)' }
 const INPUT = 'mt-1 block w-full min-h-11 bg-transparent border-b border-white/35 pb-1 leading-tight text-white [color-scheme:dark] outline-none transition-colors hover:border-white/60 focus:border-white'
 type Heading = { line: string; italic: string; glass?: string }
-type Key = 'firstName' | 'lastName' | 'email' | 'phone'
 const KEYS: Key[] = ['firstName', 'lastName', 'email', 'phone']
 const NEEDED = KEYS.length + 1
 
-// What is wrong with one field, in the words shown under it. Empty when the field is fine.
-function problem(key: Key, raw: string, country: CountryCode) {
-  const value = raw.trim()
-  if (key === 'firstName' || key === 'lastName') {
-    if (!value) return key === 'firstName' ? 'Enter your first name.' : 'Enter your last name.'
-    return /[<>]/.test(value) ? 'Remove the < and > signs.' : ''
-  }
-  if (key === 'email') {
-    if (!value) return 'Enter your email.'
-    return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) ? '' : 'Check the email address, for example name@mail.com.'
-  }
-  if (!value) return 'Enter your WhatsApp number.'
-  return phoneDetails(value, country) ? '' : 'Check the number and the country code.'
-}
 type Props = StayProps & { heading?: Heading; prices?: ReturnType<typeof usePrices> }
 
 export default function Reserve({ stay, setStay, prices, heading = closing }: Props) {

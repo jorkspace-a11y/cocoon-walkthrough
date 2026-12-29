@@ -17,6 +17,8 @@ for (let y = 0; y < height; y += 450) {
   await page.waitForTimeout(120)
 }
 await page.waitForTimeout(1500)
+// Closed answers of the questions are page text too.
+await page.evaluate(() => document.querySelectorAll('[role="region"][hidden]').forEach((e) => { e.hidden = false }))
 
 const html = await page.evaluate(() => {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

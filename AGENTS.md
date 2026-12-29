@@ -66,6 +66,14 @@ check and can go too. The container's GitHub access cannot delete branches; the 
 A preview goes on `main` as `preview.html` plus its new files in `opening/` only (never `landing/`), from a worktree
 of `origin/main`, so production keeps building from the same source.
 
+## V28 (29 Dec 2026, preview)
+
+Branch `v28`. `landing/src/App.tsx` renders the V28 page from `landing/src/v28/` (Nav28, Hero28, Story28, Villa28 ×2,
+Scheme28 with MeshBg, Ask28 with Dock, Foot28, Waves) and `v28.css`. Content (places, villa shots, plan cameras,
+payment scheme) is in `landing/src/v28/data.ts`; photos in `assets/v28/` (thumbnails in `assets/v28/t/`).
+Never add the refused sunset renders there. The payment plan is from the financing brochure in project files
+(17 Dec 2026); the €150,000 / €499,000 example on K-Club's site is the Biohacking Residence's, not the Cocoons'.
+
 ## Hard rules from the client
 
 - Never overwrite production (`main`, the Cloudflare project) without the client's explicit go.

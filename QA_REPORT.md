@@ -1,5 +1,21 @@
 # QA_REPORT.md
 
+## V28 preview, 29 Dec 2026
+
+Branch `v28`, served at `preview.html?v=30`. Playwright with Chrome, touch emulation on phones, axe 4.
+
+| Check | Result |
+| --- | --- |
+| Widths 360, 390, 430, 1280×720, 1440×900 | No horizontal overflow; captures in project files, `cocoon-revision/v28/` |
+| Round 1 fixes | Footer took the villa buttons' class (renamed); floating buttons covered figures (now only beside the questions, hidden at the footer); phone price row stacked; phone plan popup moved out of the map box (pins were placed on the grown box) |
+| Round 2 fixes | Short desktop screens (720 and 800 px high): list of places overlapped the photo strip (smaller rows, strip lower); menu panel stayed open on scroll (closes now); window close-up: point 1 was outside the crop (moved onto the curtain) |
+| Round 3 | axe: no violations (1440, 390). No control under 24 px. Every in-page link has its target. No broken image |
+| Film | Plays muted after load (720p; 480p on Data Saver or 2G/3G), pauses off screen |
+| Reduce motion | Doors open at once, no scroll movement, film paused with a Play button, places and popup do not advance, mesh still |
+| Enquiry | Step checks (villa, timeline), field errors, confirmation. Preview build: no POST request at all; production build has no preview code |
+| Tests | `npm test` (booking, prices, lead worker) pass; tsc and eslint clean on the V28 files (one older eslint error in `enquiry.ts` untouched) |
+| Not tested | Safari, iOS, real phones; live K-Club prices (host blocked here, the page fell back to K-Club's published schedule) |
+
 ## Atelier 2 preview, 28 Dec 2026
 
 Build `opening/app-eJ7MtxwB.js` (branch `atelier`), served at `preview.html?v=29&atelier`. Playwright with Chrome, CDP touch, axe.

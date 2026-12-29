@@ -30,3 +30,19 @@ export function leadEndpoint(page: URL) {
   }
   return url.href
 }
+
+export type Key = 'firstName' | 'lastName' | 'email' | 'phone'
+// What is wrong with one field, in the words shown under it. Empty when the field is fine.
+export function problem(key: Key, raw: string, country: CountryCode) {
+  const value = raw.trim()
+  if (key === 'firstName' || key === 'lastName') {
+    if (!value) return key === 'firstName' ? 'Enter your first name.' : 'Enter your last name.'
+    return /[<>]/.test(value) ? 'Remove the < and > signs.' : ''
+  }
+  if (key === 'email') {
+    if (!value) return 'Enter your email.'
+    return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) ? '' : 'Check the email address, for example name@mail.com.'
+  }
+  if (!value) return 'Enter your WhatsApp number.'
+  return phoneDetails(value, country) ? '' : 'Check the number and the country code.'
+}

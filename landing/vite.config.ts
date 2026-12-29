@@ -3,11 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
 import { property } from './src/property.ts'
-import { WIDE, avif, versioned, posterMarkup, posterStyle } from './src/hero-poster.ts'
 import { faq } from './src/faq.ts'
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const firstFrame = `${property.film.dir}/frame-0001.webp`
 const shareImage = property.shareImage ?? `${property.film.dir}/share.jpg` // link previews still want a JPEG
 
 // Link previews (WhatsApp, Instagram, iMessage) need full addresses, so they only go in once property.url is set.
@@ -51,27 +49,14 @@ function shareTags() {
   ].join('\n    ')
 }
 
-// The opening picture starts downloading before any JS runs: the hero film's first frame, in AVIF, the band of it
-// on screens wider than tall and the whole frame on upright ones (the same query the poster and the video use).
+// The opening picture starts downloading before any JS runs. V28: the top-down aerial the two curtains are cut from,
+// in AVIF, the wide picture on screens wider than tall and the upright one on the others (the query the page uses).
 function heroPreload() {
-  const f = property.heroFilm
-  if (!f) {
-    const small = `${property.film.dir}/m/frame-0001.webp`
-    return [
-      `<link rel="preload" as="image" href="${esc(firstFrame)}" media="(min-width: 821px)" fetchpriority="high" />`,
-      `<link rel="preload" as="image" href="${esc(small)}" media="(max-width: 820px)" fetchpriority="high" />`,
-    ].join('\n    ')
-  }
-  const link = (src: string, media: string) =>
-    `<link rel="preload" as="image" type="image/avif" href="${esc(versioned(f, avif(src)))}" media="${media}" fetchpriority="high" />`
-  return [link(f.desktop.poster, WIDE), link(f.mobile.poster, `not all and ${WIDE}`)].join('\n    ')
-}
-
-// The poster as plain HTML at the top of <body>: it is the first and largest paint, with no wait for the app.
-function heroStill() {
-  const f = property.heroFilm
-  if (!f) return ''
-  return [posterStyle(), posterMarkup(f)].join('\n    ')
+  const set = (ws: number[], m: string) => ws.map(w => `./films/aerial/top-${m}${w}.avif ${w}w`).join(', ')
+  return [
+    `<link rel="preload" as="image" type="image/avif" imagesrcset="${set([1280, 1920, 2560, 3840], '')}" imagesizes="100vw" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />`,
+    `<link rel="preload" as="image" type="image/avif" imagesrcset="${set([810, 1215], 'm-')}" imagesizes="100vw" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />`,
+  ].join('\n    ')
 }
 
 // PREVIEW=1 builds a review copy (preview.html) whose enquiry form sends nothing and that search engines skip.
@@ -92,7 +77,7 @@ const slots: Record<string, string> = {
   title: esc(property.title ?? property.brand),
   description: esc(property.description),
   heroPreload: heroPreload(),
-  heroStill: heroStill(),
+  heroStill: '',
   share: preview ? '<meta name="robots" content="noindex, nofollow" />' : shareTags(),
   fonts: `<style>${fontFaces}</style>`,
   motion: motionSetting,

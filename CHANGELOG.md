@@ -3,6 +3,44 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V28, 29 Dec 2026: the client's revision of the page (preview only)
+
+The client reviewed the atelier on 29 Dec (2:53 PM and 3:19 PM Makassar time) and validated mockups before the build
+(hero H, story with places, both villa pages). Branch `v28` (from `atelier`); preview at `preview.html?v=30`, the
+atelier preview kept at `preview-v29.html`, V27 at `preview-v27.html`. Production is unchanged (V26).
+
+- Opening: the square frame is gone (client: "J'en peux plus de ça avec le carré"). The 4K aerial is cut down the
+  middle into two doors that part on arrival over the top-down film; COCOON splits into COC and OON, each half riding
+  on its door, and the doors keep parting as the page scrolls. Reference: Curtain Split Hero on 21st.dev (id 39045).
+  The plain HTML poster of V27 (`#hero-still`) is no longer written; the aerial is preloaded instead.
+- Removed at the client's request: the section menu bar, the wellness block, compare, 360 tour, 3D model, ownership
+  (blocks 05 to 09 of the atelier). The old components stay in the repository, unused.
+- Story and resort plan joined (blocks 02 and 04): photos of each place fill the screen one after the other, the list
+  on the right follows; "Resort plan" shows the places as numbered pins, a pin opens its photos, which also run by
+  themselves. The "Cocoon villas" place has no photos of its own and links to the two villa pages, so no photo
+  appears twice. This changes the master plan that was locked since V23c: the client asked for it in words on 29 Dec.
+- Kokoon and Elegant Cocoon on full pages: photos in a tall column with thumbnails, facts, rooms, floor plan. A photo
+  taken from a place in the villa lights that place on the plan with the camera's field of view (placed from the
+  furniture, since the renders sometimes mirror the plan). A close-up lists what it shows, numbered as on the photo,
+  instead of the plan. Areas read on the October floor plans.
+- Investment scheme rebuilt from the sales team's financing brochure (17 Dec 2026): down payment €250,000 to
+  €300,000, balance at 0%, €1,000 a month to the owner from opening, the rest of the net rental income pays off the
+  balance, projected return 10% to 18% (client), default 15% (K-Club page: "15-16% Projected ROI"). Euros at the
+  client's request (the brochure is in dollars). Tabs Kokoon and Elegant Cocoon only, no compare. Background: a slow
+  mesh gradient in the site's colours (after Paper Mesh Gradient on 21st.dev, id 17795), still with Reduce motion,
+  `assets/v28/grad.webp` without WebGL.
+- Error corrected: the old simulator used K-Club's example of €150,000 down, €499,000 resale, +€150,000. That example
+  belongs to the Biohacking Residence, not to the Cocoon villas.
+- Questions and the enquiry grouped (client: as on the K Club Cemagi site), the couple on the deck behind. Longer
+  answers, two new questions (payment plan, return guaranteed). The form asks one thing per step: villa, then when
+  and the document currency, then the contact details; same fields and checks, same handler. A preview build shows
+  the confirmation without any request.
+- Menu: same items, on a bar that fades from dark to clear; the Villas panel, the phone sheet and the footer sit on
+  thin wave lines that move away from the pointer (after Wave Lines on 21st.dev, id 39083). Footer cut to two rows.
+- Refused renders checked: none of the sunset renders is used (perceptual hash against `photos/compare`,
+  `assets/project/kokoon.webp`, `elegant.webp`, `assets/stills/elegant-sunset-*`).
+- Checks: QA_REPORT.md, "V28".
+
 ## Atelier 2, 28 Dec 2026: the site live beside the list of its sections (preview only)
 
 The client opened the first atelier (28 Dec, 7:43 PM) and asked again for "something interactive where I can change
