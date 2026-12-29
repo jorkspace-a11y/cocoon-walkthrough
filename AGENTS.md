@@ -74,6 +74,11 @@ payment scheme) is in `landing/src/v28/data.ts`; photos in `assets/v28/` (thumbn
 Never add the refused sunset renders there. The payment plan is from the financing brochure in project files
 (17 Dec 2026); the €150,000 / €499,000 example on K-Club's site is the Biohacking Residence's, not the Cocoons'.
 
+V29 (29 Dec 2026, preview `preview.html?v=31`, same branch): films and new photos in `assets/v29/` (named `v29/<file>`
+in data.ts; a film entry carries its seconds), Film.tsx, the loading curtain in Hero28, "Be part of K-Club Ubud" with
+dated figures. From the Kokoon walkthrough use only 0 to 2.3 s and 6 to 24.5 s (in between and after: the villa on its
+stone wall, refused).
+
 ## Hard rules from the client
 
 - Never overwrite production (`main`, the Cloudflare project) without the client's explicit go.

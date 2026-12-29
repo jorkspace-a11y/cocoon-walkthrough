@@ -3,6 +3,42 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V29, 29 Dec 2026: current photos and films, "Be part of K-Club Ubud", the loading curtain (preview only)
+
+The client's third review of V28 (29 Dec, 4:33 PM Makassar time). Branch `v28`; preview at `preview.html?v=31`.
+Production is unchanged (V26).
+
+- Opening (Hero28): the doors stay shut one second once the fonts and the aerial are in, then part a little at a time
+  while the film loads, the share ready to play counted in Bebas between COC and OON; at 100% they open in one move
+  (all the way on phones, to the edges of the upright film on computers) and the film shows. The film now starts
+  loading at once instead of after load + 1.2 s. Problem: the client wanted it to open by itself, faster, with a
+  loading percentage. Count: at most 100% per 0.9 s, buffer of 2 s or "can play" counts as ready, opens after 6 s
+  whatever the network. Reduce motion: open at once, film waits for Play, nothing preloaded.
+- Story title "The K-Club story" became "Be part of K-Club Ubud" (client: invest in something that already exists).
+  The two paragraphs became one line and four dated figures in Bebas: IDR 129.5B revenue and 67% rooms occupied in
+  2024 (K-Club October Update), 41 pool villas, Kanva suites and Invisible Villas, 80 to 91% of Mekar therapist hours
+  booked January to May 2026 (wellness deck v4, see wellness-site/v4/docs/FINANCIAL_DATA.md). No guest count: none
+  dated was found. Left shade darkened so the small labels read on bright photos.
+- Places: the wellness photos showed the earlier bamboo design (client: "c'est vieux"); replaced by a film and four
+  stills from the wellness film of 22 Sep 2026 (logo cropped out). Kraton: a Kabana kitchen film and three close-ups
+  of plates (Drive, Kabana/March 2025/Food, logo frames left out). Invisible Villa: a film of the glass lounge and two
+  new stills (film of 30 May 2026, Kanva logo cropped out), the three older photos removed, the first kept. Yoga shala:
+  a film (Yoga Shala Mekar, 23 Mar 2026). K-Club Ubud: a film from the K-Club film of 27 Mar 2026. Cocoon villas no
+  longer scrolls to the villa pages: it shows a film of each Cocoon (Kokoon from above, Elegant by day).
+- Films (Film.tsx): muted, play only while chosen and on screen, rest on their poster otherwise; a film shows for its
+  own length (at least 4.5 s). Data Saver gets posters only. A small triangle marks a film among the thumbnails.
+- Kokoon: a film slide (the official walkthrough, 6 to 24.5 s, smoothed with optical flow since it drops one frame in
+  five; the opening and closing shots of the villa on its stone wall left out), the foyer between the two wings (the
+  client asked for the middle corridor; frame from the official walkthrough, no generation), the shower (official
+  clip A13). Elegant Cocoon: a film slide (official "Cocoon 2 - Updated", 2.4 to 12.6 s). Film slides keep the plan
+  beside them with every camera point. Rooms gain Film (both) and Foyer (Kokoon).
+- Offscreen photos wait: story and villa photos are lazy and their "next photo" fetch starts once the section is near,
+  so the opening film loads first (measured on a 6 Mbps link: the doors open about 1 s sooner).
+- Media: `assets/v29/` (9 films, 1 to 4.5 MB, and 15 stills; thumbnails in `t/`). Script: /tmp/v29/media.py in the
+  session (sources listed above).
+- QA: see QA_REPORT.md. Limits: not tested on real phones, Safari or iOS; the K-Club price feed cannot be reached
+  from the build machine.
+
 ## V28, 29 Dec 2026: the client's revision of the page (preview only)
 
 The client reviewed the atelier on 29 Dec (2:53 PM and 3:19 PM Makassar time) and validated mockups before the build

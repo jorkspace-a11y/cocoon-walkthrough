@@ -11,6 +11,7 @@ Only references that are in the code are listed as used. Researched but not used
 | Hero28 | `landing/src/v28/Hero28.tsx` | Aerial cut into two doors over the film, COC / OON on the doors | Curtain Split Hero (21st.dev, id 39045) |
 | Story28 | `landing/src/v28/Story28.tsx` | Story, places that change by themselves, resort plan with pins and a popup | Client's wellness site gallery |
 | Villa28 | `landing/src/v28/Villa28.tsx` | Full page per villa, camera and field of view on the plan, numbered close-ups | Mockups validated 29 Dec |
+| Film | `landing/src/v28/Film.tsx` | V29 muted film from assets/v29: plays only while chosen and on screen, poster otherwise | Client, 29 Dec 4:33 PM |
 | Scheme28 | `landing/src/v28/Scheme28.tsx` | Payment plan simulator, smoothed chart, sliders, live K-Club prices | Financing brochure, 17 Dec 2026 |
 | MeshBg | `landing/src/v28/MeshBg.tsx` | WebGL mesh gradient behind the investment scheme | Paper Mesh Gradient (21st.dev, id 17795) |
 | Ask28, Dock | `landing/src/v28/Ask28.tsx` | Questions, three-step enquiry, contact links, floating WhatsApp and email | K Club Cemagi site |

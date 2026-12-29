@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useReducedMotion } from '../useScrollRect'
 import { pic, thumb, type Villa } from './data'
+import Film from './Film'
 
 // One villa on a full page (V28, validated by the client on 29 Dec 2026): the photos in a tall column, the facts and
 // the floor plan beside them. A photo taken from a place in the villa lights that place on the plan, with the way the
-// camera looks. A close-up photo shows what is in it instead, numbered as on the photo.
+// camera looks. A close-up photo shows what is in it instead, numbered as on the photo. V29: each villa has a film slide
+// (it plays muted while chosen; the plan stays beside it with every camera point).
 const pad = (n: number) => String(n).padStart(2, '0')
 
 // A wedge for the camera's field of view, pointing right before rotation.
@@ -79,8 +81,16 @@ export default function Villa28({ villa, onInvest, onAsk }: { villa: Villa; onIn
     const r = row.current
     if (el.offsetLeft < r.scrollLeft || el.offsetLeft + el.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollTo({ left: el.offsetLeft - 12, behavior: quiet ? 'instant' : 'smooth' })
   }, [i, quiet])
-  // The next photo is fetched while this one shows.
-  useEffect(() => { const n = new Image(); n.src = pic(villa.shots[(i + 1) % villa.shots.length].img) }, [i, villa])
+  // The next photo is fetched while this one shows, once the villa is near the screen (the opening film loads first).
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = frame.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '50% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => { if (near) { const n = new Image(); n.src = pic(villa.shots[(i + 1) % villa.shots.length].img) } }, [i, villa, near])
 
   // Swipe on the photo column.
   const start = useRef<{ x: number; y: number } | null>(null)
@@ -96,7 +106,9 @@ export default function Villa28({ villa, onInvest, onAsk }: { villa: Villa; onIn
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(i + (dx < 0 ? 1 : -1))
         }}>
         {prev && !quiet && <img key={'p' + prev} src={pic(prev)} alt="" className="v-tall-prev" />}
-        <img ref={img} key={shot.img} src={pic(shot.img)} alt={shot.alt} className={quiet ? 'v-main' : 'v-main v-bg-in'} style={{ objectPosition: pos }} />
+        {shot.film
+          ? <Film key={shot.img} name={shot.img} run={!quiet} loop label={shot.alt} className={quiet ? 'v-main' : 'v-main v-bg-in'} />
+          : <img ref={img} key={shot.img} src={pic(shot.img)} alt={shot.alt} className={quiet ? 'v-main' : 'v-main v-bg-in'} style={{ objectPosition: pos }} loading="lazy" decoding="async" />}
         {shot.items?.map(([name], n) => spots[n] && (
           <button key={name} type="button" className={'v-hot' + (n === hot ? ' on' : '')} style={{ left: spots[n]!.x, top: spots[n]!.y }}
             aria-label={name} aria-pressed={n === hot} onClick={() => setHot(n)} onPointerEnter={e => e.pointerType === 'mouse' && setHot(n)}>{n + 1}</button>
@@ -107,7 +119,7 @@ export default function Villa28({ villa, onInvest, onAsk }: { villa: Villa; onIn
         </div>
         <div className="v-thumbs" ref={row}>
           {villa.shots.map((s, n) => (
-            <button key={s.img} type="button" className={n === i ? 'on' : ''} aria-label={`${s.label}: ${s.alt}`} aria-current={n === i || undefined}
+            <button key={s.img} type="button" className={(n === i ? 'on' : '') + (s.film ? ' film' : '')} aria-label={`${s.label}: ${s.alt}`} aria-current={n === i || undefined}
               onClick={() => go(n)} style={{ backgroundImage: `url(${thumb(s.img)})` }} />
           ))}
         </div>
@@ -125,7 +137,7 @@ export default function Villa28({ villa, onInvest, onAsk }: { villa: Villa; onIn
             <button key={r} type="button" aria-pressed={r === shot.room} onClick={() => go(villa.shots.findIndex(s => s.room === r))}>{r}</button>
           ))}
         </div>
-        {shot.cam ? (
+        {shot.cam || shot.film ? (
           <div className="v-planbox">
             <div style={{ aspectRatio: villa.ar }}>
               <img src={pic(villa.plan)} alt={`Floor plan of the ${villa.name}`} />

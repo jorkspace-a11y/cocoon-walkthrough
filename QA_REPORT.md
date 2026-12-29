@@ -1,5 +1,19 @@
 # QA_REPORT.md
 
+## V29 preview, 29 Dec 2026
+
+Three rounds on the preview build (Chrome, Playwright), all passing in the last round:
+- 1440x900, 1280x720, 1024x768, 430x932, 390x844, 360x740: no horizontal overflow, no page errors, axe (WCAG 2 A and
+  AA) no violation, every place and every villa slide opened once.
+- No POST request (enquiry form mocked in the preview), no refused image or film requested (sunset renders,
+  assets/project/kokoon|elegant, films/hero/desktop.mp4, elegant-cocoon.mp4, kanva-night).
+- Curtain: shut, then 0 to 100%, then open, on a fast link (about 2.3 s from first paint), 6 Mbps (about 5 s) and
+  1.6 Mbps (opens on the 6 s cap); film playing after opening on phone and computer.
+- Reduce motion: hero open at once, film paused with Play, preload none.
+- Films in the story, the plan popup and the villa pages: the chosen one plays, the others stay paused.
+- `npm test` passes, `tsc -b` and ESLint on src/v28 clean, production build passes without the preview endpoint.
+- Not tested: real phones, Safari, iOS.
+
 ## V28 preview, 29 Dec 2026
 
 Branch `v28`, served at `preview.html?v=30`. Playwright with Chrome, touch emulation on phones, axe 4.
