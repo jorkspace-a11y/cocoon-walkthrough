@@ -3,6 +3,32 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V29 phone fixes, 29 Dec 2026: hero film on phones, smoother thumb scrolling (preview only)
+
+The client, 29 Dec 2026, 7:41 PM Makassar time: on his phone the curtain showed the percentage but no film after it
+opened, and scrolling back up jerked. Branch `v28`; preview at `preview.html?v=32`. Production is unchanged (V26).
+
+- Hero film (Hero28): the file was fine for iPhones (H.264 High, 720 x 1280, 24 fps, no sound, moov first). When a
+  phone refuses to start a film by itself (iPhone in Low Power Mode or Low Data Mode, in-app browsers), the old code
+  took the refusal for a visitor's pause and left the poster for good. Now: muted is set as a property and as an
+  attribute (with playsinline) before every start; after a refusal the first tap, click or key anywhere on the page
+  starts it, Play shows meanwhile; it starts again on return to the tab or app; a start cut short while loading tries
+  again on canplay. Reduce motion unchanged: the film waits for Play.
+- Scrolling: the investment mesh gradient (MeshBg) and the wave lines of the footer and menu (Waves) drew every frame
+  while the thumb scrolled. They now skip their frames while the page scrolls and 200 ms after (scrolling.ts); the mesh
+  also runs at about 30 fps. The clock waits, so nothing jumps when they resume.
+- Places strip on phones: the line keeps two lines' height and the name one line (Bebas at min(44px, 11vw)), so the
+  story section keeps one height whatever the place. Before, it changed by up to 44 px each time a place advanced by
+  itself, and Safari, which has no scroll anchoring, moved the whole page below by as much.
+- Hero: the scroll variable --s is written only when it changes, so the hero costs nothing once off screen.
+- Measured with a thumb robot (390 x 844, DPR 3, CPU 4x slower, slow 280 px strokes at 320 px/s, no scroll anchoring,
+  bottom bar folding and coming back): frames over 25 ms 169 to 26 going down and 145 to 9 going up; 95th percentile
+  33.4 to 16.8 ms. 360 and 430 alike. Film robot: plays by itself at 360, 390, 430; with autoplay refused, plays after
+  one tap (before: stayed on the poster). Details in QA_REPORT.md.
+- Limits: no iPhone or Safari here (Chromium only). The layout shift of about 0.25 the robot records when the bottom
+  bar comes back comes from its own viewport resize (svh moves in Chromium, not in Safari): 0 without it. One major
+  garbage collection per pass (68 ms at 4x) remains.
+
 ## V29, 29 Dec 2026: current photos and films, "Be part of K-Club Ubud", the loading curtain (preview only)
 
 The client's third review of V28 (29 Dec, 4:33 PM Makassar time). Branch `v28`; preview at `preview.html?v=31`.

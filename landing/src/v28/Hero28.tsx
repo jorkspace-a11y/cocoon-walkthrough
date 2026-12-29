@@ -29,6 +29,17 @@ function Door({ side }: { side: 'l' | 'r' }) {
   )
 }
 
+// Muted is set as a property and as an attribute: phones only start a film by themselves when it is muted.
+// told(true) once it plays, told(false) when the phone refuses (iPhone in Low Power Mode, some in-app browsers).
+// A start cut short while the film loads is not a refusal: it tries again once the film can play.
+function startFilm(v: HTMLVideoElement, told: (ok: boolean) => void) {
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '')
+  v.play().then(() => told(true), (e: DOMException) => {
+    told(false)
+    if (e?.name !== 'NotAllowedError') v.addEventListener('canplay', () => { if (v.paused) startFilm(v, told) }, { once: true })
+  })
+}
+
 export default function Hero28() {
   const ref = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -40,6 +51,7 @@ export default function Hero28() {
   const [src, setSrc] = useState('')
   // The visitor's own Play or Pause wins; until then Reduce motion decides.
   const [chosen, setChosen] = useState<boolean | null>(null)
+  const [blocked, setBlocked] = useState(false)
   const paused = chosen === null ? quiet : !chosen
 
   // Once the fonts are in (so the two halves of the name never jump), the film starts loading and the doors stay shut
@@ -84,27 +96,45 @@ export default function Hero28() {
   }, [])
 
   // Play only while the hero is on screen and the visitor has not paused it.
+  // V29 phone fix: when the phone refuses to start it, the film no longer stays stopped: the first tap anywhere on the
+  // page starts it, and Play shows meanwhile.
+  const told = (ok: boolean) => { if (!ok) stuck.current = true; setBlocked(!ok) }
   useEffect(() => {
     const v = video.current
     if (!v || !src) return
-    const seen = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !paused) v.play().catch(() => { stuck.current = true; setChosen(false) }); else v.pause()
-    })
+    let inView = false
+    const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView && !paused) startFilm(v, told); else v.pause() })
+    // Phones stop the film when the visitor switches apps; it starts again on return.
+    const back = () => { if (!document.hidden && inView && !paused && v.paused) startFilm(v, told) }
     seen.observe(v)
-    return () => seen.disconnect()
+    document.addEventListener('visibilitychange', back)
+    return () => { seen.disconnect(); document.removeEventListener('visibilitychange', back) }
   }, [src, paused])
+  useEffect(() => {
+    const v = video.current
+    if (!blocked || paused || !v) return
+    const kinds = ['pointerup', 'touchend', 'click', 'keydown'] as const
+    const again = () => { if (v.getBoundingClientRect().bottom > 0) startFilm(v, told) }
+    kinds.forEach(k => window.addEventListener(k, again, { capture: true, passive: true }))
+    return () => kinds.forEach(k => window.removeEventListener(k, again, { capture: true }))
+  }, [blocked, paused])
 
+  // Written only when it changes: once the hero is gone the scroll costs nothing here.
+  const lastS = useRef('')
   useScrollRect(ref, r => {
-    const s = quiet ? 0 : Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))
-    ref.current?.style.setProperty('--s', s.toFixed(3))
-    ref.current?.classList.toggle('v-scrolled', s > 0.002)
+    const s = (quiet ? 0 : Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))).toFixed(3)
+    if (s === lastS.current) return
+    lastS.current = s
+    ref.current?.style.setProperty('--s', s)
+    ref.current?.classList.toggle('v-scrolled', +s > 0.002)
   })
 
+  const still = paused || blocked
   const toggle = () => {
     const v = video.current
-    if (!paused) { setChosen(false); v?.pause(); return }
+    if (!still) { setChosen(false); v?.pause(); return }
     setChosen(true)
-    if (v && src) v.play().catch(() => setChosen(false))
+    if (v && src) startFilm(v, told)
   }
 
   return (
@@ -130,7 +160,7 @@ export default function Hero28() {
         <svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M6 1v12M1 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
       </a>
       <div className="v-hero-ctl">
-        <button type="button" onClick={toggle} aria-pressed={!paused}>{paused ? 'Play' : 'Pause'}</button>
+        <button type="button" onClick={toggle} aria-pressed={!still}>{still ? 'Play' : 'Pause'}</button>
         <MotionToggle className="v-hero-motion" />
       </div>
     </section>

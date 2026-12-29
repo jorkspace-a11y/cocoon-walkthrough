@@ -374,9 +374,9 @@ html[data-reduced-motion] .v28 *, html[data-reduced-motion] .v28 *::before, html
   .v-names button { flex: 0 0 auto; min-height: 40px; font: 500 11px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: rgb(244 241 232 / .62); white-space: nowrap; border-bottom: 1px solid transparent; }
   .v-names button.on { color: #fff; border-color: #fff; }
   .v-strip-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .v-strip-name b { font: 400 44px/1 var(--font-condensed); font-weight: 400; }
+  .v-strip-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 min(44px, 11vw)/1 var(--font-condensed); font-weight: 400; }
   .v-strip-name span { font: 500 12px/1 var(--font-sans); letter-spacing: .1em; }
-  .v-strip-line { margin: 6px 0 12px; font-size: 14px; }
+  .v-strip-line { margin: 6px 0 12px; font-size: 14px; line-height: 1.45; height: 2.9em; overflow: hidden; }
   .v-strip-row { overflow-x: auto; scrollbar-width: none; }
   .v-strip-row::-webkit-scrollbar { display: none; }
   .v-strip-row button { width: 96px; height: 70px; }

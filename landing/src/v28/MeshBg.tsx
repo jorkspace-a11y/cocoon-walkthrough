@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../useScrollRect'
+import { scrolling } from './scrolling'
 
 // A slow mesh gradient behind the investment section (V28; the client asked for "a nice gradient, not only black",
 // after the Paper Mesh Gradient on 21st.dev). Four colours of the site, teak green, moss, clay and ink, drift around
@@ -43,12 +44,16 @@ export default function MeshBg() {
       draw()
       cv.dataset.ready = ''
     }
+    // About 30 frames a second, none while the page scrolls (the clock waits too, so nothing jumps after).
     const tick = (now: number) => {
       raf = 0
       if (!on || quiet) return
-      if (last) clock += Math.min(0.05, (now - last) / 1000)
-      last = now
-      draw()
+      if (scrolling(now)) last = 0
+      else if (!last || now - last > 30) {
+        if (last) clock += Math.min(0.05, (now - last) / 1000)
+        last = now
+        draw()
+      }
       raf = requestAnimationFrame(tick)
     }
     const ro = new ResizeObserver(size)

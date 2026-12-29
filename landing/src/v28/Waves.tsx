@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../useScrollRect'
+import { scrolling } from './scrolling'
 
 // Thin lines on black that ripple away from the pointer, after "Wave Lines" on 21st.dev (@balick), drawn by hand on a
 // 2D canvas in the site's cream. Runs only while on screen. With Reduce motion the lines stay still.
@@ -34,12 +35,14 @@ export default function Waves() {
         g.stroke()
       }
     }
-    const loop = () => {
+    const loop = (now: number) => {
       raf = 0
-      mx += (tx - mx) * 0.12; my += (ty - my) * 0.12
-      if (tx < -999) { mx = tx; my = ty }
-      frame++
-      draw()
+      if (!scrolling(now)) {
+        mx += (tx - mx) * 0.12; my += (ty - my) * 0.12
+        if (tx < -999) { mx = tx; my = ty }
+        frame++
+        draw()
+      }
       if (on) raf = requestAnimationFrame(loop)
     }
     const move = (e: PointerEvent) => {

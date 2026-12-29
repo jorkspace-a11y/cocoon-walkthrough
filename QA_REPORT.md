@@ -1,5 +1,27 @@
 # QA_REPORT.md
 
+## V29 phone fixes, 29 Dec 2026 (preview.html?v=32)
+
+Robots in /tmp/v29/robot (scroll.mjs, video.mjs, names.mjs, trace.mjs), Chromium 131 with a phone profile. No real
+iPhone or Safari test.
+
+| Check | Before (v31) | After (v32) |
+|---|---|---|
+| Film, autoplay allowed, 360 / 390 / 430 | plays | plays |
+| Film, autoplay refused, then one tap | stays on the poster | plays after the tap |
+| Doors open | 3.3 to 4.0 s (4G, CPU 4x) | 3.3 to 3.9 s |
+| 390, frames over 25 ms, down / up | 169 / 145 | 26 / 9 |
+| 390, 95th percentile frame, down / up | 33.4 / 33.3 ms | 16.8 / 16.8 ms |
+| 360, frames over 25 ms, down / up | not run | 27 / 20 |
+| 430, frames over 25 ms, down / up | not run | 25 / 12 |
+| Page moving against the thumb, leaps | 0 | 0 |
+| Story height spread between places, 360 x 740 / 375 x 553 / 390 x 664 / 430 x 740 | 44 / 44 / 20 / 20 px | 0 / 0 / 0 / 0 px |
+| Names or lines cut in the strip | none | none |
+| Layout shift, no bar simulation | not run | 0 |
+
+Six sizes (1440 to 360): no overflow, no POST, no refused image, no page error, axe WCAG 2 A/AA 0 violations.
+Reduce motion: doors open, film paused, preload none, Play shown.
+
 ## V29 preview, 29 Dec 2026
 
 Three rounds on the preview build (Chrome, Playwright), all passing in the last round:
