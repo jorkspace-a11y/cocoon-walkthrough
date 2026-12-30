@@ -3,6 +3,19 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## Invest page, 30 Dec 2026 (second pass): equity out, both Cocoons, the €250,000 plan
+
+Client ask (30 Dec, 2:54 PM Makassar time): take the equity out (it gets its own page), keep the Cocoons and the
+fractional programme, show the possible options in a chart with both Cocoon types, and explain the start at €250,000
+with €1,000 a month. The page now has: Kokoon and Elegant Cocoon at their launch prices (`landing/src/property.ts`,
+K-Club, 17 Dec 2026); the payment plan with its table, curve and milestones, on the same rules as the site's
+investment scheme (€250,000 to start, balance at 0%, €1,000 a month from opening, the rest of the net rental income
+pays the balance, projected return 10 to 18%, 15% by default); eleven options from €50,000 to €469,000; the mix table.
+The fractional programme starts at €50,000 (client, 30 Dec). Checked at 360, 390, 430, 768, 1024, 1440 and 1920 px:
+no overflow. Every figure was matched against a separate calculation (the eleven options, the plan table at 10, 12.5,
+15 and 18%, the milestones, the curve readout). Limit: this page uses the launch prices and the Cocoon site uses
+K-Club's price of the day, so the time to pay the balance differs (30 and 33 months here at 15%).
+
 ## Invest page, 30 Dec 2026: `invest/` added (separate project)
 
 Client ask (30 Dec): the three offers of the investor deck as a page, with a table to split a ticket from €400,000.
