@@ -40,6 +40,7 @@ The protected design register is in DESIGN_SYSTEM.md.
 | `model/`, `elegant.html` and the root `*.js` / `*.css` | The 3D model page and the older walkthrough pages. Still linked from the site. |
 | `feel/` | The FEEL by K-Club page (separate project, shares the repository). |
 | `carousels/` | The ten K-Club Ubud Instagram carousels with their post texts, for review (separate project, shares the repository, no index, GitHub Pages only). |
+| `invest/` | The three ways in investment page with its mix table (separate project, shares the repository, no index, GitHub Pages only). Figures live at the top of `invest/mix.js` and in `invest/index.html`. |
 | `AGENTS.md`, `DESIGN_SYSTEM.md`, `COMPONENTS.md`, `CHANGELOG.md`, `QA.md` | Project docs. Read before any change. |
 
 ## Branches

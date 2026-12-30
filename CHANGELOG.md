@@ -3,6 +3,13 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## Invest page, 30 Dec 2026: `invest/` added (separate project)
+
+Client ask (30 Dec): the three offers of the investor deck as a page, with a table to split a ticket from €400,000.
+Same look as deck v4 (30 Dec 2026), which is also the source of the figures. No index, GitHub Pages only, nothing else
+in the site changed. Checked at 360, 390, 430, 768, 1024, 1440 and 1920 px: no overflow, table totals match the deck
+(€469,000 gives €3,335 a month). Limit: the euro value of the $500,000 stake uses a fixed rate, set in `invest/mix.js`.
+
 ## V26, 23 Dec 2026: the hero is one native video in the Scroll Expansion Hero frame
 
 Client brief "Cocoon V26 Production Prompt" (23 Dec, 2:58 PM Makassar time). Client choices the same day: the upright
