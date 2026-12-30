@@ -3,6 +3,12 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V29 phone fixes 3, 30 Dec 2026: readout removed (preview only)
+
+The client, 30 Dec 2026, 2:35 PM Makassar time: "tout marche bien", remove the black box. The `?debug` readout is gone
+from the code (Hero28, v28.css). Preview at `preview.html?v=34`. Production is unchanged (V26). Film robot, black band
+check and QA suite rerun: same results as v33, no readout even with `?debug`.
+
 ## V29 phone fixes 2, 29 Dec 2026: film as a picture on iPhones, no black bands on computers (preview only)
 
 The client, 29 Dec 2026, 8:34 PM Makassar time: still no film on his phone, and black bands on the computer once the

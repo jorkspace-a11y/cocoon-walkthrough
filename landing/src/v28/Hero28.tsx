@@ -53,7 +53,6 @@ const canPictureFilm = () => pictureFilm ??= new Promise<boolean>(ok => {
   window.setTimeout(() => ok(false), 5000)
   i.src = './films/loop/probe.mp4'
 })
-const DEBUG = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search)
 
 export default function Hero28() {
   const ref = useRef<HTMLElement>(null)
@@ -68,7 +67,6 @@ export default function Hero28() {
   const [chosen, setChosen] = useState<boolean | null>(null)
   const [blocked, setBlocked] = useState(false)
   const [picture, setPicture] = useState(false)
-  const lastPlay = useRef('not called')
   const paused = chosen === null ? quiet : !chosen
 
   // Once the fonts are in (so the two halves of the name never jump), the film starts loading and the doors stay shut
@@ -116,7 +114,6 @@ export default function Hero28() {
   // V29 phone fix: when the phone refuses to start it, the film no longer stays stopped: the first tap anywhere on the
   // page starts it, and Play shows meanwhile.
   const told = (ok: boolean, why: string) => {
-    lastPlay.current = why
     if (!ok) stuck.current = true
     setBlocked(!ok)
     if (!ok && why.startsWith('NotAllowed')) canPictureFilm().then(yes => { if (yes) setPicture(true) })
@@ -148,7 +145,6 @@ export default function Hero28() {
     if (stage !== 'open' || !src || paused || picture || !v) return
     const t = window.setTimeout(() => {
       if (v.currentTime > 0.3 && !v.paused) return
-      lastPlay.current += ` | stalled at ${v.currentTime.toFixed(2)} s, readyState ${v.readyState}`
       canPictureFilm().then(yes => { if (yes) setPicture(true); else setBlocked(true) })
     }, 3500)
     return () => window.clearTimeout(t)
@@ -158,34 +154,10 @@ export default function Hero28() {
   useEffect(() => {
     const v = video.current
     if (!v) return
-    const on = () => { lastPlay.current = 'playing'; setBlocked(false) }
+    const on = () => setBlocked(false)
     v.addEventListener('playing', on)
     return () => v.removeEventListener('playing', on)
   }, [])
-
-  // On-screen readout for testing on a phone (?debug in the address): what the film element is doing.
-  const dbg = useRef<HTMLPreElement>(null)
-  useEffect(() => {
-    if (!DEBUG) return
-    const id = window.setInterval(() => {
-      const v = video.current, el = dbg.current
-      if (!v || !el) return
-      const end = v.buffered.length ? v.buffered.end(v.buffered.length - 1).toFixed(1) : '0'
-      const net = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection
-      canPictureFilm().then(yes => {
-        el.textContent = [
-          navigator.userAgent,
-          `mode ${picture ? 'picture' : 'video'}  stage ${stage}  blocked ${blocked}  chosen ${chosen}  calm ${quiet}`,
-          `src ${(v.currentSrc || 'none').split('/').pop()}`,
-          `readyState ${v.readyState}  network ${v.networkState}  error ${v.error ? v.error.code + ' ' + v.error.message : 'none'}`,
-          `time ${v.currentTime.toFixed(2)}  paused ${v.paused}  muted ${v.muted}/${v.hasAttribute('muted')}  buffered to ${end} s`,
-          `play(): ${lastPlay.current}`,
-          `film as picture supported: ${yes}  net ${net?.effectiveType ?? '?'} saveData ${net?.saveData ?? '?'}  page ${document.visibilityState}`,
-        ].join('\n')
-      })
-    }, 500)
-    return () => window.clearInterval(id)
-  }, [picture, stage, blocked, chosen, quiet])
 
   // Written only when it changes: once the hero is gone the scroll costs nothing here.
   const lastS = useRef('')
@@ -213,7 +185,6 @@ export default function Hero28() {
           aria-label="The Cocoon villas filmed from straight above, then a walk into a villa" />
         {picture && <img src={paused ? POSTER : src} alt="" aria-hidden="true" decoding="async" />}
       </div>
-      {DEBUG && <pre ref={dbg} className="v-debug" />}
       <Door side="l" />
       <Door side="r" />
       <div className="v-half v-half-l" aria-hidden="true">
