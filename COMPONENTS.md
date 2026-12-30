@@ -12,7 +12,7 @@ Only references that are in the code are listed as used. Researched but not used
 | Story28 | `landing/src/v28/Story28.tsx` | Story, places that change by themselves, resort plan with pins and a popup | Client's wellness site gallery |
 | Villa28 | `landing/src/v28/Villa28.tsx` | Full page per villa, camera and field of view on the plan, numbered close-ups | Mockups validated 29 Dec |
 | Film | `landing/src/v28/Film.tsx` | V29 muted film from assets/v29: plays only while chosen and on screen, poster otherwise | Client, 29 Dec 4:33 PM |
-| Scheme28 | `landing/src/v28/Scheme28.tsx` | Payment plan simulator, smoothed chart, sliders, live K-Club prices | Financing brochure, 17 Dec 2026 |
+| Scheme28 | `landing/src/v28/Scheme28.tsx` | Payment plan: plan line (down payment, 1,000 a month, time to pay the balance, income after), curve, table of what was paid at 1, 2, 6 months and 1, 2, 3, 5 years linked to the curve, sliders, live K-Club prices | Financing brochure, 17 Dec 2026; client, 30 Dec 2:55 PM |
 | MeshBg | `landing/src/v28/MeshBg.tsx` | WebGL mesh gradient behind the investment scheme, about 30 fps, paused while the page scrolls (scrolling.ts) | Paper Mesh Gradient (21st.dev, id 17795) |
 | Ask28, Dock | `landing/src/v28/Ask28.tsx` | Questions, three-step enquiry, contact links, floating WhatsApp and email | K Club Cemagi site |
 | Foot28 | `landing/src/v28/Foot28.tsx` | Two-row footer on the wave lines | Wave Lines |

@@ -1,5 +1,23 @@
 # QA_REPORT.md
 
+## V30 preview, 30 Dec 2026 (preview.html?v=35)
+
+Investment scheme only. Robots in /tmp/v29/robot (invtest.mjs, link.mjs, inv.mjs), copies in the project files
+(cocoon-revision/v30-investissement/mesures). Chromium only; no real phone.
+
+| Check | Result |
+|---|---|
+| Figures against a separate calculation (invtest.mjs): both villas, 4 slider settings, 1440, 1024, 430, 390, 360 | all equal: price, balance, time to pay, income after, every row of the table |
+| Elegant Cocoon, 250,000 down, 15%, price of 30 Dec 393,883 | balance 143,883, paid in 3 years 1 month, then 4,924 a month; paid to you 1,000, 2,000, 6,000, 12,000, 24,000, 36,000, 37,000 (balance paid), 150,241 at 5 years |
+| Kokoon, same settings, price 368,906 | balance 118,906, paid in 2 years 9 months, then 4,611 a month; 33,000 when the balance is paid, 157,506 at 5 years |
+| Each mark of the table against the cursor of the curve (link.mjs, 1440 click, 390 tap, keyboard) | same two figures in the cursor box for all 8 marks; Tab and Enter choose a mark |
+| Cut text in the plan line and the table, 5 widths | none |
+| QA suite, 1440, 1280, 1024, 430, 390, 360 | overflow 0, requests sent by the form 0, refused images none, page errors none, axe 0 violations |
+| Reduce motion | doors open, film paused, Play button; the figure test runs with Reduce motion on, the link test with it off |
+| `npm test` (prices, investment estimates, enquiry worker mocked), tsc, eslint | pass |
+
+Not tested: Safari and real phones. The 5 year column is a projection at the chosen return.
+
 ## V29 phone fixes 2, 29 Dec 2026 (preview.html?v=33)
 
 Robots in /tmp/v29/robot (video2.mjs, bands.mjs, dbg.mjs), Chromium with a phone profile, 4G and CPU 4x for the film.

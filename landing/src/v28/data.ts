@@ -68,4 +68,5 @@ export const villas: Villa[] = [
 // The payment plan, from the sales team's financing brochure (17 Dec 2026): a down payment, the balance at 0% interest,
 // a fixed €1,000 a month to the owner from opening, the rest of the net rental income paying off the balance.
 // The brochure is in dollars; the client asked for euros (29 Dec 2026). Projected return range set by the client.
-export const scheme = { monthly: 1000, down: [250_000, 300_000] as const, downStep: 5000, rate: [10, 18] as const, rateStep: 0.5, defaultRate: 15, months: 72 }
+// marks: the months shown in the table under the curve (1, 2 and 6 months, 1, 2, 3 and 5 years), the same as on /invest/.
+export const scheme = { monthly: 1000, down: [250_000, 300_000] as const, downStep: 5000, rate: [10, 18] as const, rateStep: 0.5, defaultRate: 15, months: 72, marks: [1, 2, 6, 12, 24, 36, 60] as const }

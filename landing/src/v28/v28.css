@@ -213,9 +213,26 @@ html:not([data-reduced-motion]) .v-hero.is-open.v-scrolled :is(.v-door, .v-half)
 .v-chart { width: 100%; touch-action: pan-y; }
 .v-chart svg { display: block; overflow: visible; font-family: var(--font-sans); cursor: crosshair; }
 .v-chart .v-num { font-family: var(--font-condensed); }
-.v-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
-.v-three b { display: block; font: 400 44px/1 var(--font-condensed); }
-.v-three small { display: block; margin-top: 8px; font: 400 13px/1.3 var(--font-sans); color: rgb(244 241 232 / .68); }
+/* The plan in one line (V30): four label and value pairs, read left to right. */
+.v-plan { display: grid; grid-template-columns: .8fr 1fr 1.15fr 1fr; margin: 30px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.v-plan > div { padding: 18px 24px 16px; border-left: 1px solid var(--line); }
+.v-plan > div:first-child { padding-left: 0; border-left: 0; }
+.v-plan dt { font: 400 14px/1.2 var(--font-sans); color: rgb(244 241 232 / .72); }
+.v-plan dd { margin: 12px 0 0; font: 400 clamp(32px, 3.3vw, 50px)/1 var(--font-condensed); }
+/* What it has paid, mark by mark (V30). Wide screens: one column a mark, under the curve. Narrower: one row a mark. */
+.v-earn { display: flex; margin-top: 18px; border-top: 1px solid var(--line); font: 400 13px/1.25 var(--font-sans); }
+.v-earn [role="row"] { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; border-top: 2px solid transparent; margin-top: -1px; }
+.v-earn [role="row"] > span { display: flex; align-items: center; min-height: 40px; padding: 0 8px 0 0; }
+.v-earn [role="row"] > span:first-child { min-height: 52px; align-items: flex-start; padding-top: 12px; }
+.v-earn-hd { flex: 0 0 84px !important; color: rgb(244 241 232 / .62); }
+.v-earn [role="cell"] { font: 400 22px/1 var(--font-condensed); font-variant-numeric: tabular-nums; }
+.v-earn button span { display: inline-block; white-space: nowrap; margin-right: .32em; }
+.v-earn [role="cell"] + [role="cell"] { color: rgb(244 241 232 / .62); }
+.v-earn button { min-height: 44px; margin-top: -12px; padding: 0; text-align: left; font: inherit; color: rgb(244 241 232 / .78); }
+.v-earn button:hover, .v-earn [data-on] button { color: #fff; }
+.v-earn [data-on] { border-top-color: var(--cream); }
+.v-earn .is-paid, .v-earn .is-paid button, .v-earn .is-paid [role="cell"] { color: #d9a27a; }
+.v-earn .is-paid[data-on] { border-top-color: #c98a5a; }
 .v-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
 .v-row:first-child { border-top: 0; padding-top: 0; }
 .v-row-s { padding-bottom: 6px; }
@@ -336,10 +353,21 @@ html[data-reduced-motion] .v28 *, html[data-reduced-motion] .v28 *::before, html
   .v-facts dd { font-size: 44px; }
   .v-inv-in { padding: 104px 36px 48px; }
   .v-inv-grid { gap: 40px; }
+  .v-plan > div { padding: 16px 16px 14px; }
   .v-ask { padding: 104px 36px 72px; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px; }
   .v-foot { padding: 36px 36px 24px; }
   .v-foot-top { flex-wrap: wrap; gap: 14px 30px; }
   .v-foot-right { margin-left: 0; }
+}
+
+@media (max-width: 1200px) {
+  .v-earn { display: block; }
+  .v-earn [role="row"] { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: center; border-top: 0; margin-top: 0; border-bottom: 1px solid var(--line); }
+  .v-earn [role="row"] > span, .v-earn [role="row"] > span:first-child { min-height: 44px; padding: 0; align-items: center; }
+  .v-earn [role="row"] > span + span { justify-content: flex-end; }
+  .v-earn-hd > span { min-height: 36px !important; }
+  .v-earn button { margin-top: 0; }
+  .v-earn [data-on] { background: rgb(244 241 232 / .08); box-shadow: -10px 0 0 rgb(244 241 232 / .08), 10px 0 0 rgb(244 241 232 / .08); }
 }
 
 /* ---------- phone ---------- */
@@ -423,9 +451,12 @@ html[data-reduced-motion] .v28 *, html[data-reduced-motion] .v28 *::before, html
   .v-inv-side { display: contents; }
   .v-inv-chart { order: 1; margin-top: 18px; }
   .v-inv-cta { order: 2; }
-  .v-three { gap: 12px; }
-  .v-three b { font-size: 28px; }
-  .v-three small { font-size: 12px; }
+  .v-plan { display: block; margin-top: 18px; }
+  .v-plan > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; border-left: 0; }
+  .v-plan > div + div { border-top: 1px solid var(--line); }
+  .v-plan dt { flex: 1 1 0; max-width: 150px; font-size: 13px; }
+  .v-plan dd { margin: 0; font-size: 30px; white-space: nowrap; text-align: right; }
+  .v-earn [role="cell"] { font-size: 21px; }
   .v-huge { font-size: 56px; }
   .v-big { font-size: 34px; }
   .v-row { gap: 12px; }

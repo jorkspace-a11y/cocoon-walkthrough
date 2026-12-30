@@ -12,6 +12,10 @@ import MeshBg from './MeshBg'
 // rental income pays off the balance. Once it is paid, the full net income goes to the owner.
 // Net rental income a year = price × projected return. Source of the scheme: the sales team's financing brochure
 // (17 Dec 2026). Prices: K-Club's live listing, or its published launch to delivery schedule when offline.
+// V30 (client, 30 Dec 2026: "que ce soit bien comprenable", a small table, what it has earned after 1 month, 2 months,
+// 1 year, with the curve): the plan reads in one line under the title (down payment, €1,000 a month, time to pay the
+// balance, income after), and a table under the curve gives what was paid to the owner and what is left to pay at
+// each mark. A mark moves the cursor of the curve, and the curve lights its mark.
 type Prices = ReturnType<typeof usePrices>
 const money = { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 } as const
 const eur = (n: number) => new Intl.NumberFormat('en-IE', money).format(Math.round(n))
@@ -44,12 +48,15 @@ const smooth = (pts: [number, number][]) => {
   }
   return d
 }
-const when = (m: number, short: boolean) => (m === 0 ? 'Opening' : m % 12 === 0 ? (short ? `Y${m / 12}` : `Year ${m / 12}`) : `Month ${m}`)
+// 37 -> "3 years 1 month"
+const parts = (m: number) => ({ y: Math.floor(m / 12), r: m % 12 })
+const spans = (m: number) => { const { y, r } = parts(m); return [y ? `${y} year${y > 1 ? 's' : ''}` : '', r ? `${r} month${r > 1 ? 's' : ''}` : ''].filter(Boolean) }
+const span = (m: number) => spans(m).join(' ')
+const when = (m: number, short: boolean) => (m === 0 ? 'Opening' : short ? `Y${m / 12}` : `Year ${m / 12}`)
 
-function Chart({ p }: { p: ReturnType<typeof plan> }) {
+function Chart({ p, at, setAt }: { p: ReturnType<typeof plan>; at: number; setAt: (m: number) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(780)
-  const [at, setAt] = useState(60)
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
@@ -59,7 +66,7 @@ function Chart({ p }: { p: ReturnType<typeof plan> }) {
   }, [])
   const narrow = w < 560
   const N = Math.max(scheme.months, Math.ceil((p.months + 6) / 12) * 12)
-  const H = narrow ? 220 : 320, gut = narrow ? 44 : 64, xw = w - gut, fs = narrow ? 10 : 12
+  const H = narrow ? 220 : w > 640 ? 380 : 320, gut = narrow ? 44 : 64, xw = w - gut, fs = narrow ? 10 : 12
   const top = Math.ceil(Math.max(p.paid(N), p.balance) / 50000) * 50000
   const X = (m: number) => (m / N) * xw, Y = (e: number) => H - (e / top) * H
   const ms = Array.from({ length: N + 1 }, (_, m) => m)
@@ -77,7 +84,7 @@ function Chart({ p }: { p: ReturnType<typeof plan> }) {
   return (
     <div ref={box} className="v-chart">
       <svg viewBox={`0 0 ${w} ${H + 30}`} width={w} height={H + 30} role="img"
-        aria-label={`Paid to you over ${N / 12} years. €1,000 a month until the balance is paid in month ${p.months}, then ${eur(p.monthly)} a month. ${when(m, false)}: ${eur(p.paid(m))} paid to you.`}
+        aria-label={`Paid to you over ${N / 12} years. €1,000 a month until the balance is paid after ${span(p.months)}, then ${eur(p.monthly)} a month. ${m ? `After ${span(m)}` : 'At opening'}: ${eur(p.paid(m))} paid to you.`}
         onPointerMove={e => pick(e.clientX)} onPointerDown={e => pick(e.clientX)}>
         {grid.map(e => (
           <g key={e}>
@@ -96,13 +103,13 @@ function Chart({ p }: { p: ReturnType<typeof plan> }) {
         <line x1={px} x2={px} y1={Y(p.paid(p.months))} y2={H} stroke="#c98a5a" strokeDasharray="2 4" />
         <circle cx={px} cy={H} r="5" fill="#c98a5a" />
         <circle cx={px} cy={Y(p.paid(p.months))} r="5" fill="#c98a5a" />
-        <text x={px + 10} y={H - 12} fill="#d9a27a" fontSize={narrow ? 11 : 13} textAnchor={px + (narrow ? 140 : 180) > xw ? 'end' : 'start'} dx={px + (narrow ? 140 : 180) > xw ? -20 : 0}>Balance paid · month {p.months}</text>
+        <text x={px + 10} y={H - 12} fill="#d9a27a" fontSize={narrow ? 11 : 13} textAnchor={px + (narrow ? 96 : 110) > xw ? 'end' : 'start'} dx={px + (narrow ? 96 : 110) > xw ? -20 : 0}>Balance paid</text>
         <line x1={hx} x2={hx} y1="0" y2={H} stroke="rgb(244 241 232 / .45)" />
         <circle cx={hx} cy={Y(p.paid(m))} r="5" fill="#f4f1e8" />
         {m <= p.months && <circle cx={hx} cy={Y(p.left(m))} r="4" fill="none" stroke="#f4f1e8" strokeWidth="1.5" />}
         <g transform={`translate(${tipX},${narrow ? 4 : 8})`}>
           <rect width={tipW} height={narrow ? 78 : 92} fill="#0b0c0b" stroke="rgb(244 241 232 / .2)" />
-          <text x="12" y={narrow ? 19 : 23} fill="#fff" fontSize={narrow ? 12 : 13}>{when(m, false)}</text>
+          <text x="12" y={narrow ? 19 : 23} fill="#fff" fontSize={narrow ? 12 : 13}>{m ? span(m) : 'Opening'}</text>
           <text x="12" y={narrow ? 37 : 44} fill="rgb(244 241 232 / .7)" fontSize={narrow ? 11 : 12}>Paid to you</text>
           <text x={tipW - 12} y={narrow ? 37 : 44} textAnchor="end" fill="#fff" fontSize={narrow ? 15 : 18} className="v-num">{eur(p.paid(m))}</text>
           <text x="12" y={narrow ? 60 : 72} fill="rgb(244 241 232 / .7)" fontSize={narrow ? 11 : 12}>Left to pay</text>
@@ -125,6 +132,9 @@ export default function Scheme28({ prices, villa, setVilla, onAsk }: { prices: P
   const launch = live?.launch || digits(unit?.launch), delivery = live?.delivery || digits(unit?.delivery)
   const price = live?.price || priceOnDay({ launch, delivery }, schedule.today(now))
   const p = plan(price, down, rate)
+  const [at, setAt] = useState(60)
+  const marks = [...new Set<number>([...scheme.marks, ...(Number.isFinite(p.months) ? [p.months] : [])])].sort((a, b) => a - b)
+  const { y: py, r: pr } = parts(Number.isFinite(p.months) ? p.months : 0)
   const fill = (x: number, a: number, b: number) => ({ '--p': `${((x - a) / (b - a)) * 100}%` }) as CSSProperties
 
   return (
@@ -139,14 +149,30 @@ export default function Scheme28({ prices, villa, setVilla, onAsk }: { prices: P
             ))}
           </div>
         </div>
+        <dl className="v-plan">
+          <div><dt>Down payment</dt><dd><Fig value={down} /></dd></div>
+          <div><dt>Paid to you from opening</dt><dd><Fig value={scheme.monthly} /><small className="v-unit">a month</small></dd></div>
+          <div><dt>Rental income pays the balance in</dt><dd aria-label={span(p.months)}>
+            {py > 0 && <NumberFlow value={py} suffix={py > 1 ? ' years' : ' year'} animated={!quiet} />}{py > 0 && pr > 0 && ' '}
+            {pr > 0 && <NumberFlow value={pr} suffix={pr > 1 ? ' months' : ' month'} animated={!quiet} />}
+          </dd></div>
+          <div><dt>Paid to you after that</dt><dd><Fig value={Math.round(p.monthly)} /><small className="v-unit">a month</small></dd></div>
+        </dl>
         <div className="v-inv-grid">
           <div className="v-inv-chart">
             <div className="v-legend" aria-hidden="true"><span><i />Paid to you</span><span><i className="d" />Left to pay</span></div>
-            <Chart p={p} />
-            <div className="v-three">
-              <div><b><Fig value={scheme.monthly} /></b><small>A month to you from opening</small></div>
-              <div><b><NumberFlow value={p.months} suffix=" months" animated={!quiet} /></b><small>To pay off the balance</small></div>
-              <div><b><Fig value={Math.round(p.monthly)} /></b><small>A month to you after that</small></div>
+            <Chart p={p} at={at} setAt={setAt} />
+            <div className="v-earn" role="table" aria-label="Paid to you and left to pay over time">
+              <div role="row" className="v-earn-hd">
+                <span role="columnheader">After</span><span role="columnheader">Paid to you</span><span role="columnheader">Left to pay</span>
+              </div>
+              {marks.map(m => (
+                <div key={m} role="row" className={m === p.months ? 'is-paid' : undefined} data-on={m === at ? '' : undefined}>
+                  <span role="rowheader"><button type="button" aria-label={span(m)} aria-pressed={m === at} onClick={() => setAt(m)} onMouseEnter={() => setAt(m)}>{spans(m).map(t => <span key={t}>{t}</span>)}</button></span>
+                  <span role="cell">{eur(p.paid(m))}</span>
+                  <span role="cell">{eur(p.left(m))}</span>
+                </div>
+              ))}
             </div>
           </div>
           <div className="v-inv-side">

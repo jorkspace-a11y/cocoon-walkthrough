@@ -3,6 +3,37 @@
 Newest first. Each entry: date and version, section, what it was before, why it changed, reference, tools, files,
 performance, QA evidence, limits. "Researched" means looked at and not built.
 
+## V30, 30 Dec 2026: the investment scheme reads as a plan (preview only)
+
+The client, 30 Dec 2026, 2:55 PM Makassar time, on the Cocoon page: keep the page, change only the investment
+section so the plan is plain: a base investment of 250,000, an income of 1,000 a month, the number of years to finish
+paying, and what it has earned after 1 month, 2 months, a year, with the curve. Branch `v28`; preview at
+`preview.html?v=35`. Production is unchanged (V26).
+
+- Before: title, villa tabs, then the curve beside the sliders, and three figures under the curve (balance paid in,
+  paid to you until then, paid to you after that). The down payment and the 1,000 a month sat in the slider column
+  only, so the plan had to be pieced together.
+- Plan line under the title (Scheme28, `.v-plan`): Down payment, Paid to you from opening (1,000 a month), Rental
+  income pays the balance in (years and months), Paid to you after that (a month). Four columns on computers, four
+  rows with the label left and the figure right on phones. It follows the villa tab and both sliders.
+- Table under the curve (`.v-earn`), in place of the three figures: Paid to you and Left to pay after 1, 2 and 6
+  months and 1, 2, 3 and 5 years, plus the month the balance is paid, in clay like its dot on the curve. One column
+  per mark on wide screens, one row per mark at 1200 px and under. Choosing a mark moves the cursor of the curve
+  (click, tap, hover, Tab and Enter), and the cursor box now names the moment the way the table does ("3 years
+  1 month", not "Month 37").
+- Curve: 380 px tall on wide screens (was 320) so the first months are readable; the label by the clay dot is
+  "Balance paid".
+- Same arithmetic as before (`plan()` in Scheme28: net income = price x return, 1,000 a month to the owner, the rest
+  to the balance at 0%), same sources (financing brochure of 17 Dec 2026, K-Club price of the day). The marks are in
+  `scheme.marks` (data.ts) and are the same as on the /invest/ page of this repository, which uses the same formula.
+- Deviation from the original site: none added; this section already replaced the original's Financial Model in V28.
+- Reference: the client's own words; no 21st.dev component added.
+- Files: landing/src/v28/Scheme28.tsx, data.ts, v28.css.
+- QA: see QA_REPORT.md, "V30 preview".
+- Limits: /invest/ shows the early-bird prices (349,000 and 369,000), this section shows the K-Club price of the day,
+  so the time to pay the balance differs between the two pages (30 and 33 months there, 33 and 37 here on 30 Dec).
+  Projections, not guarantees, as written under the controls.
+
 ## V29 phone fixes 3, 30 Dec 2026: readout removed (preview only)
 
 The client, 30 Dec 2026, 2:35 PM Makassar time: "tout marche bien", remove the black box. The `?debug` readout is gone
